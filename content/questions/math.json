@@ -89,14 +89,6 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2"
-        },
-        {
-          "ru": "−2",
-          "kz": "−2"
-        },
-        {
           "ru": "−12",
           "kz": "−12"
         },
@@ -104,6 +96,14 @@
           "ru": "12",
           "kz": "12",
           "correct": true
+        },
+        {
+          "ru": "−2",
+          "kz": "−2"
+        },
+        {
+          "ru": "2",
+          "kz": "2"
         }
       ],
       "explanation": {
@@ -127,21 +127,21 @@
       },
       "options": [
         {
-          "ru": "−1 и 6",
-          "kz": "−1 және 6"
-        },
-        {
           "ru": "2 и 3",
           "kz": "2 және 3",
           "correct": true
         },
         {
-          "ru": "−2 и −3",
-          "kz": "−2 және −3"
-        },
-        {
           "ru": "1 и 6",
           "kz": "1 және 6"
+        },
+        {
+          "ru": "−1 и 6",
+          "kz": "−1 және 6"
+        },
+        {
+          "ru": "−2 и −3",
+          "kz": "−2 және −3"
         }
       ],
       "explanation": {
@@ -165,21 +165,21 @@
       },
       "options": [
         {
+          "ru": "(4; −3)",
+          "kz": "(4; −3)"
+        },
+        {
           "ru": "(4; 3)",
           "kz": "(4; 3)",
           "correct": true
         },
         {
-          "ru": "(5; 2)",
-          "kz": "(5; 2)"
-        },
-        {
-          "ru": "(4; −3)",
-          "kz": "(4; −3)"
-        },
-        {
           "ru": "(3; 4)",
           "kz": "(3; 4)"
+        },
+        {
+          "ru": "(5; 2)",
+          "kz": "(5; 2)"
         }
       ],
       "explanation": {
@@ -203,12 +203,12 @@
       },
       "options": [
         {
-          "ru": "19",
-          "kz": "19"
+          "ru": "1",
+          "kz": "1"
         },
         {
-          "ru": "7",
-          "kz": "7"
+          "ru": "19",
+          "kz": "19"
         },
         {
           "ru": "13",
@@ -216,8 +216,8 @@
           "correct": true
         },
         {
-          "ru": "1",
-          "kz": "1"
+          "ru": "7",
+          "kz": "7"
         }
       ],
       "explanation": {
@@ -246,8 +246,8 @@
           "correct": true
         },
         {
-          "ru": "4",
-          "kz": "4"
+          "ru": "3",
+          "kz": "3"
         },
         {
           "ru": "2",
@@ -255,16 +255,16 @@
           "correct": true
         },
         {
-          "ru": "−4",
-          "kz": "−4"
+          "ru": "4",
+          "kz": "4"
         },
         {
           "ru": "1",
           "kz": "1"
         },
         {
-          "ru": "3",
-          "kz": "3"
+          "ru": "−4",
+          "kz": "−4"
         }
       ],
       "explanation": {
@@ -288,12 +288,12 @@
       },
       "options": [
         {
-          "ru": "x < 4",
-          "kz": "x < 4"
-        },
-        {
           "ru": "x > 1",
           "kz": "x > 1"
+        },
+        {
+          "ru": "x < 4",
+          "kz": "x < 4"
         },
         {
           "ru": "x > 4",
@@ -326,21 +326,21 @@
       },
       "options": [
         {
-          "ru": "(−3; 3)",
-          "kz": "(−3; 3)",
-          "correct": true
-        },
-        {
-          "ru": "[−3; 3]",
-          "kz": "[−3; 3]"
+          "ru": "(−∞; −3) ∪ (3; +∞)",
+          "kz": "(−∞; −3) ∪ (3; +∞)"
         },
         {
           "ru": "(−9; 9)",
           "kz": "(−9; 9)"
         },
         {
-          "ru": "(−∞; −3) ∪ (3; +∞)",
-          "kz": "(−∞; −3) ∪ (3; +∞)"
+          "ru": "[−3; 3]",
+          "kz": "[−3; 3]"
+        },
+        {
+          "ru": "(−3; 3)",
+          "kz": "(−3; 3)",
+          "correct": true
         }
       ],
       "explanation": {
@@ -364,16 +364,16 @@
       },
       "options": [
         {
-          "ru": "4",
-          "kz": "4"
-        },
-        {
           "ru": "6",
           "kz": "6"
         },
         {
           "ru": "10",
           "kz": "10"
+        },
+        {
+          "ru": "4",
+          "kz": "4"
         },
         {
           "ru": "5",
@@ -402,21 +402,21 @@
       },
       "options": [
         {
+          "ru": "(−2; 1)",
+          "kz": "(−2; 1)"
+        },
+        {
           "ru": "(−2; 1]",
           "kz": "(−2; 1]",
           "correct": true
         },
         {
-          "ru": "(−∞; −2) ∪ [1; +∞)",
-          "kz": "(−∞; −2) ∪ [1; +∞)"
-        },
-        {
-          "ru": "(−2; 1)",
-          "kz": "(−2; 1)"
-        },
-        {
           "ru": "[−2; 1]",
           "kz": "[−2; 1]"
+        },
+        {
+          "ru": "(−∞; −2) ∪ [1; +∞)",
+          "kz": "(−∞; −2) ∪ [1; +∞)"
         }
       ],
       "explanation": {
@@ -444,17 +444,17 @@
           "kz": "43"
         },
         {
-          "ru": "39",
-          "kz": "39",
-          "correct": true
+          "ru": "40",
+          "kz": "40"
         },
         {
           "ru": "36",
           "kz": "36"
         },
         {
-          "ru": "40",
-          "kz": "40"
+          "ru": "39",
+          "kz": "39",
+          "correct": true
         }
       ],
       "explanation": {
@@ -478,12 +478,12 @@
       },
       "options": [
         {
-          "ru": "290",
-          "kz": "290"
+          "ru": "145",
+          "kz": "145"
         },
         {
-          "ru": "165",
-          "kz": "165"
+          "ru": "290",
+          "kz": "290"
         },
         {
           "ru": "155",
@@ -491,8 +491,8 @@
           "correct": true
         },
         {
-          "ru": "145",
-          "kz": "145"
+          "ru": "165",
+          "kz": "165"
         }
       ],
       "explanation": {
@@ -516,10 +516,6 @@
       },
       "options": [
         {
-          "ru": "486",
-          "kz": "486"
-        },
-        {
           "ru": "54",
           "kz": "54"
         },
@@ -527,6 +523,10 @@
           "ru": "162",
           "kz": "162",
           "correct": true
+        },
+        {
+          "ru": "486",
+          "kz": "486"
         },
         {
           "ru": "30",
@@ -554,10 +554,6 @@
       },
       "options": [
         {
-          "ru": "14",
-          "kz": "14"
-        },
-        {
           "ru": "15",
           "kz": "15"
         },
@@ -569,6 +565,10 @@
           "ru": "16",
           "kz": "16",
           "correct": true
+        },
+        {
+          "ru": "14",
+          "kz": "14"
         }
       ],
       "explanation": {
@@ -592,21 +592,21 @@
       },
       "options": [
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
+          "ru": "6",
+          "kz": "6"
         },
         {
           "ru": "4",
           "kz": "4"
         },
         {
-          "ru": "16",
-          "kz": "16"
+          "ru": "5",
+          "kz": "5",
+          "correct": true
         },
         {
-          "ru": "6",
-          "kz": "6"
+          "ru": "16",
+          "kz": "16"
         }
       ],
       "explanation": {
@@ -630,14 +630,6 @@
       },
       "options": [
         {
-          "ru": "8",
-          "kz": "8"
-        },
-        {
-          "ru": "7",
-          "kz": "7"
-        },
-        {
           "ru": "4",
           "kz": "4"
         },
@@ -645,6 +637,14 @@
           "ru": "3",
           "kz": "3",
           "correct": true
+        },
+        {
+          "ru": "7",
+          "kz": "7"
+        },
+        {
+          "ru": "8",
+          "kz": "8"
         }
       ],
       "explanation": {
@@ -668,11 +668,6 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
-        },
-        {
           "ru": "29",
           "kz": "29"
         },
@@ -683,6 +678,11 @@
         {
           "ru": "lg 29",
           "kz": "lg 29"
+        },
+        {
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         }
       ],
       "explanation": {
@@ -706,12 +706,8 @@
       },
       "options": [
         {
-          "ru": "a⁻²",
-          "kz": "a⁻²"
-        },
-        {
-          "ru": "a⁵",
-          "kz": "a⁵"
+          "ru": "a¹⁰",
+          "kz": "a¹⁰"
         },
         {
           "ru": "a²",
@@ -719,8 +715,12 @@
           "correct": true
         },
         {
-          "ru": "a¹⁰",
-          "kz": "a¹⁰"
+          "ru": "a⁵",
+          "kz": "a⁵"
+        },
+        {
+          "ru": "a⁻²",
+          "kz": "a⁻²"
         }
       ],
       "explanation": {
@@ -744,14 +744,6 @@
       },
       "options": [
         {
-          "ru": "7",
-          "kz": "7"
-        },
-        {
-          "ru": "8",
-          "kz": "8"
-        },
-        {
           "ru": "10",
           "kz": "10",
           "correct": true
@@ -759,6 +751,14 @@
         {
           "ru": "9",
           "kz": "9"
+        },
+        {
+          "ru": "7",
+          "kz": "7"
+        },
+        {
+          "ru": "8",
+          "kz": "8"
         }
       ],
       "explanation": {
@@ -782,16 +782,16 @@
       },
       "options": [
         {
-          "ru": "√3/2",
-          "kz": "√3/2"
-        },
-        {
           "ru": "√2/2",
           "kz": "√2/2"
         },
         {
           "ru": "1",
           "kz": "1"
+        },
+        {
+          "ru": "√3/2",
+          "kz": "√3/2"
         },
         {
           "ru": "1/2",
@@ -820,10 +820,6 @@
       },
       "options": [
         {
-          "ru": "0,4",
-          "kz": "0,4"
-        },
-        {
           "ru": "−0,8",
           "kz": "−0,8"
         },
@@ -835,6 +831,10 @@
           "ru": "0,8",
           "kz": "0,8",
           "correct": true
+        },
+        {
+          "ru": "0,4",
+          "kz": "0,4"
         }
       ],
       "explanation": {
@@ -858,14 +858,6 @@
       },
       "options": [
         {
-          "ru": "cos 2x",
-          "kz": "cos 2x"
-        },
-        {
-          "ru": "sin 2x",
-          "kz": "sin 2x"
-        },
-        {
           "ru": "0",
           "kz": "0"
         },
@@ -873,6 +865,14 @@
           "ru": "1",
           "kz": "1",
           "correct": true
+        },
+        {
+          "ru": "sin 2x",
+          "kz": "sin 2x"
+        },
+        {
+          "ru": "cos 2x",
+          "kz": "cos 2x"
         }
       ],
       "explanation": {
@@ -900,17 +900,17 @@
           "kz": "x = πn, n ∈ Z"
         },
         {
-          "ru": "x = π/2 + πn, n ∈ Z",
-          "kz": "x = π/2 + πn, n ∈ Z",
-          "correct": true
-        },
-        {
           "ru": "x = 2πn, n ∈ Z",
           "kz": "x = 2πn, n ∈ Z"
         },
         {
           "ru": "x = π/2 + 2πn, n ∈ Z",
           "kz": "x = π/2 + 2πn, n ∈ Z"
+        },
+        {
+          "ru": "x = π/2 + πn, n ∈ Z",
+          "kz": "x = π/2 + πn, n ∈ Z",
+          "correct": true
         }
       ],
       "explanation": {
@@ -938,13 +938,13 @@
           "kz": "√3"
         },
         {
+          "ru": "√3/3",
+          "kz": "√3/3"
+        },
+        {
           "ru": "1",
           "kz": "1",
           "correct": true
-        },
-        {
-          "ru": "√3/3",
-          "kz": "√3/3"
         },
         {
           "ru": "не существует",
@@ -1048,8 +1048,9 @@
       },
       "options": [
         {
-          "ru": "9",
-          "kz": "9"
+          "ru": "6",
+          "kz": "6",
+          "correct": true
         },
         {
           "ru": "2",
@@ -1060,9 +1061,8 @@
           "kz": "3"
         },
         {
-          "ru": "6",
-          "kz": "6",
-          "correct": true
+          "ru": "9",
+          "kz": "9"
         }
       ],
       "explanation": {
@@ -1086,10 +1086,6 @@
       },
       "options": [
         {
-          "ru": "4",
-          "kz": "4"
-        },
-        {
           "ru": "−2",
           "kz": "−2"
         },
@@ -1097,6 +1093,10 @@
           "ru": "2",
           "kz": "2",
           "correct": true
+        },
+        {
+          "ru": "4",
+          "kz": "4"
         },
         {
           "ru": "−3",
@@ -1124,21 +1124,21 @@
       },
       "options": [
         {
-          "ru": "cos x",
-          "kz": "cos x",
-          "correct": true
-        },
-        {
           "ru": "−cos x",
           "kz": "−cos x"
+        },
+        {
+          "ru": "sin x",
+          "kz": "sin x"
         },
         {
           "ru": "−sin x",
           "kz": "−sin x"
         },
         {
-          "ru": "sin x",
-          "kz": "sin x"
+          "ru": "cos x",
+          "kz": "cos x",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1162,21 +1162,21 @@
       },
       "options": [
         {
-          "ru": "2x² + C",
-          "kz": "2x² + C"
-        },
-        {
           "ru": "x²/2 + C",
           "kz": "x²/2 + C"
+        },
+        {
+          "ru": "x² + C",
+          "kz": "x² + C",
+          "correct": true
         },
         {
           "ru": "x + C",
           "kz": "x + C"
         },
         {
-          "ru": "x² + C",
-          "kz": "x² + C",
-          "correct": true
+          "ru": "2x² + C",
+          "kz": "2x² + C"
         }
       ],
       "explanation": {
@@ -1200,11 +1200,6 @@
       },
       "options": [
         {
-          "ru": "8",
-          "kz": "8",
-          "correct": true
-        },
-        {
           "ru": "12",
           "kz": "12"
         },
@@ -1215,6 +1210,11 @@
         {
           "ru": "4",
           "kz": "4"
+        },
+        {
+          "ru": "8",
+          "kz": "8",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1238,8 +1238,9 @@
       },
       "options": [
         {
-          "ru": "16",
-          "kz": "16"
+          "ru": "8",
+          "kz": "8",
+          "correct": true
         },
         {
           "ru": "2",
@@ -1250,9 +1251,8 @@
           "kz": "4"
         },
         {
-          "ru": "8",
-          "kz": "8",
-          "correct": true
+          "ru": "16",
+          "kz": "16"
         }
       ],
       "explanation": {
@@ -1276,21 +1276,21 @@
       },
       "options": [
         {
-          "ru": "−sin x + C",
-          "kz": "−sin x + C"
-        },
-        {
           "ru": "sin x + C",
           "kz": "sin x + C",
           "correct": true
         },
         {
-          "ru": "−cos x + C",
-          "kz": "−cos x + C"
+          "ru": "−sin x + C",
+          "kz": "−sin x + C"
         },
         {
           "ru": "cos x + C",
           "kz": "cos x + C"
+        },
+        {
+          "ru": "−cos x + C",
+          "kz": "−cos x + C"
         }
       ],
       "explanation": {
@@ -1314,21 +1314,21 @@
       },
       "options": [
         {
+          "ru": "14",
+          "kz": "14"
+        },
+        {
           "ru": "10",
           "kz": "10",
           "correct": true
-        },
-        {
-          "ru": "100",
-          "kz": "100"
         },
         {
           "ru": "12",
           "kz": "12"
         },
         {
-          "ru": "14",
-          "kz": "14"
+          "ru": "100",
+          "kz": "100"
         }
       ],
       "explanation": {
@@ -1352,10 +1352,6 @@
       },
       "options": [
         {
-          "ru": "15",
-          "kz": "15"
-        },
-        {
           "ru": "30",
           "kz": "30",
           "correct": true
@@ -1363,6 +1359,10 @@
         {
           "ru": "20",
           "kz": "20"
+        },
+        {
+          "ru": "15",
+          "kz": "15"
         },
         {
           "ru": "60",
@@ -1390,13 +1390,13 @@
       },
       "options": [
         {
+          "ru": "540°",
+          "kz": "540°"
+        },
+        {
           "ru": "720°",
           "kz": "720°",
           "correct": true
-        },
-        {
-          "ru": "540°",
-          "kz": "540°"
         },
         {
           "ru": "1080°",
@@ -1428,21 +1428,21 @@
       },
       "options": [
         {
+          "ru": "6π",
+          "kz": "6π"
+        },
+        {
           "ru": "18π",
           "kz": "18π"
         },
         {
-          "ru": "6π",
-          "kz": "6π"
+          "ru": "36π",
+          "kz": "36π"
         },
         {
           "ru": "9π",
           "kz": "9π",
           "correct": true
-        },
-        {
-          "ru": "36π",
-          "kz": "36π"
         }
       ],
       "explanation": {
@@ -1466,21 +1466,21 @@
       },
       "options": [
         {
-          "ru": "70°",
-          "kz": "70°",
-          "correct": true
-        },
-        {
-          "ru": "90°",
-          "kz": "90°"
+          "ru": "80°",
+          "kz": "80°"
         },
         {
           "ru": "110°",
           "kz": "110°"
         },
         {
-          "ru": "80°",
-          "kz": "80°"
+          "ru": "90°",
+          "kz": "90°"
+        },
+        {
+          "ru": "70°",
+          "kz": "70°",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1504,21 +1504,21 @@
       },
       "options": [
         {
-          "ru": "81",
-          "kz": "81"
-        },
-        {
-          "ru": "54",
-          "kz": "54"
+          "ru": "27",
+          "kz": "27",
+          "correct": true
         },
         {
           "ru": "9",
           "kz": "9"
         },
         {
-          "ru": "27",
-          "kz": "27",
-          "correct": true
+          "ru": "54",
+          "kz": "54"
+        },
+        {
+          "ru": "81",
+          "kz": "81"
         }
       ],
       "explanation": {
@@ -1542,6 +1542,10 @@
       },
       "options": [
         {
+          "ru": "10π",
+          "kz": "10π"
+        },
+        {
           "ru": "100π",
           "kz": "100π"
         },
@@ -1553,10 +1557,6 @@
           "ru": "20π",
           "kz": "20π",
           "correct": true
-        },
-        {
-          "ru": "10π",
-          "kz": "10π"
         }
       ],
       "explanation": {
@@ -1580,21 +1580,21 @@
       },
       "options": [
         {
-          "ru": "12π",
-          "kz": "12π"
-        },
-        {
-          "ru": "27π",
-          "kz": "27π"
+          "ru": "36π",
+          "kz": "36π",
+          "correct": true
         },
         {
           "ru": "108π",
           "kz": "108π"
         },
         {
-          "ru": "36π",
-          "kz": "36π",
-          "correct": true
+          "ru": "27π",
+          "kz": "27π"
+        },
+        {
+          "ru": "12π",
+          "kz": "12π"
         }
       ],
       "explanation": {
@@ -1618,17 +1618,17 @@
       },
       "options": [
         {
-          "ru": "12π",
-          "kz": "12π",
-          "correct": true
-        },
-        {
           "ru": "36π",
           "kz": "36π"
         },
         {
           "ru": "15π",
           "kz": "15π"
+        },
+        {
+          "ru": "12π",
+          "kz": "12π",
+          "correct": true
         },
         {
           "ru": "9π",
@@ -1656,9 +1656,9 @@
       },
       "options": [
         {
-          "ru": "17",
-          "kz": "17",
-          "correct": true
+          "ru": "19",
+          "kz": "19",
+          "correct": false
         },
         {
           "ru": "12",
@@ -1671,9 +1671,9 @@
           "correct": false
         },
         {
-          "ru": "19",
-          "kz": "19",
-          "correct": false
+          "ru": "17",
+          "kz": "17",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1700,9 +1700,9 @@
       },
       "options": [
         {
-          "ru": "4",
-          "kz": "4",
-          "correct": true
+          "ru": "8",
+          "kz": "8",
+          "correct": false
         },
         {
           "ru": "32",
@@ -1715,9 +1715,9 @@
           "correct": false
         },
         {
-          "ru": "8",
-          "kz": "8",
-          "correct": false
+          "ru": "4",
+          "kz": "4",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1744,9 +1744,9 @@
       },
       "options": [
         {
-          "ru": "9",
-          "kz": "9",
-          "correct": true
+          "ru": "3",
+          "kz": "3",
+          "correct": false
         },
         {
           "ru": "27",
@@ -1754,13 +1754,13 @@
           "correct": false
         },
         {
-          "ru": "81",
-          "kz": "81",
-          "correct": false
+          "ru": "9",
+          "kz": "9",
+          "correct": true
         },
         {
-          "ru": "3",
-          "kz": "3",
+          "ru": "81",
+          "kz": "81",
           "correct": false
         }
       ],
@@ -1788,13 +1788,13 @@
       },
       "options": [
         {
-          "ru": "7",
-          "kz": "7",
-          "correct": true
-        },
-        {
           "ru": "13",
           "kz": "13",
+          "correct": false
+        },
+        {
+          "ru": "9",
+          "kz": "9",
           "correct": false
         },
         {
@@ -1803,9 +1803,9 @@
           "correct": false
         },
         {
-          "ru": "9",
-          "kz": "9",
-          "correct": false
+          "ru": "7",
+          "kz": "7",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1832,6 +1832,11 @@
       },
       "options": [
         {
+          "ru": "2",
+          "kz": "2",
+          "correct": false
+        },
+        {
           "ru": "4",
           "kz": "4",
           "correct": true
@@ -1844,11 +1849,6 @@
         {
           "ru": "16",
           "kz": "16",
-          "correct": false
-        },
-        {
-          "ru": "2",
-          "kz": "2",
           "correct": false
         }
       ],
@@ -1886,13 +1886,13 @@
           "correct": false
         },
         {
-          "ru": "2",
-          "kz": "2",
+          "ru": "√3/2",
+          "kz": "√3/2",
           "correct": false
         },
         {
-          "ru": "√3/2",
-          "kz": "√3/2",
+          "ru": "2",
+          "kz": "2",
           "correct": false
         }
       ],
@@ -1920,13 +1920,13 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
-        },
-        {
           "ru": "0",
           "kz": "0",
+          "correct": false
+        },
+        {
+          "ru": "−2",
+          "kz": "−2",
           "correct": false
         },
         {
@@ -1935,9 +1935,9 @@
           "correct": false
         },
         {
-          "ru": "−2",
-          "kz": "−2",
-          "correct": false
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1974,13 +1974,13 @@
           "correct": false
         },
         {
-          "ru": "4",
-          "kz": "4",
+          "ru": "11",
+          "kz": "11",
           "correct": false
         },
         {
-          "ru": "11",
-          "kz": "11",
+          "ru": "4",
+          "kz": "4",
           "correct": false
         }
       ],
@@ -2005,16 +2005,6 @@
       },
       "options": [
         {
-          "ru": "14",
-          "kz": "14",
-          "correct": true
-        },
-        {
-          "ru": "10",
-          "kz": "10",
-          "correct": false
-        },
-        {
           "ru": "−10",
           "kz": "−10",
           "correct": false
@@ -2022,6 +2012,16 @@
         {
           "ru": "8",
           "kz": "8",
+          "correct": false
+        },
+        {
+          "ru": "14",
+          "kz": "14",
+          "correct": true
+        },
+        {
+          "ru": "10",
+          "kz": "10",
           "correct": false
         }
       ],
@@ -2059,13 +2059,13 @@
           "correct": false
         },
         {
-          "ru": "2x² − 9",
-          "kz": "2x² − 9",
+          "ru": "0",
+          "kz": "0",
           "correct": false
         },
         {
-          "ru": "0",
-          "kz": "0",
+          "ru": "2x² − 9",
+          "kz": "2x² − 9",
           "correct": false
         }
       ],
@@ -2090,23 +2090,23 @@
       },
       "options": [
         {
-          "ru": "0",
-          "kz": "0",
-          "correct": true
-        },
-        {
           "ru": "14",
           "kz": "14",
           "correct": false
         },
         {
-          "ru": "4",
-          "kz": "4",
+          "ru": "−4",
+          "kz": "−4",
           "correct": false
         },
         {
-          "ru": "−4",
-          "kz": "−4",
+          "ru": "0",
+          "kz": "0",
+          "correct": true
+        },
+        {
+          "ru": "4",
+          "kz": "4",
           "correct": false
         }
       ],
@@ -2139,11 +2139,6 @@
           "correct": true
         },
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": false
-        },
-        {
           "ru": "−0,75",
           "kz": "−0,75",
           "correct": false
@@ -2151,6 +2146,11 @@
         {
           "ru": "4",
           "kz": "4",
+          "correct": false
+        },
+        {
+          "ru": "5",
+          "kz": "5",
           "correct": false
         }
       ],
@@ -2178,9 +2178,9 @@
       },
       "options": [
         {
-          "ru": "−24",
-          "kz": "−24",
-          "correct": true
+          "ru": "20",
+          "kz": "20",
+          "correct": false
         },
         {
           "ru": "24",
@@ -2193,9 +2193,9 @@
           "correct": false
         },
         {
-          "ru": "20",
-          "kz": "20",
-          "correct": false
+          "ru": "−24",
+          "kz": "−24",
+          "correct": true
         }
       ],
       "explanation": {
@@ -2267,6 +2267,11 @@
       },
       "options": [
         {
+          "ru": "100",
+          "kz": "100",
+          "correct": false
+        },
+        {
           "ru": "90",
           "kz": "90",
           "correct": true
@@ -2274,11 +2279,6 @@
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
-        },
-        {
-          "ru": "100",
-          "kz": "100",
           "correct": false
         },
         {
@@ -2312,13 +2312,13 @@
       },
       "options": [
         {
-          "ru": "25%",
-          "kz": "25%",
-          "correct": true
-        },
-        {
           "ru": "20%",
           "kz": "20%",
+          "correct": false
+        },
+        {
+          "ru": "75%",
+          "kz": "75%",
           "correct": false
         },
         {
@@ -2327,9 +2327,9 @@
           "correct": false
         },
         {
-          "ru": "75%",
-          "kz": "75%",
-          "correct": false
+          "ru": "25%",
+          "kz": "25%",
+          "correct": true
         }
       ],
       "explanation": {
@@ -2354,16 +2354,6 @@
       },
       "options": [
         {
-          "ru": "10",
-          "kz": "10",
-          "correct": true
-        },
-        {
-          "ru": "7",
-          "kz": "7",
-          "correct": false
-        },
-        {
           "ru": "9",
           "kz": "9",
           "correct": false
@@ -2372,6 +2362,16 @@
           "ru": "12",
           "kz": "12",
           "correct": false
+        },
+        {
+          "ru": "7",
+          "kz": "7",
+          "correct": false
+        },
+        {
+          "ru": "10",
+          "kz": "10",
+          "correct": true
         }
       ],
       "explanation": {
@@ -2409,13 +2409,13 @@
           "correct": false
         },
         {
-          "ru": "540",
-          "kz": "540",
+          "ru": "420",
+          "kz": "420",
           "correct": false
         },
         {
-          "ru": "420",
-          "kz": "420",
+          "ru": "540",
+          "kz": "540",
           "correct": false
         }
       ],
@@ -2449,8 +2449,8 @@
           "correct": true
         },
         {
-          "ru": "90",
-          "kz": "90",
+          "ru": "120",
+          "kz": "120",
           "correct": false
         },
         {
@@ -2459,8 +2459,8 @@
           "correct": false
         },
         {
-          "ru": "120",
-          "kz": "120",
+          "ru": "90",
+          "kz": "90",
           "correct": false
         }
       ],
@@ -2605,6 +2605,11 @@
           "correct": true
         },
         {
+          "ru": "75",
+          "kz": "75",
+          "correct": false
+        },
+        {
           "ru": "0,75",
           "kz": "0,75",
           "correct": true
@@ -2615,18 +2620,13 @@
           "correct": false
         },
         {
-          "ru": "0,075",
-          "kz": "0,075",
-          "correct": false
-        },
-        {
-          "ru": "75",
-          "kz": "75",
-          "correct": false
-        },
-        {
           "ru": "4/3",
           "kz": "4/3",
+          "correct": false
+        },
+        {
+          "ru": "0,075",
+          "kz": "0,075",
           "correct": false
         }
       ],
@@ -2651,13 +2651,18 @@
       },
       "options": [
         {
-          "ru": "4²",
-          "kz": "4²",
-          "correct": true
+          "ru": "2 + 12",
+          "kz": "2 + 12",
+          "correct": false
         },
         {
-          "ru": "2 · 8",
-          "kz": "2 · 8",
+          "ru": "3²",
+          "kz": "3²",
+          "correct": false
+        },
+        {
+          "ru": "4²",
+          "kz": "4²",
           "correct": true
         },
         {
@@ -2666,18 +2671,13 @@
           "correct": false
         },
         {
+          "ru": "2 · 8",
+          "kz": "2 · 8",
+          "correct": true
+        },
+        {
           "ru": "2⁴ + 1",
           "kz": "2⁴ + 1",
-          "correct": false
-        },
-        {
-          "ru": "2 + 12",
-          "kz": "2 + 12",
-          "correct": false
-        },
-        {
-          "ru": "3²",
-          "kz": "3²",
           "correct": false
         }
       ],
@@ -2702,23 +2702,23 @@
       },
       "options": [
         {
-          "ru": "4",
-          "kz": "4",
-          "correct": true
-        },
-        {
-          "ru": "2",
-          "kz": "2",
-          "correct": false
-        },
-        {
           "ru": "−4",
           "kz": "−4",
           "correct": false
         },
         {
+          "ru": "4",
+          "kz": "4",
+          "correct": true
+        },
+        {
           "ru": "6",
           "kz": "6",
+          "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
           "correct": false
         }
       ],
@@ -2751,11 +2751,6 @@
           "correct": true
         },
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": false
-        },
-        {
           "ru": "−3",
           "kz": "−3",
           "correct": false
@@ -2763,6 +2758,11 @@
         {
           "ru": "5",
           "kz": "5",
+          "correct": false
+        },
+        {
+          "ru": "3",
+          "kz": "3",
           "correct": false
         }
       ],
@@ -2790,16 +2790,6 @@
       },
       "options": [
         {
-          "ru": "4",
-          "kz": "4",
-          "correct": true
-        },
-        {
-          "ru": "2",
-          "kz": "2",
-          "correct": false
-        },
-        {
           "ru": "14",
           "kz": "14",
           "correct": false
@@ -2808,6 +2798,16 @@
           "ru": "−4",
           "kz": "−4",
           "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
+          "correct": false
+        },
+        {
+          "ru": "4",
+          "kz": "4",
+          "correct": true
         }
       ],
       "explanation": {
@@ -2834,14 +2834,14 @@
       },
       "options": [
         {
+          "ru": "26",
+          "kz": "26",
+          "correct": false
+        },
+        {
           "ru": "2",
           "kz": "2",
           "correct": true
-        },
-        {
-          "ru": "3",
-          "kz": "3",
-          "correct": false
         },
         {
           "ru": "1",
@@ -2849,8 +2849,8 @@
           "correct": false
         },
         {
-          "ru": "26",
-          "kz": "26",
+          "ru": "3",
+          "kz": "3",
           "correct": false
         }
       ],
@@ -2919,23 +2919,23 @@
       },
       "options": [
         {
-          "ru": "4",
-          "kz": "4",
-          "correct": true
-        },
-        {
           "ru": "10",
           "kz": "10",
           "correct": false
         },
         {
-          "ru": "0",
-          "kz": "0",
+          "ru": "7",
+          "kz": "7",
           "correct": false
         },
         {
-          "ru": "7",
-          "kz": "7",
+          "ru": "4",
+          "kz": "4",
+          "correct": true
+        },
+        {
+          "ru": "0",
+          "kz": "0",
           "correct": false
         }
       ],
@@ -2963,16 +2963,6 @@
       },
       "options": [
         {
-          "ru": "0",
-          "kz": "0",
-          "correct": true
-        },
-        {
-          "ru": "1",
-          "kz": "1",
-          "correct": false
-        },
-        {
           "ru": "2",
           "kz": "2",
           "correct": false
@@ -2981,6 +2971,16 @@
           "ru": "4",
           "kz": "4",
           "correct": false
+        },
+        {
+          "ru": "1",
+          "kz": "1",
+          "correct": false
+        },
+        {
+          "ru": "0",
+          "kz": "0",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3004,13 +3004,8 @@
       },
       "options": [
         {
-          "ru": "9",
-          "kz": "9",
-          "correct": true
-        },
-        {
-          "ru": "6",
-          "kz": "6",
+          "ru": "36",
+          "kz": "36",
           "correct": false
         },
         {
@@ -3019,9 +3014,14 @@
           "correct": false
         },
         {
-          "ru": "36",
-          "kz": "36",
+          "ru": "6",
+          "kz": "6",
           "correct": false
+        },
+        {
+          "ru": "9",
+          "kz": "9",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3048,6 +3048,11 @@
       },
       "options": [
         {
+          "ru": "1000",
+          "kz": "1000",
+          "correct": false
+        },
+        {
           "ru": "100",
           "kz": "100",
           "correct": true
@@ -3060,11 +3065,6 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
-        },
-        {
-          "ru": "1000",
-          "kz": "1000",
           "correct": false
         }
       ],
@@ -3089,13 +3089,8 @@
       },
       "options": [
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
-        },
-        {
-          "ru": "4",
-          "kz": "4",
+          "ru": "2",
+          "kz": "2",
           "correct": false
         },
         {
@@ -3104,9 +3099,14 @@
           "correct": false
         },
         {
-          "ru": "2",
-          "kz": "2",
+          "ru": "4",
+          "kz": "4",
           "correct": false
+        },
+        {
+          "ru": "5",
+          "kz": "5",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3133,9 +3133,9 @@
       },
       "options": [
         {
-          "ru": "−2",
-          "kz": "−2",
-          "correct": true
+          "ru": "4",
+          "kz": "4",
+          "correct": false
         },
         {
           "ru": "2",
@@ -3143,13 +3143,13 @@
           "correct": false
         },
         {
-          "ru": "0",
-          "kz": "0",
-          "correct": false
+          "ru": "−2",
+          "kz": "−2",
+          "correct": true
         },
         {
-          "ru": "4",
-          "kz": "4",
+          "ru": "0",
+          "kz": "0",
           "correct": false
         }
       ],
@@ -3174,11 +3174,6 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
-        },
-        {
           "ru": "0,48",
           "kz": "0,48",
           "correct": false
@@ -3192,6 +3187,11 @@
           "ru": "30",
           "kz": "30",
           "correct": false
+        },
+        {
+          "ru": "3",
+          "kz": "3",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3228,13 +3228,13 @@
           "correct": false
         },
         {
-          "ru": "2",
-          "kz": "2",
+          "ru": "4",
+          "kz": "4",
           "correct": false
         },
         {
-          "ru": "4",
-          "kz": "4",
+          "ru": "2",
+          "kz": "2",
           "correct": false
         }
       ],
@@ -3427,9 +3427,9 @@
       },
       "options": [
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
+          "ru": "3",
+          "kz": "3",
+          "correct": false
         },
         {
           "ru": "−2",
@@ -3447,14 +3447,14 @@
           "correct": false
         },
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": false
-        },
-        {
           "ru": "10",
           "kz": "10",
           "correct": false
+        },
+        {
+          "ru": "5",
+          "kz": "5",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3478,19 +3478,9 @@
       },
       "options": [
         {
-          "ru": "x² + 1 = 0",
-          "kz": "x² + 1 = 0",
-          "correct": true
-        },
-        {
           "ru": "x² + x + 1 = 0",
           "kz": "x² + x + 1 = 0",
           "correct": true
-        },
-        {
-          "ru": "x² − 1 = 0",
-          "kz": "x² − 1 = 0",
-          "correct": false
         },
         {
           "ru": "x² = 0",
@@ -3501,6 +3491,16 @@
           "ru": "2x = 5",
           "kz": "2x = 5",
           "correct": false
+        },
+        {
+          "ru": "x² − 1 = 0",
+          "kz": "x² − 1 = 0",
+          "correct": false
+        },
+        {
+          "ru": "x² + 1 = 0",
+          "kz": "x² + 1 = 0",
+          "correct": true
         },
         {
           "ru": "x² − 4x + 4 = 0",
@@ -3529,23 +3529,23 @@
       },
       "options": [
         {
-          "ru": "7",
-          "kz": "7",
-          "correct": true
-        },
-        {
           "ru": "3",
           "kz": "3",
           "correct": false
         },
         {
-          "ru": "6",
-          "kz": "6",
+          "ru": "14",
+          "kz": "14",
           "correct": false
         },
         {
-          "ru": "14",
-          "kz": "14",
+          "ru": "7",
+          "kz": "7",
+          "correct": true
+        },
+        {
+          "ru": "6",
+          "kz": "6",
           "correct": false
         }
       ],
@@ -3573,16 +3573,6 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
-        },
-        {
-          "ru": "2",
-          "kz": "2",
-          "correct": false
-        },
-        {
           "ru": "4",
           "kz": "4",
           "correct": false
@@ -3591,6 +3581,16 @@
           "ru": "5",
           "kz": "5",
           "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
+          "correct": false
+        },
+        {
+          "ru": "3",
+          "kz": "3",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3617,9 +3617,9 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
+          "ru": "8",
+          "kz": "8",
+          "correct": false
         },
         {
           "ru": "2,5",
@@ -3632,9 +3632,9 @@
           "correct": false
         },
         {
-          "ru": "8",
-          "kz": "8",
-          "correct": false
+          "ru": "3",
+          "kz": "3",
+          "correct": true
         }
       ],
       "explanation": {
@@ -3707,8 +3707,8 @@
           "correct": true
         },
         {
-          "ru": "60",
-          "kz": "60",
+          "ru": "20",
+          "kz": "20",
           "correct": false
         },
         {
@@ -3717,8 +3717,8 @@
           "correct": false
         },
         {
-          "ru": "20",
-          "kz": "20",
+          "ru": "60",
+          "kz": "60",
           "correct": false
         }
       ],
@@ -3751,8 +3751,8 @@
           "correct": true
         },
         {
-          "ru": "3",
-          "kz": "3",
+          "ru": "18",
+          "kz": "18",
           "correct": false
         },
         {
@@ -3761,8 +3761,8 @@
           "correct": false
         },
         {
-          "ru": "18",
-          "kz": "18",
+          "ru": "3",
+          "kz": "3",
           "correct": false
         }
       ],
@@ -3841,13 +3841,13 @@
           "correct": false
         },
         {
-          "ru": "12",
-          "kz": "12",
+          "ru": "18",
+          "kz": "18",
           "correct": false
         },
         {
-          "ru": "18",
-          "kz": "18",
+          "ru": "12",
+          "kz": "12",
           "correct": false
         }
       ],
@@ -3885,13 +3885,13 @@
           "correct": false
         },
         {
-          "ru": "1",
-          "kz": "1",
+          "ru": "6",
+          "kz": "6",
           "correct": false
         },
         {
-          "ru": "6",
-          "kz": "6",
+          "ru": "1",
+          "kz": "1",
           "correct": false
         }
       ],
@@ -3919,14 +3919,14 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
-        },
-        {
           "ru": "1",
           "kz": "1",
           "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         },
         {
           "ru": "0,5",
@@ -3963,9 +3963,9 @@
       },
       "options": [
         {
-          "ru": "1",
-          "kz": "1",
-          "correct": true
+          "ru": "0",
+          "kz": "0",
+          "correct": false
         },
         {
           "ru": "2",
@@ -3973,9 +3973,9 @@
           "correct": false
         },
         {
-          "ru": "0",
-          "kz": "0",
-          "correct": false
+          "ru": "1",
+          "kz": "1",
+          "correct": true
         },
         {
           "ru": "4",
@@ -4172,26 +4172,6 @@
       },
       "options": [
         {
-          "ru": "(4; 2)",
-          "kz": "(4; 2)",
-          "correct": true
-        },
-        {
-          "ru": "(6; 0)",
-          "kz": "(6; 0)",
-          "correct": true
-        },
-        {
-          "ru": "(2; 3)",
-          "kz": "(2; 3)",
-          "correct": false
-        },
-        {
-          "ru": "(3; 2)",
-          "kz": "(3; 2)",
-          "correct": false
-        },
-        {
           "ru": "(5; 2)",
           "kz": "(5; 2)",
           "correct": false
@@ -4200,6 +4180,26 @@
           "ru": "(1; 4)",
           "kz": "(1; 4)",
           "correct": false
+        },
+        {
+          "ru": "(2; 3)",
+          "kz": "(2; 3)",
+          "correct": false
+        },
+        {
+          "ru": "(6; 0)",
+          "kz": "(6; 0)",
+          "correct": true
+        },
+        {
+          "ru": "(3; 2)",
+          "kz": "(3; 2)",
+          "correct": false
+        },
+        {
+          "ru": "(4; 2)",
+          "kz": "(4; 2)",
+          "correct": true
         }
       ],
       "explanation": {
@@ -4228,9 +4228,9 @@
           "correct": true
         },
         {
-          "ru": "x = 2, y = 3",
-          "kz": "x = 2, y = 3",
-          "correct": true
+          "ru": "2x − y = 1, 4x − 2y = 3",
+          "kz": "2x − y = 1, 4x − 2y = 3",
+          "correct": false
         },
         {
           "ru": "x + 2y = 4, 2x + y = 5",
@@ -4238,18 +4238,18 @@
           "correct": true
         },
         {
-          "ru": "x + y = 1, 2x + 2y = 2",
-          "kz": "x + y = 1, 2x + 2y = 2",
-          "correct": false
-        },
-        {
           "ru": "x + y = 1, x + y = 2",
           "kz": "x + y = 1, x + y = 2",
           "correct": false
         },
         {
-          "ru": "2x − y = 1, 4x − 2y = 3",
-          "kz": "2x − y = 1, 4x − 2y = 3",
+          "ru": "x = 2, y = 3",
+          "kz": "x = 2, y = 3",
+          "correct": true
+        },
+        {
+          "ru": "x + y = 1, 2x + 2y = 2",
+          "kz": "x + y = 1, 2x + 2y = 2",
           "correct": false
         }
       ],
@@ -4274,23 +4274,23 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
-        },
-        {
           "ru": "3",
           "kz": "3",
           "correct": false
         },
         {
-          "ru": "1",
-          "kz": "1",
-          "correct": false
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         },
         {
           "ru": "4",
           "kz": "4",
+          "correct": false
+        },
+        {
+          "ru": "1",
+          "kz": "1",
           "correct": false
         }
       ],
@@ -4315,9 +4315,9 @@
       },
       "options": [
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
+          "ru": "3",
+          "kz": "3",
+          "correct": false
         },
         {
           "ru": "4",
@@ -4325,9 +4325,9 @@
           "correct": false
         },
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": false
+          "ru": "5",
+          "kz": "5",
+          "correct": true
         },
         {
           "ru": "2",
@@ -4356,14 +4356,14 @@
       },
       "options": [
         {
+          "ru": "4",
+          "kz": "4",
+          "correct": false
+        },
+        {
           "ru": "2",
           "kz": "2",
           "correct": true
-        },
-        {
-          "ru": "3",
-          "kz": "3",
-          "correct": false
         },
         {
           "ru": "1",
@@ -4371,8 +4371,8 @@
           "correct": false
         },
         {
-          "ru": "4",
-          "kz": "4",
+          "ru": "3",
+          "kz": "3",
           "correct": false
         }
       ],
@@ -4397,9 +4397,9 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
+          "ru": "2",
+          "kz": "2",
+          "correct": false
         },
         {
           "ru": "4",
@@ -4412,9 +4412,9 @@
           "correct": false
         },
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": false
+          "ru": "3",
+          "kz": "3",
+          "correct": true
         }
       ],
       "explanation": {
@@ -4438,11 +4438,6 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
-        },
-        {
           "ru": "3",
           "kz": "3",
           "correct": false
@@ -4451,6 +4446,11 @@
           "ru": "1",
           "kz": "1",
           "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         },
         {
           "ru": "4",
@@ -4484,11 +4484,6 @@
           "correct": true
         },
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": false
-        },
-        {
           "ru": "4",
           "kz": "4",
           "correct": false
@@ -4496,6 +4491,11 @@
         {
           "ru": "5",
           "kz": "5",
+          "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
           "correct": false
         }
       ],
@@ -4520,9 +4520,9 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
+          "ru": "1",
+          "kz": "1",
+          "correct": false
         },
         {
           "ru": "2",
@@ -4530,14 +4530,14 @@
           "correct": false
         },
         {
-          "ru": "1",
-          "kz": "1",
-          "correct": false
-        },
-        {
           "ru": "4",
           "kz": "4",
           "correct": false
+        },
+        {
+          "ru": "3",
+          "kz": "3",
+          "correct": true
         }
       ],
       "explanation": {
@@ -4561,16 +4561,6 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
-        },
-        {
-          "ru": "4",
-          "kz": "4",
-          "correct": false
-        },
-        {
           "ru": "3",
           "kz": "3",
           "correct": false
@@ -4579,6 +4569,16 @@
           "ru": "1",
           "kz": "1",
           "correct": false
+        },
+        {
+          "ru": "4",
+          "kz": "4",
+          "correct": false
+        },
+        {
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         }
       ],
       "explanation": {
@@ -4663,16 +4663,6 @@
           "correct": true
         },
         {
-          "ru": "2,5",
-          "kz": "2,5",
-          "correct": true
-        },
-        {
-          "ru": "2",
-          "kz": "2",
-          "correct": false
-        },
-        {
           "ru": "−1",
           "kz": "−1",
           "correct": false
@@ -4685,6 +4675,16 @@
         {
           "ru": "0",
           "kz": "0",
+          "correct": false
+        },
+        {
+          "ru": "2,5",
+          "kz": "2,5",
+          "correct": true
+        },
+        {
+          "ru": "2",
+          "kz": "2",
           "correct": false
         }
       ],
@@ -4714,13 +4714,13 @@
           "correct": true
         },
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
+          "ru": "3",
+          "kz": "3",
+          "correct": false
         },
         {
-          "ru": "1",
-          "kz": "1",
+          "ru": "2",
+          "kz": "2",
           "correct": true
         },
         {
@@ -4729,9 +4729,9 @@
           "correct": false
         },
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": false
+          "ru": "1",
+          "kz": "1",
+          "correct": true
         },
         {
           "ru": "−2",
@@ -4821,13 +4821,13 @@
           "correct": true
         },
         {
-          "ru": "21",
-          "kz": "21",
+          "ru": "18",
+          "kz": "18",
           "correct": false
         },
         {
-          "ru": "18",
-          "kz": "18",
+          "ru": "21",
+          "kz": "21",
           "correct": false
         },
         {
@@ -4860,11 +4860,6 @@
       },
       "options": [
         {
-          "ru": "31",
-          "kz": "31",
-          "correct": true
-        },
-        {
           "ru": "15",
           "kz": "15",
           "correct": false
@@ -4878,6 +4873,11 @@
           "ru": "32",
           "kz": "32",
           "correct": false
+        },
+        {
+          "ru": "31",
+          "kz": "31",
+          "correct": true
         }
       ],
       "explanation": {
@@ -4909,9 +4909,19 @@
           "correct": true
         },
         {
+          "ru": "4",
+          "kz": "4",
+          "correct": false
+        },
+        {
           "ru": "23",
           "kz": "23",
           "correct": true
+        },
+        {
+          "ru": "30",
+          "kz": "30",
+          "correct": false
         },
         {
           "ru": "16",
@@ -4921,16 +4931,6 @@
         {
           "ru": "20",
           "kz": "20",
-          "correct": false
-        },
-        {
-          "ru": "30",
-          "kz": "30",
-          "correct": false
-        },
-        {
-          "ru": "4",
-          "kz": "4",
           "correct": false
         }
       ],
@@ -5012,23 +5012,23 @@
       },
       "options": [
         {
-          "ru": "240",
-          "kz": "240",
-          "correct": true
-        },
-        {
           "ru": "264",
           "kz": "264",
           "correct": false
         },
         {
-          "ru": "64",
-          "kz": "64",
-          "correct": false
+          "ru": "240",
+          "kz": "240",
+          "correct": true
         },
         {
           "ru": "32",
           "kz": "32",
+          "correct": false
+        },
+        {
+          "ru": "64",
+          "kz": "64",
           "correct": false
         }
       ],
@@ -5057,14 +5057,14 @@
       },
       "options": [
         {
+          "ru": "240",
+          "kz": "240",
+          "correct": false
+        },
+        {
           "ru": "64",
           "kz": "64",
           "correct": true
-        },
-        {
-          "ru": "80",
-          "kz": "80",
-          "correct": false
         },
         {
           "ru": "32",
@@ -5072,8 +5072,8 @@
           "correct": false
         },
         {
-          "ru": "240",
-          "kz": "240",
+          "ru": "80",
+          "kz": "80",
           "correct": false
         }
       ],
@@ -5102,14 +5102,14 @@
       },
       "options": [
         {
+          "ru": "240",
+          "kz": "240",
+          "correct": false
+        },
+        {
           "ru": "68",
           "kz": "68",
           "correct": true
-        },
-        {
-          "ru": "64",
-          "kz": "64",
-          "correct": false
         },
         {
           "ru": "88",
@@ -5117,8 +5117,8 @@
           "correct": false
         },
         {
-          "ru": "240",
-          "kz": "240",
+          "ru": "64",
+          "kz": "64",
           "correct": false
         }
       ],
@@ -5147,23 +5147,23 @@
       },
       "options": [
         {
-          "ru": "72",
-          "kz": "72",
-          "correct": true
-        },
-        {
-          "ru": "64",
-          "kz": "64",
-          "correct": false
-        },
-        {
           "ru": "68",
           "kz": "68",
           "correct": false
         },
         {
+          "ru": "72",
+          "kz": "72",
+          "correct": true
+        },
+        {
           "ru": "76",
           "kz": "76",
+          "correct": false
+        },
+        {
+          "ru": "64",
+          "kz": "64",
           "correct": false
         }
       ],
@@ -5192,6 +5192,11 @@
       },
       "options": [
         {
+          "ru": "120",
+          "kz": "120",
+          "correct": false
+        },
+        {
           "ru": "144",
           "kz": "144",
           "correct": true
@@ -5204,11 +5209,6 @@
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
-        },
-        {
-          "ru": "120",
-          "kz": "120",
           "correct": false
         }
       ],
@@ -5292,18 +5292,8 @@
       },
       "options": [
         {
-          "ru": "Диагонали равны",
-          "kz": "Диагонали равны",
-          "correct": true
-        },
-        {
           "ru": "Все углы прямые",
           "kz": "Все углы прямые",
-          "correct": true
-        },
-        {
-          "ru": "Противоположные стороны равны",
-          "kz": "Противоположные стороны равны",
           "correct": true
         },
         {
@@ -5312,13 +5302,23 @@
           "correct": false
         },
         {
-          "ru": "Все стороны равны",
-          "kz": "Все стороны равны",
-          "correct": false
+          "ru": "Противоположные стороны равны",
+          "kz": "Противоположные стороны равны",
+          "correct": true
         },
         {
           "ru": "Сумма углов 300°",
           "kz": "Сумма углов 300°",
+          "correct": false
+        },
+        {
+          "ru": "Диагонали равны",
+          "kz": "Диагонали равны",
+          "correct": true
+        },
+        {
+          "ru": "Все стороны равны",
+          "kz": "Все стороны равны",
           "correct": false
         }
       ],
@@ -5348,6 +5348,11 @@
           "correct": true
         },
         {
+          "ru": "0,5",
+          "kz": "0,5",
+          "correct": false
+        },
+        {
           "ru": "6",
           "kz": "6",
           "correct": true
@@ -5358,18 +5363,13 @@
           "correct": false
         },
         {
-          "ru": "1",
-          "kz": "1",
-          "correct": false
-        },
-        {
-          "ru": "0,5",
-          "kz": "0,5",
-          "correct": false
-        },
-        {
           "ru": "8",
           "kz": "8",
+          "correct": false
+        },
+        {
+          "ru": "1",
+          "kz": "1",
           "correct": false
         }
       ],
@@ -5394,11 +5394,6 @@
       },
       "options": [
         {
-          "ru": "13",
-          "kz": "13",
-          "correct": true
-        },
-        {
           "ru": "17",
           "kz": "17",
           "correct": false
@@ -5407,6 +5402,11 @@
           "ru": "12",
           "kz": "12",
           "correct": false
+        },
+        {
+          "ru": "13",
+          "kz": "13",
+          "correct": true
         },
         {
           "ru": "7",
@@ -5438,9 +5438,9 @@
       },
       "options": [
         {
-          "ru": "540",
-          "kz": "540",
-          "correct": true
+          "ru": "450",
+          "kz": "450",
+          "correct": false
         },
         {
           "ru": "720",
@@ -5453,9 +5453,9 @@
           "correct": false
         },
         {
-          "ru": "450",
-          "kz": "450",
-          "correct": false
+          "ru": "540",
+          "kz": "540",
+          "correct": true
         }
       ],
       "explanation": {
@@ -5483,23 +5483,23 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
-        },
-        {
           "ru": "4",
           "kz": "4",
           "correct": false
         },
         {
-          "ru": "7",
-          "kz": "7",
+          "ru": "6",
+          "kz": "6",
           "correct": false
         },
         {
-          "ru": "6",
-          "kz": "6",
+          "ru": "3",
+          "kz": "3",
+          "correct": true
+        },
+        {
+          "ru": "7",
+          "kz": "7",
           "correct": false
         }
       ],
@@ -5528,23 +5528,23 @@
       },
       "options": [
         {
-          "ru": "16",
-          "kz": "16",
-          "correct": true
-        },
-        {
           "ru": "15",
           "kz": "15",
           "correct": false
         },
         {
-          "ru": "13",
-          "kz": "13",
+          "ru": "19",
+          "kz": "19",
           "correct": false
         },
         {
-          "ru": "19",
-          "kz": "19",
+          "ru": "16",
+          "kz": "16",
+          "correct": true
+        },
+        {
+          "ru": "13",
+          "kz": "13",
           "correct": false
         }
       ],
@@ -5573,6 +5573,11 @@
       },
       "options": [
         {
+          "ru": "h(n) = n + 3",
+          "kz": "h(n) = n + 3",
+          "correct": false
+        },
+        {
           "ru": "h(n) = 3n + 1",
           "kz": "h(n) = 3n + 1",
           "correct": true
@@ -5585,11 +5590,6 @@
         {
           "ru": "h(n) = 3n",
           "kz": "h(n) = 3n",
-          "correct": false
-        },
-        {
-          "ru": "h(n) = n + 3",
-          "kz": "h(n) = n + 3",
           "correct": false
         }
       ],
@@ -5620,8 +5620,8 @@
           "correct": true
         },
         {
-          "ru": "9",
-          "kz": "9",
+          "ru": "8",
+          "kz": "8",
           "correct": false
         },
         {
@@ -5630,8 +5630,8 @@
           "correct": false
         },
         {
-          "ru": "8",
-          "kz": "8",
+          "ru": "9",
+          "kz": "9",
           "correct": false
         }
       ],
@@ -5657,14 +5657,14 @@
       },
       "options": [
         {
-          "ru": "27",
-          "kz": "27",
-          "correct": true
-        },
-        {
           "ru": "30",
           "kz": "30",
           "correct": false
+        },
+        {
+          "ru": "27",
+          "kz": "27",
+          "correct": true
         },
         {
           "ru": "31",
@@ -5701,9 +5701,9 @@
       },
       "options": [
         {
-          "ru": "64",
-          "kz": "64",
-          "correct": true
+          "ru": "48",
+          "kz": "48",
+          "correct": false
         },
         {
           "ru": "16",
@@ -5711,14 +5711,14 @@
           "correct": false
         },
         {
-          "ru": "48",
-          "kz": "48",
-          "correct": false
-        },
-        {
           "ru": "96",
           "kz": "96",
           "correct": false
+        },
+        {
+          "ru": "64",
+          "kz": "64",
+          "correct": true
         }
       ],
       "explanation": {
@@ -5745,23 +5745,23 @@
       },
       "options": [
         {
-          "ru": "54",
-          "kz": "54",
-          "correct": true
-        },
-        {
           "ru": "27",
           "kz": "27",
           "correct": false
         },
         {
-          "ru": "18",
-          "kz": "18",
+          "ru": "9",
+          "kz": "9",
           "correct": false
         },
         {
-          "ru": "9",
-          "kz": "9",
+          "ru": "54",
+          "kz": "54",
+          "correct": true
+        },
+        {
+          "ru": "18",
+          "kz": "18",
           "correct": false
         }
       ],
@@ -5789,16 +5789,6 @@
       },
       "options": [
         {
-          "ru": "30",
-          "kz": "30",
-          "correct": true
-        },
-        {
-          "ru": "10",
-          "kz": "10",
-          "correct": false
-        },
-        {
           "ru": "15",
           "kz": "15",
           "correct": false
@@ -5807,6 +5797,16 @@
           "ru": "31",
           "kz": "31",
           "correct": false
+        },
+        {
+          "ru": "10",
+          "kz": "10",
+          "correct": false
+        },
+        {
+          "ru": "30",
+          "kz": "30",
+          "correct": true
         }
       ],
       "explanation": {
@@ -5838,11 +5838,6 @@
           "correct": true
         },
         {
-          "ru": "3π",
-          "kz": "3π",
-          "correct": false
-        },
-        {
           "ru": "12π",
           "kz": "12π",
           "correct": false
@@ -5850,6 +5845,11 @@
         {
           "ru": "π",
           "kz": "π",
+          "correct": false
+        },
+        {
+          "ru": "3π",
+          "kz": "3π",
           "correct": false
         }
       ],
@@ -5879,13 +5879,13 @@
           "correct": true
         },
         {
-          "ru": "2√2",
-          "kz": "2√2",
+          "ru": "√6",
+          "kz": "√6",
           "correct": false
         },
         {
-          "ru": "√6",
-          "kz": "√6",
+          "ru": "2√2",
+          "kz": "2√2",
           "correct": false
         },
         {
@@ -5915,16 +5915,6 @@
       },
       "options": [
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
-        },
-        {
-          "ru": "4",
-          "kz": "4",
-          "correct": false
-        },
-        {
           "ru": "6",
           "kz": "6",
           "correct": false
@@ -5932,6 +5922,16 @@
         {
           "ru": "8",
           "kz": "8",
+          "correct": false
+        },
+        {
+          "ru": "5",
+          "kz": "5",
+          "correct": true
+        },
+        {
+          "ru": "4",
+          "kz": "4",
           "correct": false
         }
       ],
@@ -5961,13 +5961,13 @@
           "correct": true
         },
         {
-          "ru": "60",
-          "kz": "60",
+          "ru": "10",
+          "kz": "10",
           "correct": false
         },
         {
-          "ru": "10",
-          "kz": "10",
+          "ru": "60",
+          "kz": "60",
           "correct": false
         },
         {
@@ -6041,9 +6041,9 @@
       },
       "options": [
         {
-          "ru": "6",
-          "kz": "6",
-          "correct": true
+          "ru": "5",
+          "kz": "5",
+          "correct": false
         },
         {
           "ru": "3",
@@ -6051,9 +6051,9 @@
           "correct": false
         },
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": false
+          "ru": "6",
+          "kz": "6",
+          "correct": true
         },
         {
           "ru": "9",
@@ -6194,18 +6194,18 @@
       },
       "options": [
         {
-          "ru": "У куба 8 вершин",
-          "kz": "У куба 8 вершин",
+          "ru": "Все грани куба — квадраты",
+          "kz": "Все грани куба — квадраты",
           "correct": true
+        },
+        {
+          "ru": "У куба 10 вершин",
+          "kz": "У куба 10 вершин",
+          "correct": false
         },
         {
           "ru": "У куба 12 рёбер",
           "kz": "У куба 12 рёбер",
-          "correct": true
-        },
-        {
-          "ru": "Все грани куба — квадраты",
-          "kz": "Все грани куба — квадраты",
           "correct": true
         },
         {
@@ -6214,13 +6214,13 @@
           "correct": false
         },
         {
-          "ru": "Все рёбра разной длины",
-          "kz": "Все рёбра разной длины",
-          "correct": false
+          "ru": "У куба 8 вершин",
+          "kz": "У куба 8 вершин",
+          "correct": true
         },
         {
-          "ru": "У куба 10 вершин",
-          "kz": "У куба 10 вершин",
+          "ru": "Все рёбра разной длины",
+          "kz": "Все рёбра разной длины",
           "correct": false
         }
       ],
@@ -6245,9 +6245,19 @@
       },
       "options": [
         {
+          "ru": "V = πr²",
+          "kz": "V = πr²",
+          "correct": false
+        },
+        {
           "ru": "V = S · h (призма)",
           "kz": "V = S · h (призма)",
           "correct": true
+        },
+        {
+          "ru": "V = 4πr²",
+          "kz": "V = 4πr²",
+          "correct": false
         },
         {
           "ru": "V = (1/3) · S · h (пирамида)",
@@ -6257,16 +6267,6 @@
         {
           "ru": "V = S + h",
           "kz": "V = S + h",
-          "correct": false
-        },
-        {
-          "ru": "V = πr²",
-          "kz": "V = πr²",
-          "correct": false
-        },
-        {
-          "ru": "V = 4πr²",
-          "kz": "V = 4πr²",
           "correct": false
         },
         {
@@ -6296,9 +6296,9 @@
       },
       "options": [
         {
-          "ru": "(3; 2; 4)",
-          "kz": "(3; 2; 4)",
-          "correct": true
+          "ru": "(2; 4; 6)",
+          "kz": "(2; 4; 6)",
+          "correct": false
         },
         {
           "ru": "(−1; 2; 2)",
@@ -6311,9 +6311,9 @@
           "correct": false
         },
         {
-          "ru": "(2; 4; 6)",
-          "kz": "(2; 4; 6)",
-          "correct": false
+          "ru": "(3; 2; 4)",
+          "kz": "(3; 2; 4)",
+          "correct": true
         }
       ],
       "explanation": {
@@ -6337,11 +6337,6 @@
       },
       "options": [
         {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
-        },
-        {
           "ru": "2",
           "kz": "2",
           "correct": false
@@ -6355,6 +6350,11 @@
           "ru": "6",
           "kz": "6",
           "correct": false
+        },
+        {
+          "ru": "5",
+          "kz": "5",
+          "correct": true
         }
       ],
       "explanation": {
@@ -6386,6 +6386,11 @@
           "correct": true
         },
         {
+          "ru": "49",
+          "kz": "49",
+          "correct": false
+        },
+        {
           "ru": "11",
           "kz": "11",
           "correct": false
@@ -6393,11 +6398,6 @@
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
-        },
-        {
-          "ru": "49",
-          "kz": "49",
           "correct": false
         }
       ],
@@ -6425,13 +6425,8 @@
       },
       "options": [
         {
-          "ru": "13",
-          "kz": "13",
-          "correct": true
-        },
-        {
-          "ru": "19",
-          "kz": "19",
+          "ru": "7",
+          "kz": "7",
           "correct": false
         },
         {
@@ -6440,8 +6435,13 @@
           "correct": false
         },
         {
-          "ru": "7",
-          "kz": "7",
+          "ru": "13",
+          "kz": "13",
+          "correct": true
+        },
+        {
+          "ru": "19",
+          "kz": "19",
           "correct": false
         }
       ],
@@ -6469,6 +6469,11 @@
       },
       "options": [
         {
+          "ru": "2",
+          "kz": "2",
+          "correct": false
+        },
+        {
           "ru": "3",
           "kz": "3",
           "correct": true
@@ -6476,11 +6481,6 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
-        },
-        {
-          "ru": "2",
-          "kz": "2",
           "correct": false
         },
         {
@@ -6518,6 +6518,11 @@
           "correct": true
         },
         {
+          "ru": "(3; 3; 1)",
+          "kz": "(3; 3; 1)",
+          "correct": false
+        },
+        {
           "ru": "(1; 1; 5)",
           "kz": "(1; 1; 5)",
           "correct": false
@@ -6525,11 +6530,6 @@
         {
           "ru": "(2; 0; 0)",
           "kz": "(2; 0; 0)",
-          "correct": false
-        },
-        {
-          "ru": "(3; 3; 1)",
-          "kz": "(3; 3; 1)",
           "correct": false
         }
       ],
@@ -6610,14 +6610,9 @@
       },
       "options": [
         {
-          "ru": "(1; −2; 3)",
-          "kz": "(1; −2; 3)",
-          "correct": true
-        },
-        {
-          "ru": "(−3; 6; −9)",
-          "kz": "(−3; 6; −9)",
-          "correct": true
+          "ru": "(0; 0; 1)",
+          "kz": "(0; 0; 1)",
+          "correct": false
         },
         {
           "ru": "(2; −4; 5)",
@@ -6630,14 +6625,19 @@
           "correct": false
         },
         {
-          "ru": "(0; 0; 1)",
-          "kz": "(0; 0; 1)",
-          "correct": false
+          "ru": "(1; −2; 3)",
+          "kz": "(1; −2; 3)",
+          "correct": true
         },
         {
           "ru": "(2; 4; 6)",
           "kz": "(2; 4; 6)",
           "correct": false
+        },
+        {
+          "ru": "(−3; 6; −9)",
+          "kz": "(−3; 6; −9)",
+          "correct": true
         }
       ],
       "explanation": {

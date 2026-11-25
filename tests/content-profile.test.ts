@@ -3,6 +3,7 @@ import { loadContent } from "../scripts/load-content";
 import { lessonsSchema } from "@/lib/content-schema";
 import { TOPIC_MIGRATION } from "@/lib/topic-migration";
 import lessonsJson from "../content/lessons.json";
+import { composeProfileExam } from "@/lib/ent-exam-spec";
 
 const files = loadContent();
 const math = files.find((f) => f.subject.id === "math")!;
@@ -42,10 +43,35 @@ describe("профиль по спецификации НЦТ", () => {
     expect(firstCorrect).toBeLessThan(singles / 2);
   });
 
-  it("множественный выбор: верных меньше половины вариантов (иначе угадывается)", () => {
+  it("множественный выбор: 6 вариантов, верных от 1 до 3 (правило ЕНТ)", () => {
     for (const q of math.questions.filter((x) => x.type === "multiple")) {
       const n = q.options.filter((o) => o.correct).length;
-      expect(n / q.options.length).toBeLessThan(0.5);
+      expect(q.options).toHaveLength(6);
+      expect(n).toBeGreaterThanOrEqual(1);
+      expect(n).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("группы контекста: ровно по 5 заданий", () => {
+    const groups = new Map<string, number>();
+    for (const q of math.questions) if (q.contextId) groups.set(q.contextId, (groups.get(q.contextId) ?? 0) + 1);
+    for (const [id, n] of groups) expect([id, n]).toEqual([id, 5]);
+    expect(groups.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("банка хватает на 3 полных пробника без повторов", () => {
+    let pool = math.questions.map((q) => ({ id: q.id, type: q.type, difficulty: q.difficulty as 1 | 2 | 3, contextId: q.contextId ?? null }));
+    const used = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+      const r = composeProfileExam(pool);
+      expect(r.ok, JSON.stringify(r)).toBe(true);
+      if (!r.ok) return;
+      expect(r.ids).toHaveLength(40);
+      for (const id of r.ids) {
+        expect(used.has(id)).toBe(false);
+        used.add(id);
+      }
+      pool = pool.filter((x) => !used.has(x.id));
     }
   });
 
@@ -89,9 +115,8 @@ describe("уроки после переноса тем", () => {
     expect(mod.minutes).toBe(16);
   });
 
-  it("уроки без своей темы в банке отсутствуют: темы без урока не показываются в курсе", () => {
+  it("каждая тема профиля имеет урок (пустые разделы — с уроками)", () => {
     const withLesson = new Set(lessons.map((l) => l.topic));
-    expect(withLesson.has("systems-eq")).toBe(false);
-    expect(withLesson.has("vectors-space")).toBe(false);
+    for (const t of PROFILE_TOPICS) expect(withLesson.has(t)).toBe(true);
   });
 });
