@@ -24,7 +24,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink font-sans text-sm font-bold text-on-ink" aria-hidden>
               ∑
             </span>
-            <span className="hidden sm:inline">{t(lang, "appName")}</span>
+            <span className="sr-only sm:not-sr-only">{t(lang, "appName")}</span>
           </Link>
         )}
         <div className="flex items-center gap-2">

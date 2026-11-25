@@ -113,7 +113,9 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
         />
       )}
 
-      <ul className={`mt-4 space-y-2.5 ${isMatching ? "hidden" : ""}`} role={q.type === "single" ? "radiogroup" : "group"}>
+      {/* role группы — на обёртке: список остаётся списком (axe: listitem) */}
+      <div role={q.type === "single" ? "radiogroup" : "group"} className={`mt-4 ${isMatching ? "hidden" : ""}`}>
+      <ul className="space-y-2.5">
         {q.options.map((o) => {
           const isSel = fb ? fb.selectedIds.includes(o.id) : selected.includes(o.id);
           const isRight = fb?.correctIds.includes(o.id);
@@ -148,6 +150,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
           );
         })}
       </ul>
+      </div>
 
       {fb && verdict && (
         <div ref={feedbackRef} className="mt-6 rounded-xl border border-rule bg-sheet p-4" aria-live="polite">

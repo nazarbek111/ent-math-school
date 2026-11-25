@@ -388,7 +388,7 @@ export async function chatMessages(curatorId: string, studentId: string, viewer:
     .from(notes)
     .where(and(eq(notes.curatorId, curatorId), eq(notes.studentId, studentId)))
     // rowid — тай-брейк: два сообщения в одну миллисекунду должны идти в порядке записи
-    .orderBy(desc(notes.createdAt), desc(sql`rowid`))
+    .orderBy(desc(notes.createdAt), desc(sql`${notes}.rowid`))
     .limit(limit);
   return rows
     .reverse()
@@ -429,7 +429,7 @@ export async function latestCuratorNote(studentId: string) {
     .from(notes)
     .innerJoin(users, eq(notes.curatorId, users.id))
     .where(and(eq(notes.studentId, studentId), eq(notes.sender, "curator")))
-    .orderBy(desc(notes.createdAt), desc(sql`rowid`))
+    .orderBy(desc(notes.createdAt), desc(sql`${notes}.rowid`))
     .limit(1);
   return r ? { id: r.id, text: r.text, at: r.createdAt.getTime(), unread: !r.readAt, curator: r.curator ?? "" } : null;
 }
