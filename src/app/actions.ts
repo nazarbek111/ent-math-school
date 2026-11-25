@@ -1,7 +1,7 @@
 "use server";
 
 import { timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -65,8 +65,13 @@ export async function adminLogin(formData: FormData) {
   const expected = process.env.ADMIN_TOKEN;
   const given = String(formData.get("token") ?? "");
   if (!expected || expected.length < 12) redirect("/");
-  // 5 попыток за 15 минут — защита пароля админки от перебора
-  if (!(await rateLimit("admin-login", 5, 15 * 60_000))) redirect("/admin?error=rate");
+  // Два счётчика. По IP: 5 попыток за 15 минут — основная защита от перебора.
+  // Общий мягкий: 50 за 15 минут — на случай распределённого перебора.
+  // Чужой перебор с других IP не блокирует админа, пока не исчерпан общий лимит.
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "unknown").split(",")[0].trim().slice(0, 64) || "unknown";
+  if (!(await rateLimit(`admin-login:ip:${ip}`, 5, 15 * 60_000))) redirect("/admin?error=rate");
+  if (!(await rateLimit("admin-login:all", 50, 15 * 60_000))) redirect("/admin?error=rate");
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) redirect("/admin?error=1");
