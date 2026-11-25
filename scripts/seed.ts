@@ -22,6 +22,8 @@ async function main() {
     }
 
     for (const q of f.questions) {
+      // Тип matching пока не поддержан БД и интерфейсом (см. docs/ent-format.md): в банк его не пускаем.
+      if (q.type === "matching") throw new Error(`${q.id}: тип matching ещё не поддержан в БД — задание не загружено`);
       const row = {
         id: q.id,
         topicId: q.topic,

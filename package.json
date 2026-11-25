@@ -11,6 +11,7 @@
     "db:push": "drizzle-kit push",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "content:check": "tsx scripts/check-content.ts",
+    "verify:answers": "tsx scripts/verify-answers.ts",
     "setup": "npm run db:push && npm run db:seed",
     "test": "vitest run",
     "format": "prettier --write --print-width 140 src scripts tests"

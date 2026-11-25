@@ -21,8 +21,10 @@ export function loadContent(): ContentFile[] {
       continue;
     }
     const topicIds = new Set(parsed.data.topics.map((t) => t.id));
+    const contextIds = new Set(parsed.data.contexts.map((c) => c.id));
     for (const q of parsed.data.questions) {
       if (!topicIds.has(q.topic)) errors.push(`${file}: ${q.id} ссылается на несуществующую тему «${q.topic}»`);
+      if (q.contextId && !contextIds.has(q.contextId)) errors.push(`${file}: ${q.id} ссылается на несуществующий контекст «${q.contextId}»`);
       if (seenIds.has(q.id)) errors.push(`${file}: повторяющийся id вопроса «${q.id}»`);
       seenIds.add(q.id);
     }
