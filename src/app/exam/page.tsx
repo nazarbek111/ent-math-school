@@ -3,7 +3,8 @@ import { startAttempt } from "@/app/actions";
 import { Header } from "@/components/header";
 import { IconTimer } from "@/components/icons";
 import { t } from "@/lib/i18n";
-import { EXAM_SECONDS_PER_QUESTION, EXAM_SIZE, examPool, getSubjects } from "@/lib/practice";
+import { EXAM_SECONDS_PER_QUESTION, examPool, getSubjects } from "@/lib/practice";
+import { examConfig } from "@/lib/ent-exam-spec";
 import { getUserId, getLang } from "@/lib/request-context";
 import { getExamHistory } from "@/lib/stats";
 import { subjectAccent } from "@/lib/subject-style";
@@ -11,7 +12,7 @@ import { subjectAccent } from "@/lib/subject-style";
 export default async function ExamStartPage() {
   const lang = await getLang();
   const [subjects, pool, history] = await Promise.all([getSubjects(lang), examPool(), getExamHistory(await getUserId(), lang)]);
-  const anyShort = subjects.some((s) => (pool.get(s.id) ?? 0) < EXAM_SIZE);
+  const anyShort = subjects.some((s) => (pool.get(s.id) ?? 0) < examConfig(s.id).size);
 
   return (
     <>
@@ -22,7 +23,7 @@ export default async function ExamStartPage() {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {subjects.map((s) => {
-            const n = Math.min(pool.get(s.id) ?? 0, EXAM_SIZE);
+            const n = Math.min(pool.get(s.id) ?? 0, examConfig(s.id).size);
             const min = Math.round((n * EXAM_SECONDS_PER_QUESTION) / 60);
             const accent = subjectAccent(s.id);
             return (

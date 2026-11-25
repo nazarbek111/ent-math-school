@@ -4,7 +4,7 @@ import { db, schema } from "@/lib/db";
 import { visibleStatuses } from "@/lib/content-status";
 import { pick, type Lang } from "@/lib/i18n";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
-import { composeProfileExam, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
+import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
 import { nextReviewState } from "@/lib/srs";
@@ -200,12 +200,13 @@ export async function createAttempt(
     );
   } else if (input.mode === "exam" && input.subjectId) {
     const pool = seededShuffle(await examBank(input.subjectId), id);
-    // Профиль — состав по спецификации; если задач не хватает, старый режим: случайные 40 из банка
-    const composed = input.subjectId === PROFILE_SUBJECT ? composeProfileExam(pool) : null;
+    // Состав по спецификации предмета; если задач не хватает, старый режим: случайные size заданий из банка
+    const cfg = examConfig(input.subjectId);
+    const composed = cfg.compose ? cfg.compose(pool) : null;
     if (composed?.ok) {
       questionIds = blocksForExam(composed.ids, pool, id);
     } else {
-      questionIds = pool.map((p) => p.id).slice(0, EXAM_SIZE);
+      questionIds = pool.map((p) => p.id).slice(0, cfg.size);
     }
   } else {
     return null;

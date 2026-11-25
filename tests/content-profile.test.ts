@@ -89,8 +89,11 @@ describe("математическая грамотность", () => {
   it("предмет literacy: 10 тем по спецификации, вероятность — тема 05", () => {
     expect(literacy.subject.id).toBe("literacy");
     expect(literacy.topics).toHaveLength(10);
-    expect(literacy.questions.every((q) => q.topic === "lit-tables-probability")).toBe(true);
-    expect(literacy.questions).toHaveLength(5);
+    expect(literacy.topics.find((t) => t.id === "lit-tables-probability")?.nameRu).toMatch(/вероятност/);
+    // Банк: 4 варианта по 10 заданий; все темы спецификации покрыты
+    expect(literacy.questions).toHaveLength(40);
+    const used = new Set(literacy.questions.map((q) => q.topic));
+    expect([...used].sort()).toEqual(literacy.topics.map((t) => t.id).sort());
   });
 });
 

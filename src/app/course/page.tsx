@@ -4,6 +4,7 @@ import { IconFormula, IconTimer } from "@/components/icons";
 import { t, type DictKey } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { getCourse, type LessonStatus } from "@/lib/school";
+import { parseTabSubject, SubjectSwitch } from "@/components/subject-switch";
 
 const STATUS: Record<LessonStatus, { key: DictKey; node: string; text: string }> = {
   new: { key: "statusNew", node: "border-2 border-rule bg-sheet", text: "text-muted" },
@@ -12,15 +13,18 @@ const STATUS: Record<LessonStatus, { key: DictKey; node: string; text: string }>
   done: { key: "statusDone", node: "bg-good", text: "text-good" },
 };
 
-export default async function CoursePage() {
+export default async function CoursePage(props: PageProps<"/course">) {
+  const { subject } = await props.searchParams;
+  const subj = parseTabSubject(subject);
   const lang = await getLang();
   const me = await getCurrentUser();
-  const course = await getCourse(me?.id ?? null, lang);
+  const course = (await getCourse(me?.id ?? null, lang)).filter((c) => c.id === subj);
 
   return (
     <>
       <Header lang={lang} path="/course" />
       <main className="mx-auto max-w-3xl px-4">
+        <SubjectSwitch lang={lang} active={subj} basePath="/course" />
         {course.map((sub) => (
           <div key={sub.id}>
             <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{sub.name}</h1>

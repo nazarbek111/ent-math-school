@@ -5,7 +5,8 @@ import type { Role } from "@/lib/db/schema";
 import { type DictKey, formatDate, formatDateTime, type Lang, t } from "@/lib/i18n";
 import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
-import { createAttempt, getSubjects, getTopicsOverview } from "@/lib/practice";
+import { examConfig } from "@/lib/ent-exam-spec";
+import { createAttempt, getSubjects, getTopicsOverview, PROFILE_SUBJECT } from "@/lib/practice";
 import { getLesson } from "@/lib/reference-data";
 import { getEnv } from "@/lib/env";
 import { sendToChat, telegramEnabled, unlinkChat } from "@/lib/telegram";
@@ -706,37 +707,44 @@ export async function weeklyRating(curatorId: string, meId: string | null) {
 
 // ---------- прогноз балла ----------
 
-export const ENT_MAX = 50;
 export const FORECAST_MIN_ANSWERS = 20;
 
 /**
- * Грубая оценка балла по профильной математике (из 50).
+ * Грубая оценка балла по одному предмету: профиль из 50, грамотность из 10.
  * Каждая тема весит одинаково; точность — по последнему ответу на каждую задачу.
  * Темы, которые ученик ещё не решал, считаются как 0 — прогноз не завышаем.
+ * Учитываются только темы и ответы выбранного предмета.
  */
-export async function scoreForecast(userId: string | null) {
-  if (!userId) return { ready: false as const, answered: 0, need: FORECAST_MIN_ANSWERS };
+export async function scoreForecast(userId: string | null, subjectId: string = PROFILE_SUBJECT) {
+  const max = examConfig(subjectId).max;
+  if (!userId) return { ready: false as const, answered: 0, need: FORECAST_MIN_ANSWERS, max };
   const rows = await db
     .select({ q: answers.questionId, ok: answers.isCorrect, topic: questions.topicId })
     .from(answers)
     .innerJoin(questions, eq(answers.questionId, questions.id))
-    .where(eq(answers.userId, userId))
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(and(eq(answers.userId, userId), eq(topics.subjectId, subjectId)))
     .orderBy(desc(answers.answeredAt));
   const last = new Map<string, { ok: boolean; topic: string }>();
   for (const r of rows) if (!last.has(r.q)) last.set(r.q, { ok: r.ok, topic: r.topic });
 
   const answered = last.size;
-  if (answered < FORECAST_MIN_ANSWERS) return { ready: false as const, answered, need: FORECAST_MIN_ANSWERS - answered };
+  if (answered < FORECAST_MIN_ANSWERS) return { ready: false as const, answered, need: FORECAST_MIN_ANSWERS - answered, max };
 
-  const allTopics = await db.select({ id: topics.id }).from(topics);
-  const qCount = await db.select({ topic: questions.topicId, n: sql<number>`count(*)` }).from(questions).groupBy(questions.topicId);
-  const acc = allTopics.map((tp) => {
+  const subjectTopics = await db.select({ id: topics.id }).from(topics).where(eq(topics.subjectId, subjectId));
+  const qCount = await db
+    .select({ topic: questions.topicId, n: sql<number>`count(*)` })
+    .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(eq(topics.subjectId, subjectId))
+    .groupBy(questions.topicId);
+  const acc = subjectTopics.map((tp) => {
     const res = [...last.values()].filter((v) => v.topic === tp.id).map((v) => v.ok);
     return topicMastery(Number(qCount.find((q) => q.topic === tp.id)?.n ?? 0), res).accuracy;
   });
   const covered = acc.filter((a) => a !== null).length;
-  const score = forecastScore(acc, ENT_MAX);
-  return { ready: true as const, answered, score, covered, topics: allTopics.length };
+  const score = forecastScore(acc, max);
+  return { ready: true as const, answered, score, covered, topics: subjectTopics.length, max };
 }
 
 // ---------- заявки ----------

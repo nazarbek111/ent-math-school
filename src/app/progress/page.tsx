@@ -6,13 +6,24 @@ import { P_DAYS_STREAK, plural, t } from "@/lib/i18n";
 import { getSubjects, getTopicsOverview } from "@/lib/practice";
 import { getUserId, getLang } from "@/lib/request-context";
 import { getExamHistory, getUserStats } from "@/lib/stats";
-import { ENT_MAX, scoreForecast } from "@/lib/school";
+import { scoreForecast } from "@/lib/school";
 import { subjectAccent } from "@/lib/subject-style";
+
+/** Прогноз по предметам: id предмета, подпись, ключ «из N», якорь для ссылки с главной */
+const FORECASTS = [
+  { id: "math", label: "subjectProfile", of: "forecastOf", anchor: "forecast" },
+  { id: "literacy", label: "subjectLiteracy", of: "forecastOfLiteracy", anchor: "forecast-literacy" },
+] as const;
 
 export default async function ProgressPage() {
   const lang = await getLang();
   const userId = await getUserId();
-  const [stats, subjects, exams, forecast] = await Promise.all([getUserStats(userId, 20), getSubjects(lang), getExamHistory(userId, lang), scoreForecast(userId)]);
+  const [stats, subjects, exams, forecasts] = await Promise.all([
+    getUserStats(userId, 20),
+    getSubjects(lang),
+    getExamHistory(userId, lang),
+    Promise.all(FORECASTS.map((fc) => scoreForecast(userId, fc.id))),
+  ]);
   const overviews = await Promise.all(subjects.map((s) => getTopicsOverview(userId, s.id, lang)));
   const acc = stats.totalAnswered ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : null;
 
@@ -38,30 +49,37 @@ export default async function ProgressPage() {
           ))}
         </div>
 
-        {/* Прогноз балла: шкала 0–50, отметка — текущая оценка */}
-        <section id="forecast" className="card mt-4 scroll-mt-6 p-4">
-          <h2 className="font-serif text-xl font-semibold">{t(lang, "forecastTitle")}</h2>
-          {forecast.ready ? (
-            <>
-              <p className="mt-2">
-                <span className="font-serif text-5xl font-semibold tabular-nums">{forecast.score}</span>
-                <span className="ml-2 text-ink-soft">{t(lang, "forecastOf")}</span>
-              </p>
-              <div className="relative mt-4 h-2 rounded-full bg-rule" aria-hidden>
-                <div className="absolute inset-y-0 left-0 rounded-full bg-law" style={{ width: `${(forecast.score / ENT_MAX) * 100}%` }} />
-              </div>
-              <div className="mt-1 flex justify-between text-xs text-muted tabular-nums" aria-hidden>
-                <span>0</span>
-                <span>25</span>
-                <span>50</span>
-              </div>
-              <p className="mt-3 text-sm text-muted">{t(lang, "forecastCovered", { c: forecast.covered, t: forecast.topics })}</p>
-            </>
-          ) : (
-            <p className="mt-2 text-ink-soft">{t(lang, "forecastNeed", { n: forecast.need })}</p>
-          )}
-          <p className="mt-2 text-sm text-muted">{t(lang, "forecastHint")}</p>
-        </section>
+        {/* Прогноз балла по каждому предмету: профиль из 50, грамотность из 10 */}
+        {FORECASTS.map((fc, i) => {
+          const f = forecasts[i];
+          return (
+            <section key={fc.id} id={fc.anchor} className="card mt-4 scroll-mt-6 p-4">
+              <h2 className="font-serif text-xl font-semibold">
+                {t(lang, "forecastTitle")} · {t(lang, fc.label)}
+              </h2>
+              {f.ready ? (
+                <>
+                  <p className="mt-2">
+                    <span className="font-serif text-5xl font-semibold tabular-nums">{f.score}</span>
+                    <span className="ml-2 text-ink-soft">{t(lang, fc.of)}</span>
+                  </p>
+                  <div className="relative mt-4 h-2 rounded-full bg-rule" aria-hidden>
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-law" style={{ width: `${(f.score / f.max) * 100}%` }} />
+                  </div>
+                  <div className="mt-1 flex justify-between text-xs text-muted tabular-nums" aria-hidden>
+                    <span>0</span>
+                    <span>{f.max / 2}</span>
+                    <span>{f.max}</span>
+                  </div>
+                  <p className="mt-3 text-sm text-muted">{t(lang, "forecastCovered", { c: f.covered, t: f.topics })}</p>
+                </>
+              ) : (
+                <p className="mt-2 text-ink-soft">{t(lang, "forecastNeed", { n: f.need })}</p>
+              )}
+              <p className="mt-2 text-sm text-muted">{t(lang, "forecastHint")}</p>
+            </section>
+          );
+        })}
 
         <section className="card mt-4 p-4">
           <h2 className="font-serif text-xl font-semibold">{t(lang, "activity")}</h2>

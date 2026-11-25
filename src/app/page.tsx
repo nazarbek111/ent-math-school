@@ -4,6 +4,7 @@ import { startHomeworkAction } from "@/app/school-actions";
 import { GoalRing } from "@/components/goal-ring";
 import { Header } from "@/components/header";
 import { Heatmap } from "@/components/heatmap";
+import { parseTabSubject, SubjectSwitch } from "@/components/subject-switch";
 import { HomeworkBadge } from "@/components/homework-badge";
 import { IconFlame, IconRepeat, IconUsers } from "@/components/icons";
 import { SchoolLanding } from "@/components/school-landing";
@@ -26,7 +27,8 @@ export default async function HomePage(props: PageProps<"/">) {
   const lang = await getLang();
   const me = await getCurrentUser();
   const userId = me?.id ?? null;
-  const { deleted } = await props.searchParams;
+  const { deleted, subject } = await props.searchParams;
+  const subj = parseTabSubject(subject);
   const stats = await getUserStats(userId, 12);
   const isNew = stats.totalAnswered === 0;
 
@@ -53,14 +55,15 @@ export default async function HomePage(props: PageProps<"/">) {
     isStudent ? listHomeworkForStudent(me.id, me.curatorId, lang) : [],
     isStudent ? upcomingLives(me.curatorId, 1) : [],
     isStudent ? latestCuratorNote(me.id) : null,
-    scoreForecast(userId),
+    scoreForecast(userId, subj),
     me?.registered ? listNotifications(me, lang) : [],
   ]);
   const overviews = await Promise.all(subjects.map((s) => getTopicsOverview(userId, s.id, lang)));
   const weak = overviews.flat().filter((tp) => tp.mastery.level === "weak");
   const left = Math.max(DAILY_GOAL - stats.today, 0);
   const openHomework = homework.filter((h) => h.status.state === "todo" || h.status.state === "started").filter((h) => h.dueAt > Date.now() - 7 * 86400_000);
-  const nextLesson = course.flatMap((c) => c.sections.flatMap((s) => s.lessons)).find((l) => l.status !== "done");
+  const activeCourse = course.find((c) => c.id === subj);
+  const nextLesson = activeCourse?.sections.flatMap((s) => s.lessons).find((l) => l.status !== "done");
   const note = latest?.unread ? latest : null;
   const attention = alerts.filter((n) => n.attention).length;
   const live = lives[0];
@@ -204,28 +207,30 @@ export default async function HomePage(props: PageProps<"/">) {
           </form>
         )}
 
+        <SubjectSwitch lang={lang} active={subj} basePath="/" />
+
         {/* Курс и прогноз — рядом на широком экране */}
         <section className="mt-6 grid gap-3 sm:grid-cols-2">
           <Link href={nextLesson ? `/course/${nextLesson.topicId}` : "/course"} className="card block p-4 hover:border-ink-soft">
             <div className="text-sm text-muted">{t(lang, "continueCourse")}</div>
             <div className="mt-1 font-serif text-xl font-semibold">{nextLesson ? nextLesson.name : t(lang, "courseAllDone")}</div>
-            {course[0] && (
+            {activeCourse && (
               <>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-rule" aria-hidden>
-                  <div className="h-full rounded-full bg-good" style={{ width: `${(course[0].done / Math.max(course[0].total, 1)) * 100}%` }} />
+                  <div className="h-full rounded-full bg-good" style={{ width: `${(activeCourse.done / Math.max(activeCourse.total, 1)) * 100}%` }} />
                 </div>
-                <div className="mt-1.5 text-sm text-muted">{t(lang, "courseProgress", { done: course[0].done, total: course[0].total })}</div>
+                <div className="mt-1.5 text-sm text-muted">{t(lang, "courseProgress", { done: activeCourse.done, total: activeCourse.total })}</div>
               </>
             )}
           </Link>
 
-          <Link href="/progress#forecast" className="card block p-4 hover:border-ink-soft">
+          <Link href={subj === "literacy" ? "/progress#forecast-literacy" : "/progress#forecast"} className="card block p-4 hover:border-ink-soft">
             <div className="text-sm text-muted">{t(lang, "forecastTitle")}</div>
             {forecast.ready ? (
               <>
                 <div className="mt-1 font-serif text-4xl font-semibold tabular-nums">
                   {forecast.score}
-                  <span className="ml-1.5 font-sans text-sm font-normal text-muted">{t(lang, "forecastOf")}</span>
+                  <span className="ml-1.5 font-sans text-sm font-normal text-muted">{t(lang, subj === "literacy" ? "forecastOfLiteracy" : "forecastOf")}</span>
                 </div>
                 <div className="mt-1 text-sm text-muted">{t(lang, "forecastCovered", { c: forecast.covered, t: forecast.topics })}</div>
               </>
