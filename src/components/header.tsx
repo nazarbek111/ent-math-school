@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { setLang, setTheme } from "@/app/actions";
+import { t, type Lang } from "@/lib/i18n";
+import { getCurrentUser, getTheme, type Theme } from "@/lib/request-context";
+import { TopNav } from "./bottom-nav";
+import { IconAuto, IconMoon, IconSun } from "./icons";
+
+const NEXT_THEME: Record<Theme, Theme> = { system: "dark", dark: "light", light: "system" };
+const THEME_LABEL = { system: "themeSystem", dark: "themeDark", light: "themeLight" } as const;
+
+export async function Header({ lang, back, path, title, wide }: { lang: Lang; back?: string; path: string; title?: string; wide?: boolean }) {
+  const [theme, me] = await Promise.all([getTheme(), getCurrentUser()]);
+  const account = !me?.registered ? "guest" : me.role;
+  const ThemeIcon = theme === "dark" ? IconMoon : theme === "light" ? IconSun : IconAuto;
+  return (
+    <>
+      <header className={`mx-auto flex ${wide ? "max-w-5xl" : "max-w-3xl"} items-center justify-between gap-2 px-4 pt-4 pb-2`}>
+        {back ? (
+          <Link href={back} className="-ml-2 flex min-h-11 items-center rounded-lg px-2 text-ink-soft hover:text-ink">
+            ‹ {title ?? t(lang, "back")}
+          </Link>
+        ) : (
+          <Link href="/" className="flex items-center gap-2 font-serif text-lg font-semibold tracking-tight">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink font-sans text-sm font-bold text-on-ink" aria-hidden>
+              ∑
+            </span>
+            <span className="hidden sm:inline">{t(lang, "appName")}</span>
+          </Link>
+        )}
+        <div className="flex items-center gap-2">
+          <form action={setTheme}>
+            <input type="hidden" name="theme" value={NEXT_THEME[theme]} />
+            <input type="hidden" name="back" value={path} />
+            <button
+              className="grid h-11 w-11 place-items-center rounded-lg border border-rule bg-sheet text-ink-soft hover:text-ink"
+              aria-label={t(lang, THEME_LABEL[theme])}
+              title={t(lang, THEME_LABEL[theme])}
+            >
+              <ThemeIcon className="h-5 w-5" />
+            </button>
+          </form>
+          <form action={setLang}>
+            <input type="hidden" name="lang" value={lang === "kz" ? "ru" : "kz"} />
+            <input type="hidden" name="back" value={path} />
+            <button className="h-11 rounded-lg border border-rule bg-sheet px-3 text-sm font-medium hover:border-ink-soft">
+              {t(lang, "langSwitch")}
+            </button>
+          </form>
+        </div>
+      </header>
+      <TopNav lang={lang} account={account} wide={wide} />
+    </>
+  );
+}

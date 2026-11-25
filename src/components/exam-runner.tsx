@@ -1,0 +1,252 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AttemptView } from "@/lib/practice";
+import { t, type Lang } from "@/lib/i18n";
+import { IconFlag, IconTimer } from "./icons";
+
+type Answers = Record<string, string[]>;
+
+function storageKey(id: string) {
+  return `exam:${id}`;
+}
+function loadDraft(id: string): Answers {
+  try {
+    const raw = sessionStorage.getItem(storageKey(id));
+    return raw ? (JSON.parse(raw) as Answers) : {};
+  } catch {
+    return {};
+  }
+}
+function saveDraft(id: string, a: Answers) {
+  try {
+    sessionStorage.setItem(storageKey(id), JSON.stringify(a));
+  } catch {
+    // приватный режим — черновик живёт только в памяти
+  }
+}
+
+function fmt(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang: Lang; serverNow: number }) {
+  const router = useRouter();
+  const qs = view.questions;
+  const deadline = view.deadlineAt!;
+  const [answers, setAnswers] = useState<Answers>({});
+  const [flags, setFlags] = useState<Set<string>>(new Set());
+  const [index, setIndex] = useState(0);
+  const [left, setLeft] = useState(deadline - serverNow);
+  const [confirming, setConfirming] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const sentRef = useRef(false);
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+
+  // Восстановить черновик после перезагрузки страницы
+  useEffect(() => {
+    setAnswers(loadDraft(view.id));
+  }, [view.id]);
+
+  const submit = useCallback(async () => {
+    if (sentRef.current) return;
+    sentRef.current = true;
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/attempts/${view.id}/finish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: Object.entries(answersRef.current)
+            .filter(([, ids]) => ids.length)
+            .map(([questionId, optionIds]) => ({ questionId, optionIds })),
+        }),
+      });
+      if (!res.ok && res.status !== 409) throw new Error(String(res.status));
+      const data = (await res.json().catch(() => ({}))) as { late?: boolean };
+      try {
+        sessionStorage.removeItem(storageKey(view.id));
+      } catch {}
+      router.replace(`/result/${view.id}${data.late ? "?late=1" : ""}`);
+    } catch {
+      sentRef.current = false;
+      setSending(false);
+      setError(t(lang, "errorGeneric"));
+    }
+  }, [lang, router, view.id]);
+
+  // Таймер: считаем от серверного времени, чтобы не зависеть от часов телефона
+  useEffect(() => {
+    const offset = serverNow - Date.now();
+    const tick = () => {
+      const ms = deadline - (Date.now() + offset);
+      setLeft(ms);
+      if (ms <= 0) submit();
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [deadline, serverNow, submit]);
+
+  const q = qs[index];
+  const sel = answers[q.id] ?? [];
+  const answeredCount = qs.filter((x) => (answers[x.id] ?? []).length).length;
+  const low = left < 5 * 60_000;
+  const timeUp = left <= 0;
+
+  function toggle(id: string) {
+    if (timeUp || sending) return;
+    const next = q.type === "single" ? [id] : sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+    const all = { ...answers, [q.id]: next };
+    setAnswers(all);
+    saveDraft(view.id, all);
+  }
+
+  function toggleFlag() {
+    setFlags((f) => {
+      const n = new Set(f);
+      if (n.has(q.id)) n.delete(q.id);
+      else n.add(q.id);
+      return n;
+    });
+  }
+
+  return (
+    <div className="pb-32 sm:pb-8">
+      {/* Липкая панель: таймер и счётчик */}
+      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">
+        <span
+          className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold tabular-nums ${low ? "bg-bad-tint text-bad" : "bg-sheet text-ink"}`}
+          role="timer"
+          aria-live={low ? "polite" : "off"}
+        >
+          <IconTimer className="h-[18px] w-[18px]" />
+          {fmt(left)}
+        </span>
+        <span className="text-sm text-muted">
+          {answeredCount}/{qs.length}
+        </span>
+      </div>
+
+      {timeUp && <p className="mt-3 rounded-lg bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "examTimeUp")}</p>}
+
+      <div className="mt-4 flex items-baseline justify-between gap-3 text-sm text-muted">
+        <span>{t(lang, "questionOf", { n: index + 1, total: qs.length })}</span>
+        <button
+          onClick={toggleFlag}
+          className={`flex min-h-9 items-center gap-1 rounded-lg px-2 ${flags.has(q.id) ? "text-pending" : "text-muted hover:text-ink"}`}
+          aria-pressed={flags.has(q.id)}
+        >
+          <IconFlag className="h-4 w-4" />
+          {t(lang, "examFlag")}
+        </button>
+      </div>
+
+      <h1 className="mt-2 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl">{q.prompt}</h1>
+      <p className="mt-2 text-sm text-muted">{t(lang, q.type === "single" ? "chooseOne" : "chooseMany")}</p>
+
+      <ul className="mt-4 space-y-2.5">
+        {q.options.map((o) => {
+          const on = sel.includes(o.id);
+          return (
+            <li key={o.id}>
+              <button
+                type="button"
+                role={q.type === "single" ? "radio" : "checkbox"}
+                aria-checked={on}
+                onClick={() => toggle(o.id)}
+                className={`flex min-h-14 w-full items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left transition-colors ${
+                  on ? "border-ink bg-sheet ring-1 ring-ink" : "border-rule bg-sheet hover:border-ink-soft"
+                }`}
+              >
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center border-[1.5px] ${q.type === "single" ? "rounded-full" : "rounded-[5px]"} ${
+                    on ? "border-ink bg-ink" : "border-ink-soft"
+                  }`}
+                  aria-hidden
+                >
+                  {on && <span className={`bg-sheet ${q.type === "single" ? "h-2 w-2 rounded-full" : "h-2.5 w-2.5 rounded-[2px]"}`} />}
+                </span>
+                <span className="flex-1">{o.text}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Карта вопросов */}
+      <section className="mt-6">
+        <h2 className="text-sm font-semibold text-muted">{t(lang, "examMap")}</h2>
+        <div className="mt-2 grid grid-cols-8 gap-1.5 sm:grid-cols-10">
+          {qs.map((x, i) => {
+            const done = (answers[x.id] ?? []).length > 0;
+            return (
+              <button
+                key={x.id}
+                onClick={() => setIndex(i)}
+                aria-label={`${i + 1}`}
+                aria-current={i === index}
+                className={`relative h-10 rounded-lg text-sm font-semibold tabular-nums ${
+                  i === index ? "ring-2 ring-ink" : ""
+                } ${done ? "bg-ink text-on-ink" : "border border-rule bg-sheet text-ink-soft"}`}
+              >
+                {i + 1}
+                {flags.has(x.id) && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-pending" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {error && (
+        <p className="mt-4 rounded-lg bg-bad-tint px-3 py-2 text-sm text-bad" role="alert">
+          {error}
+        </p>
+      )}
+
+      {confirming && (
+        <div className="fixed inset-0 z-30 grid place-items-end bg-ink/30 p-4 sm:place-items-center" role="dialog" aria-modal="true">
+          <div className="card w-full max-w-sm p-5">
+            <p className="text-lg font-semibold">{t(lang, "examConfirm", { n: qs.length - answeredCount })}</p>
+            <div className="mt-5 flex gap-3">
+              <button className="btn btn-quiet flex-1" onClick={() => setConfirming(false)}>
+                {t(lang, "examConfirmNo")}
+              </button>
+              <button className="btn btn-primary flex-1" onClick={submit} disabled={sending}>
+                {t(lang, "examConfirmYes")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-paper/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
+        <div className="mx-auto flex max-w-3xl gap-2">
+          <button className="btn btn-quiet px-4" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
+            ‹
+          </button>
+          <button
+            className="btn btn-quiet px-4"
+            onClick={() => setIndex((i) => Math.min(qs.length - 1, i + 1))}
+            disabled={index === qs.length - 1}
+          >
+            ›
+          </button>
+          <button
+            className="btn btn-primary flex-1"
+            disabled={sending}
+            onClick={() => (answeredCount < qs.length ? setConfirming(true) : submit())}
+          >
+            {t(lang, "examFinish")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

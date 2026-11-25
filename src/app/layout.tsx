@@ -1,0 +1,35 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { BottomNav } from "@/components/bottom-nav";
+import { Footer } from "@/components/footer";
+import { t } from "@/lib/i18n";
+import { getCurrentUser, getLang, getTheme } from "@/lib/request-context";
+
+export const metadata: Metadata = {
+  title: "ENT Math AI — ҰБТ / ЕНТ математика",
+  description: "Подготовка к ЕНТ по профильной математике: задачи с разбором, ИИ-объяснение ошибок, кабинет куратора, пробники.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f4f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1320" },
+  ],
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [lang, theme, me] = await Promise.all([getLang(), getTheme(), getCurrentUser()]);
+  const account = !me?.registered ? "guest" : me.role;
+  return (
+    <html lang={lang === "kz" ? "kk" : "ru"} data-theme={theme === "system" ? undefined : theme}>
+      <body className="min-h-dvh">
+        {children}
+        <Footer text={t(lang, "footer")} />
+        <BottomNav lang={lang} account={account} />
+      </body>
+    </html>
+  );
+}

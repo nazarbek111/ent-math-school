@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { startAttempt } from "@/app/actions";
+import { Header } from "@/components/header";
+import { IconTimer } from "@/components/icons";
+import { t } from "@/lib/i18n";
+import { EXAM_SECONDS_PER_QUESTION, EXAM_SIZE, examPool, getSubjects } from "@/lib/practice";
+import { getUserId, getLang } from "@/lib/request-context";
+import { getExamHistory } from "@/lib/stats";
+import { subjectAccent } from "@/lib/subject-style";
+
+export default async function ExamStartPage() {
+  const lang = await getLang();
+  const [subjects, pool, history] = await Promise.all([getSubjects(lang), examPool(), getExamHistory(await getUserId(), lang)]);
+  const anyShort = subjects.some((s) => (pool.get(s.id) ?? 0) < EXAM_SIZE);
+
+  return (
+    <>
+      <Header lang={lang} back="/" path="/exam" />
+      <main className="mx-auto max-w-3xl px-4">
+        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{t(lang, "examTitle")}</h1>
+        <p className="mt-2 max-w-[60ch] text-ink-soft">{t(lang, "examIntro")}</p>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {subjects.map((s) => {
+            const n = Math.min(pool.get(s.id) ?? 0, EXAM_SIZE);
+            const min = Math.round((n * EXAM_SECONDS_PER_QUESTION) / 60);
+            const accent = subjectAccent(s.id);
+            return (
+              <form key={s.id} action={startAttempt} className="card relative overflow-hidden p-4 pl-6">
+                <span className={`absolute inset-y-0 left-0 w-1.5 ${accent.bar}`} aria-hidden />
+                <input type="hidden" name="mode" value="exam" />
+                <input type="hidden" name="subjectId" value={s.id} />
+                <h2 className="font-serif text-xl font-semibold">{s.name}</h2>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                  <IconTimer className="h-4 w-4" />
+                  {t(lang, "examMeta", { n, min })}
+                </p>
+                <button className="btn btn-primary mt-4 w-full" disabled={n === 0}>
+                  {t(lang, "examStart")}
+                </button>
+              </form>
+            );
+          })}
+        </div>
+        {anyShort && <p className="mt-3 text-sm text-muted">{t(lang, "examNotFull")}</p>}
+
+        <section className="mt-8">
+          <h2 className="font-serif text-xl font-semibold">{t(lang, "examHistory")}</h2>
+          {history.length ? (
+            <ul className="card mt-3 divide-y divide-rule">
+              {history.map((h) => (
+                <li key={h.id}>
+                  <Link href={`/result/${h.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-paper">
+                    <span>
+                      <span className={`mr-2 inline-block h-2 w-2 rounded-full ${subjectAccent(h.subjectId).bar}`} aria-hidden />
+                      {h.subject}
+                      <span className="ml-2 text-sm text-muted">
+                        {new Date(h.finishedAt).toLocaleDateString(lang === "kz" ? "kk-KZ" : "ru-RU", {
+                          day: "numeric",
+                          month: "short",
+                          timeZone: "Asia/Almaty",
+                        })}
+                      </span>
+                    </span>
+                    <span className="font-semibold tabular-nums">{h.points}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-ink-soft">{t(lang, "examHistoryEmpty")}</p>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}

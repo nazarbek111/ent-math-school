@@ -1,0 +1,293 @@
+import { sqliteTable, text, integer, primaryKey, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+
+/** Предмет: math */
+export const subjects = sqliteTable("subjects", {
+  id: text("id").primaryKey(),
+  nameRu: text("name_ru").notNull(),
+  nameKz: text("name_kz").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+/** Тема внутри предмета. section — раздел (эпоха / отрасль права). */
+export const topics = sqliteTable("topics", {
+  id: text("id").primaryKey(),
+  subjectId: text("subject_id")
+    .notNull()
+    .references(() => subjects.id),
+  sectionRu: text("section_ru").notNull(),
+  sectionKz: text("section_kz").notNull(),
+  nameRu: text("name_ru").notNull(),
+  nameKz: text("name_kz").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const QUESTION_STATUSES = ["draft", "reviewed", "published"] as const;
+export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
+
+export const questions = sqliteTable(
+  "questions",
+  {
+    id: text("id").primaryKey(),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id),
+    /** single — один ответ, multiple — один или несколько (как на ЕНТ) */
+    type: text("type", { enum: ["single", "multiple"] }).notNull(),
+    difficulty: integer("difficulty").notNull().default(2),
+    promptRu: text("prompt_ru").notNull(),
+    promptKz: text("prompt_kz"),
+    explanationRu: text("explanation_ru").notNull(),
+    explanationKz: text("explanation_kz"),
+    sourceTitle: text("source_title").notNull(),
+    sourceUrl: text("source_url"),
+    /** Для права: точная норма, например «ГК РК (Общая часть), ст. 17» */
+    legalRef: text("legal_ref"),
+    /** Дата, когда человек сверил ответ с источником (ISO). null — не сверено. */
+    verifiedAt: text("verified_at"),
+    /** Что осталось проверить — показываем ученику честно */
+    reviewNote: text("review_note"),
+    status: text("status", { enum: QUESTION_STATUSES }).notNull().default("draft"),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (t) => [index("questions_topic_idx").on(t.topicId)],
+);
+
+export const options = sqliteTable(
+  "options",
+  {
+    id: text("id").primaryKey(),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    textRu: text("text_ru").notNull(),
+    textKz: text("text_kz"),
+    isCorrect: integer("is_correct", { mode: "boolean" }).notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("options_question_idx").on(t.questionId)],
+);
+
+export const ROLES = ["student", "curator"] as const;
+export type Role = (typeof ROLES)[number];
+
+/**
+ * Пользователь. Сначала каждый — гость (id из cookie, email = null).
+ * При регистрации гостевая строка «повышается» до аккаунта — прогресс сохраняется.
+ */
+export const users = sqliteTable(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    name: text("name"),
+    /** null — гость */
+    email: text("email"),
+    /** scrypt$<salt>$<hash> */
+    passwordHash: text("password_hash"),
+    role: text("role", { enum: ROLES }).notNull().default("student"),
+    /** Куратор ученика (users.id с role = curator) */
+    curatorId: text("curator_id"),
+    /** Код, по которому ученик привязывается к куратору (только у кураторов) */
+    curatorCode: text("curator_code"),
+    /** Когда дано согласие на обработку персональных данных (Закон РК № 94-V, ст. 8) */
+    consentAt: integer("consent_at", { mode: "timestamp_ms" }),
+    /** Ученик младше 18: согласие дал родитель / законный представитель */
+    parentConsent: integer("parent_consent", { mode: "boolean" }).notNull().default(false),
+  },
+  (t) => [uniqueIndex("users_email_uq").on(t.email), uniqueIndex("users_curator_code_uq").on(t.curatorCode), index("users_curator_idx").on(t.curatorId)],
+);
+
+/** Сессии входа. В cookie лежит случайный токен, в базе — только его SHA-256. */
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/**
+ * Кэш ИИ-объяснений: одна и та же ошибка (вопрос + выбранные варианты + язык) объясняется один раз.
+ * Персональных данных здесь нет — только id вопроса и вариантов.
+ */
+export const aiExplanations = sqliteTable("ai_explanations", {
+  key: text("key").primaryKey(),
+  text: text("text").notNull(),
+  model: text("model").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const attempts = sqliteTable(
+  "attempts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    subjectId: text("subject_id").references(() => subjects.id),
+    topicId: text("topic_id").references(() => topics.id),
+    mode: text("mode", { enum: ["topic", "mixed", "review", "exam"] }).notNull(),
+    /** JSON-массив id вопросов в порядке показа */
+    questionIds: text("question_ids").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    /** Только для пробника: до какого момента принимаются ответы */
+    deadlineAt: integer("deadline_at", { mode: "timestamp_ms" }),
+    /** Если попытка — выполнение домашки куратора */
+    homeworkId: text("homework_id"),
+  },
+  (t) => [index("attempts_user_idx").on(t.userId)],
+);
+
+export const answers = sqliteTable(
+  "answers",
+  {
+    id: text("id").primaryKey(),
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => attempts.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id),
+    /** JSON-массив выбранных option id */
+    selected: text("selected").notNull(),
+    isCorrect: integer("is_correct", { mode: "boolean" }).notNull(),
+    points: integer("points").notNull(),
+    maxPoints: integer("max_points").notNull(),
+    answeredAt: integer("answered_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("answers_attempt_question_uq").on(t.attemptId, t.questionId),
+    index("answers_user_question_idx").on(t.userId, t.questionId),
+  ],
+);
+
+/** Очередь повторения (система Лейтнера). */
+export const reviewItems = sqliteTable(
+  "review_items",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id),
+    box: integer("box").notNull(),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] }), index("review_due_idx").on(t.userId, t.dueAt)],
+);
+
+export const REPORT_REASONS = ["wrong_answer", "outdated", "unclear", "translation", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** Жалобы учеников на вопросы — главный канал контроля качества контента. */
+export const reports = sqliteTable(
+  "reports",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id),
+    reason: text("reason", { enum: REPORT_REASONS }).notNull(),
+    comment: text("comment"),
+    status: text("status", { enum: ["open", "resolved"] })
+      .notNull()
+      .default("open"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("reports_status_idx").on(t.status), uniqueIndex("reports_user_question_uq").on(t.userId, t.questionId)],
+);
+
+
+// ---------- онлайн-школа: курс, домашки, эфиры, сообщения, заявки ----------
+
+/** Ученик отметил конспект урока прочитанным. Урок = тема. */
+export const lessonProgress = sqliteTable(
+  "lesson_progress",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id),
+    readAt: integer("read_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.topicId] })],
+);
+
+/** Домашка куратора: тема (или смешанная) + срок. Выдаётся всем ученикам куратора. */
+export const homework = sqliteTable(
+  "homework",
+  {
+    id: text("id").primaryKey(),
+    curatorId: text("curator_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** null — смешанная по всем темам */
+    topicId: text("topic_id").references(() => topics.id),
+    comment: text("comment"),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("homework_curator_idx").on(t.curatorId)],
+);
+
+/** Онлайн-эфир куратора (Zoom / Meet / Telegram). */
+export const lives = sqliteTable(
+  "lives",
+  {
+    id: text("id").primaryKey(),
+    curatorId: text("curator_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
+    url: text("url").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("lives_curator_idx").on(t.curatorId)],
+);
+
+/** Сообщение куратора конкретному ученику. */
+export const notes = sqliteTable(
+  "notes",
+  {
+    id: text("id").primaryKey(),
+    curatorId: text("curator_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    readAt: integer("read_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("notes_student_idx").on(t.studentId)],
+);
+
+/** Заявка на обучение с главной страницы. Менеджер пишет в WhatsApp. */
+export const leads = sqliteTable("leads", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  grade: text("grade", { enum: ["9", "10", "11", "graduate"] }).notNull(),
+  plan: text("plan", { enum: ["starter", "pro", "vip", "unsure"] }).notNull(),
+  lang: text("lang", { enum: ["ru", "kz"] }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  handledAt: integer("handled_at", { mode: "timestamp_ms" }),
+});

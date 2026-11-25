@@ -1,0 +1,493 @@
+import "server-only";
+import { and, asc, desc, eq, inArray, isNull, lte } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { visibleStatuses } from "@/lib/content-status";
+import { pick, type Lang } from "@/lib/i18n";
+import { topicMastery, type TopicMastery } from "@/lib/mastery";
+import { scoreAnswer } from "@/lib/scoring";
+import { seededShuffle } from "@/lib/shuffle";
+import { nextReviewState } from "@/lib/srs";
+
+const { subjects, topics, questions, options, attempts, answers, reviewItems } = schema;
+
+export const SESSION_SIZE = 10;
+export const REVIEW_SIZE = 15;
+/** Как на ЕНТ: 40 заданий по профильному предмету */
+export const EXAM_SIZE = 40;
+/** 240 минут на 120 заданий ЕНТ = 2 минуты на задание */
+export const EXAM_SECONDS_PER_QUESTION = 120;
+/** Запас на сеть: ответы, пришедшие чуть позже дедлайна, ещё принимаем */
+const EXAM_GRACE_MS = 60_000;
+
+export type AttemptMode = "topic" | "mixed" | "review" | "exam";
+
+// ---------- чтение прогресса ----------
+
+/** Последний результат по каждому вопросу пользователя: questionId → correct */
+async function lastResults(userId: string): Promise<Map<string, boolean>> {
+  const rows = await db
+    .select({ questionId: answers.questionId, isCorrect: answers.isCorrect })
+    .from(answers)
+    .where(eq(answers.userId, userId))
+    .orderBy(desc(answers.answeredAt));
+  const map = new Map<string, boolean>();
+  for (const r of rows) if (!map.has(r.questionId)) map.set(r.questionId, r.isCorrect);
+  return map;
+}
+
+export interface TopicOverview {
+  id: string;
+  section: string;
+  name: string;
+  mastery: TopicMastery;
+}
+
+export async function getSubject(subjectId: string, lang: Lang) {
+  const [s] = await db.select().from(subjects).where(eq(subjects.id, subjectId)).limit(1);
+  if (!s) return null;
+  return { id: s.id, name: lang === "kz" ? s.nameKz : s.nameRu };
+}
+
+export async function getSubjects(lang: Lang) {
+  const rows = await db.select().from(subjects).orderBy(asc(subjects.sortOrder));
+  return rows.map((s) => ({ id: s.id, name: lang === "kz" ? s.nameKz : s.nameRu }));
+}
+
+export async function getTopicsOverview(userId: string | null, subjectId: string, lang: Lang): Promise<TopicOverview[]> {
+  const topicRows = await db.select().from(topics).where(eq(topics.subjectId, subjectId)).orderBy(asc(topics.sortOrder));
+  const qRows = await db
+    .select({ id: questions.id, topicId: questions.topicId })
+    .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(and(eq(topics.subjectId, subjectId), inArray(questions.status, visibleStatuses())));
+  const results = userId ? await lastResults(userId) : new Map<string, boolean>();
+
+  return topicRows.map((t) => {
+    const qIds = qRows.filter((q) => q.topicId === t.id).map((q) => q.id);
+    const last = qIds.filter((id) => results.has(id)).map((id) => results.get(id)!);
+    return {
+      id: t.id,
+      section: lang === "kz" ? t.sectionKz : t.sectionRu,
+      name: lang === "kz" ? t.nameKz : t.nameRu,
+      mastery: topicMastery(qIds.length, last),
+    };
+  });
+}
+
+export async function getDueReviewCount(userId: string | null): Promise<number> {
+  if (!userId) return 0;
+  const rows = await db
+    .select({ id: reviewItems.questionId })
+    .from(reviewItems)
+    .innerJoin(questions, eq(reviewItems.questionId, questions.id))
+    .where(and(eq(reviewItems.userId, userId), lte(reviewItems.dueAt, new Date()), inArray(questions.status, visibleStatuses())));
+  return rows.length;
+}
+
+// ---------- создание тренировки ----------
+
+/**
+ * Порядок отбора: сначала вопросы, где последний ответ был неверным, потом новые, потом уже решённые верно.
+ * Внутри группы — перемешивание, чтобы тренировки не повторялись один в один.
+ */
+function prioritize(ids: string[], results: Map<string, boolean>, seed: string, limit: number): string[] {
+  const wrong = ids.filter((id) => results.get(id) === false);
+  const fresh = ids.filter((id) => !results.has(id));
+  const right = ids.filter((id) => results.get(id) === true);
+  return [...seededShuffle(wrong, seed + "w"), ...seededShuffle(fresh, seed + "f"), ...seededShuffle(right, seed + "r")].slice(0, limit);
+}
+
+export async function createAttempt(
+  userId: string,
+  input: { mode: AttemptMode; subjectId?: string; topicId?: string },
+): Promise<string | null> {
+  const id = crypto.randomUUID();
+  const statuses = visibleStatuses();
+  let questionIds: string[] = [];
+  let subjectId: string | null = input.subjectId ?? null;
+  let topicId: string | null = null;
+
+  if (input.mode === "review") {
+    const due = await db
+      .select({ id: reviewItems.questionId })
+      .from(reviewItems)
+      .innerJoin(questions, eq(reviewItems.questionId, questions.id))
+      .where(and(eq(reviewItems.userId, userId), lte(reviewItems.dueAt, new Date()), inArray(questions.status, statuses)))
+      .orderBy(asc(reviewItems.dueAt))
+      .limit(REVIEW_SIZE);
+    questionIds = seededShuffle(
+      due.map((d) => d.id),
+      id,
+    );
+    subjectId = null;
+  } else if (input.mode === "topic" && input.topicId) {
+    const [topic] = await db.select().from(topics).where(eq(topics.id, input.topicId)).limit(1);
+    if (!topic) return null;
+    topicId = topic.id;
+    subjectId = topic.subjectId;
+    const rows = await db
+      .select({ id: questions.id })
+      .from(questions)
+      .where(and(eq(questions.topicId, topic.id), inArray(questions.status, statuses)));
+    questionIds = prioritize(
+      rows.map((r) => r.id),
+      await lastResults(userId),
+      id,
+      SESSION_SIZE,
+    );
+  } else if (input.mode === "mixed") {
+    // Без subjectId — смешанная тренировка по всем предметам
+    const rows = await db
+      .select({ id: questions.id })
+      .from(questions)
+      .innerJoin(topics, eq(questions.topicId, topics.id))
+      .where(
+        input.subjectId
+          ? and(eq(topics.subjectId, input.subjectId), inArray(questions.status, statuses))
+          : inArray(questions.status, statuses),
+      );
+    questionIds = prioritize(
+      rows.map((r) => r.id),
+      await lastResults(userId),
+      id,
+      SESSION_SIZE,
+    );
+  } else if (input.mode === "exam" && input.subjectId) {
+    const rows = await db
+      .select({ id: questions.id })
+      .from(questions)
+      .innerJoin(topics, eq(questions.topicId, topics.id))
+      .where(and(eq(topics.subjectId, input.subjectId), inArray(questions.status, statuses)));
+    questionIds = seededShuffle(
+      rows.map((r) => r.id),
+      id,
+    ).slice(0, EXAM_SIZE);
+  } else {
+    return null;
+  }
+
+  if (!questionIds.length) return null;
+
+  const now = new Date();
+  await db.insert(attempts).values({
+    id,
+    userId,
+    subjectId,
+    topicId,
+    mode: input.mode,
+    questionIds: JSON.stringify(questionIds),
+    startedAt: now,
+    deadlineAt: input.mode === "exam" ? new Date(now.getTime() + questionIds.length * EXAM_SECONDS_PER_QUESTION * 1000) : null,
+  });
+  return id;
+}
+
+// ---------- показ тренировки ----------
+
+export interface OptionView {
+  id: string;
+  text: string;
+}
+
+export interface FeedbackView {
+  points: number;
+  maxPoints: number;
+  isCorrect: boolean;
+  selectedIds: string[];
+  correctIds: string[];
+  explanation: string;
+  explanationFallback: boolean;
+  source: {
+    title: string;
+    url: string | null;
+    legalRef: string | null;
+    verifiedAt: string | null;
+    reviewNote: string | null;
+    status: string;
+  };
+}
+
+export interface QuestionView {
+  id: string;
+  type: "single" | "multiple";
+  topicId: string;
+  topicName: string;
+  prompt: string;
+  promptFallback: boolean;
+  options: OptionView[];
+  /** Есть только у уже отвеченных вопросов: правильные ответы не уходят в браузер заранее */
+  feedback: FeedbackView | null;
+}
+
+export interface AttemptView {
+  id: string;
+  mode: AttemptMode;
+  subjectId: string | null;
+  topicId: string | null;
+  finished: boolean;
+  startedAt: number;
+  finishedAt: number | null;
+  /** Только у пробника */
+  deadlineAt: number | null;
+  questions: QuestionView[];
+}
+
+async function loadAttempt(attemptId: string, userId: string) {
+  const [a] = await db
+    .select()
+    .from(attempts)
+    .where(and(eq(attempts.id, attemptId), eq(attempts.userId, userId)))
+    .limit(1);
+  return a ?? null;
+}
+
+function buildFeedback(
+  q: typeof questions.$inferSelect,
+  opts: (typeof options.$inferSelect)[],
+  ans: { points: number; maxPoints: number; isCorrect: boolean; selected: string },
+  lang: Lang,
+): FeedbackView {
+  const expl = pick(lang, q.explanationRu, q.explanationKz);
+  return {
+    points: ans.points,
+    maxPoints: ans.maxPoints,
+    isCorrect: ans.isCorrect,
+    selectedIds: JSON.parse(ans.selected) as string[],
+    correctIds: opts.filter((o) => o.isCorrect).map((o) => o.id),
+    explanation: expl.text,
+    explanationFallback: expl.fallback,
+    source: {
+      title: q.sourceTitle,
+      url: q.sourceUrl,
+      legalRef: q.legalRef,
+      verifiedAt: q.verifiedAt,
+      reviewNote: q.reviewNote,
+      status: q.status,
+    },
+  };
+}
+
+export async function getAttemptView(attemptId: string, userId: string, lang: Lang): Promise<AttemptView | null> {
+  const a = await loadAttempt(attemptId, userId);
+  if (!a) return null;
+  const ids = JSON.parse(a.questionIds) as string[];
+
+  const [qRows, oRows, aRows, tRows] = await Promise.all([
+    db.select().from(questions).where(inArray(questions.id, ids)),
+    db.select().from(options).where(inArray(options.questionId, ids)).orderBy(asc(options.sortOrder)),
+    db.select().from(answers).where(eq(answers.attemptId, a.id)),
+    db.select().from(topics),
+  ]);
+
+  const views: QuestionView[] = [];
+  for (const qid of ids) {
+    const q = qRows.find((r) => r.id === qid);
+    if (!q) continue; // вопрос удалили из базы — пропускаем
+    const opts = oRows.filter((o) => o.questionId === qid);
+    const ans = aRows.find((r) => r.questionId === qid);
+    const topic = tRows.find((tp) => tp.id === q.topicId);
+    const prompt = pick(lang, q.promptRu, q.promptKz);
+    views.push({
+      id: q.id,
+      type: q.type,
+      topicId: q.topicId,
+      topicName: topic ? (lang === "kz" ? topic.nameKz : topic.nameRu) : "",
+      prompt: prompt.text,
+      promptFallback: prompt.fallback,
+      options: seededShuffle(opts, a.id + qid).map((o) => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text })),
+      // После завершения (пробник) показываем верный ответ и для неотвеченных вопросов
+      feedback: ans
+        ? buildFeedback(q, opts, ans, lang)
+        : a.finishedAt
+          ? buildFeedback(q, opts, { points: 0, maxPoints: q.type === "multiple" ? 2 : 1, isCorrect: false, selected: "[]" }, lang)
+          : null,
+    });
+  }
+
+  return {
+    id: a.id,
+    mode: a.mode,
+    subjectId: a.subjectId,
+    topicId: a.topicId,
+    finished: !!a.finishedAt,
+    startedAt: a.startedAt.getTime(),
+    finishedAt: a.finishedAt?.getTime() ?? null,
+    deadlineAt: a.deadlineAt?.getTime() ?? null,
+    questions: views,
+  };
+}
+
+// ---------- ответ ----------
+
+type AnswerError = "not_found" | "not_in_attempt" | "already_answered" | "bad_options" | "exam_mode" | "not_exam" | "finished";
+
+export type SubmitResult = { ok: true; feedback: FeedbackView; finished: boolean } | { ok: false; error: AnswerError };
+
+/** Проверка, запись ответа и обновление очереди повторения. Общая для тренировки и пробника. */
+async function recordAnswer(
+  a: typeof attempts.$inferSelect,
+  userId: string,
+  questionId: string,
+  selectedIds: string[],
+  now: Date,
+): Promise<
+  | {
+      ok: true;
+      q: typeof questions.$inferSelect;
+      opts: (typeof options.$inferSelect)[];
+      row: typeof answers.$inferInsert & { selected: string; points: number; maxPoints: number; isCorrect: boolean };
+    }
+  | { ok: false; error: AnswerError }
+> {
+  const ids = JSON.parse(a.questionIds) as string[];
+  if (!ids.includes(questionId)) return { ok: false, error: "not_in_attempt" };
+
+  const [q] = await db.select().from(questions).where(eq(questions.id, questionId)).limit(1);
+  if (!q) return { ok: false, error: "not_in_attempt" };
+  const opts = await db.select().from(options).where(eq(options.questionId, questionId));
+
+  const unique = [...new Set(selectedIds)];
+  const validIds = new Set(opts.map((o) => o.id));
+  if (!unique.length || unique.some((id) => !validIds.has(id))) return { ok: false, error: "bad_options" };
+  if (q.type === "single" && unique.length !== 1) return { ok: false, error: "bad_options" };
+
+  const score = scoreAnswer(
+    q.type,
+    opts.filter((o) => o.isCorrect).map((o) => o.id),
+    unique,
+  );
+  const row = {
+    id: crypto.randomUUID(),
+    attemptId: a.id,
+    userId,
+    questionId,
+    selected: JSON.stringify(unique),
+    isCorrect: score.isCorrect,
+    points: score.points,
+    maxPoints: score.maxPoints,
+    answeredAt: now,
+  };
+
+  // Уникальный индекс (attempt, question) не даёт ответить дважды, даже при гонке запросов
+  const inserted = await db.insert(answers).values(row).onConflictDoNothing().returning({ id: answers.id });
+  if (!inserted.length) return { ok: false, error: "already_answered" };
+
+  const [prev] = await db
+    .select()
+    .from(reviewItems)
+    .where(and(eq(reviewItems.userId, userId), eq(reviewItems.questionId, questionId)))
+    .limit(1);
+  const next = nextReviewState(prev ? { box: prev.box, dueAt: prev.dueAt.getTime() } : null, score.isCorrect, now.getTime());
+  if (next) {
+    const values = { userId, questionId, box: next.box, dueAt: new Date(next.dueAt), updatedAt: now };
+    await db
+      .insert(reviewItems)
+      .values(values)
+      .onConflictDoUpdate({
+        target: [reviewItems.userId, reviewItems.questionId],
+        set: { box: values.box, dueAt: values.dueAt, updatedAt: now },
+      });
+  }
+  return { ok: true, q, opts, row };
+}
+
+export async function submitAnswer(
+  attemptId: string,
+  userId: string,
+  questionId: string,
+  selectedIds: string[],
+  lang: Lang,
+): Promise<SubmitResult> {
+  const a = await loadAttempt(attemptId, userId);
+  if (!a) return { ok: false, error: "not_found" };
+  // В пробнике ответы не проверяются по одному — иначе это не пробник
+  if (a.mode === "exam") return { ok: false, error: "exam_mode" };
+
+  const now = new Date();
+  const r = await recordAnswer(a, userId, questionId, selectedIds, now);
+  if (!r.ok) return r;
+
+  // Закрываем тренировку, когда отвечены все вопросы
+  const total = (JSON.parse(a.questionIds) as string[]).length;
+  const answeredCount = (await db.select({ id: answers.id }).from(answers).where(eq(answers.attemptId, a.id))).length;
+  const finished = answeredCount >= total;
+  if (finished && !a.finishedAt) await db.update(attempts).set({ finishedAt: now }).where(eq(attempts.id, a.id));
+
+  return { ok: true, feedback: buildFeedback(r.q, r.opts, r.row, lang), finished };
+}
+
+/**
+ * Сдача пробника целиком. Ответы после дедлайна (с запасом на сеть) не засчитываются —
+ * пробник всё равно закрывается, неотвеченные вопросы = 0 баллов.
+ */
+export async function finishExam(
+  attemptId: string,
+  userId: string,
+  submitted: { questionId: string; optionIds: string[] }[],
+): Promise<{ ok: true; late: boolean } | { ok: false; error: AnswerError }> {
+  const a = await loadAttempt(attemptId, userId);
+  if (!a) return { ok: false, error: "not_found" };
+  if (a.mode !== "exam") return { ok: false, error: "not_exam" };
+  if (a.finishedAt) return { ok: false, error: "finished" };
+
+  const now = new Date();
+  const late = !!a.deadlineAt && now.getTime() > a.deadlineAt.getTime() + EXAM_GRACE_MS;
+
+  if (!late) {
+    const seen = new Set<string>();
+    for (const s of submitted) {
+      if (seen.has(s.questionId) || !s.optionIds.length) continue;
+      seen.add(s.questionId);
+      // Плохой вариант в одном вопросе не должен ломать сдачу всего пробника
+      await recordAnswer(a, userId, s.questionId, s.optionIds, now);
+    }
+  }
+
+  await db
+    .update(attempts)
+    .set({ finishedAt: now })
+    .where(and(eq(attempts.id, a.id), isNull(attempts.finishedAt)));
+  return { ok: true, late };
+}
+
+// ---------- результат ----------
+
+export async function getAttemptResult(attemptId: string, userId: string, lang: Lang) {
+  const view = await getAttemptView(attemptId, userId, lang);
+  if (!view) return null;
+  const answered = view.questions.filter((q) => q.feedback && q.feedback.selectedIds.length > 0);
+  const points = answered.reduce((s, q) => s + q.feedback!.points, 0);
+  const maxPoints = view.questions.reduce((s, q) => s + (q.type === "multiple" ? 2 : 1), 0);
+
+  const byTopic = new Map<string, { name: string; correct: number; total: number }>();
+  for (const q of view.questions) {
+    const entry = byTopic.get(q.topicName) ?? { name: q.topicName, correct: 0, total: 0 };
+    entry.total++;
+    if (q.feedback?.isCorrect) entry.correct++;
+    byTopic.set(q.topicName, entry);
+  }
+
+  return {
+    view,
+    points,
+    maxPoints,
+    correctCount: answered.filter((q) => q.feedback!.isCorrect).length,
+    total: view.questions.length,
+    byTopic: [...byTopic.values()],
+    mistakes: view.questions.filter((q) => q.feedback && !q.feedback.isCorrect),
+    unanswered: view.questions.filter((q) => !q.feedback || q.feedback.selectedIds.length === 0).length,
+    durationMs: view.finishedAt ? view.finishedAt - view.startedAt : null,
+  };
+}
+
+/** Сколько вопросов доступно для пробника по каждому предмету */
+export async function examPool(): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ subjectId: topics.subjectId, id: questions.id })
+    .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(inArray(questions.status, visibleStatuses()));
+  const map = new Map<string, number>();
+  for (const r of rows) map.set(r.subjectId, (map.get(r.subjectId) ?? 0) + 1);
+  return map;
+}
