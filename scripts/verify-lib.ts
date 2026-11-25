@@ -1,10 +1,21 @@
 /**
- * Безопасный калькулятор для поля `verify.expr` в задачах с числовым ответом.
- * Поддерживает: числа, + − * / ^, скобки, унарный минус, sqrt(), abs(), pi, e.
- * Никакого eval: только разбор токенов.
+ * Безопасный калькулятор для поля `verify` в заданиях и разбор текстов вариантов.
+ * Поддерживает: числа, + − * / ^, скобки, унарный минус, переменные, sqrt, abs, sin, cos, tan, log(основание, x), lg, ln,
+ * константы pi и e, запятая как разделитель аргументов. Никакого eval: только разбор токенов.
  */
 
-const FUNCS: Record<string, (x: number) => number> = { sqrt: Math.sqrt, abs: Math.abs };
+const FUNCS: Record<string, (...a: number[]) => number> = {
+  sqrt: (x) => Math.sqrt(x),
+  abs: (x) => Math.abs(x),
+  sin: (x) => Math.sin(x),
+  cos: (x) => Math.cos(x),
+  tan: (x) => Math.tan(x),
+  tg: (x) => Math.tan(x),
+  lg: (x) => Math.log10(x),
+  ln: (x) => Math.log(x),
+  log: (b, x) => Math.log(x) / Math.log(b),
+};
+const ARITY: Record<string, number> = { sqrt: 1, abs: 1, sin: 1, cos: 1, tan: 1, tg: 1, lg: 1, ln: 1, log: 2 };
 const CONSTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 
 type Tok = { t: "num"; v: number } | { t: "id"; v: string } | { t: "op"; v: string };
@@ -25,7 +36,7 @@ function tokenize(src: string): Tok[] {
       const m = /^[a-z]+/.exec(src.slice(i))!;
       out.push({ t: "id", v: m[0] });
       i += m[0].length;
-    } else if ("+-*/^()".includes(c)) {
+    } else if ("+-*/^(),".includes(c)) {
       out.push({ t: "op", v: c });
       i++;
     } else {
@@ -35,8 +46,8 @@ function tokenize(src: string): Tok[] {
   return out;
 }
 
-/** Вычисляет выражение. Бросает ошибку при синтаксических проблемах. */
-export function evalExpr(src: string): number {
+/** Вычисляет выражение. vars — значения переменных (например, { x: 2 }). Бросает ошибку при проблемах. */
+export function evalExpr(src: string, vars: Record<string, number> = {}): number {
   const toks = tokenize(src);
   let pos = 0;
   const peek = () => toks[pos];
@@ -87,12 +98,15 @@ export function evalExpr(src: string): number {
     }
     if (t.t === "id") {
       pos++;
+      if (t.v in vars) return vars[t.v];
       if (t.v in CONSTS) return CONSTS[t.v];
       if (t.v in FUNCS) {
         if (!eat("(")) throw new Error(`после ${t.v} ожидается «(» в «${src}»`);
-        const arg = expr();
+        const args = [expr()];
+        while (eat(",")) args.push(expr());
         if (!eat(")")) throw new Error(`не закрыта скобка в «${src}»`);
-        return FUNCS[t.v](arg);
+        if (args.length !== ARITY[t.v]) throw new Error(`${t.v} принимает ${ARITY[t.v]} аргумент(а) в «${src}»`);
+        return FUNCS[t.v](...args);
       }
       throw new Error(`неизвестное имя «${t.v}» в «${src}»`);
     }
@@ -110,23 +124,41 @@ export function evalExpr(src: string): number {
 }
 
 /**
- * Разбирает текст варианта ответа как число.
- * Принимает «−» (U+2212), «–», запятую как десятичный разделитель и пробелы.
- * Возвращает null, если это не число (например, «x = 3» или «√2/2»).
+ * Разбирает текст варианта ответа как число или простое выражение:
+ * «−», «–», запятая как десятичный разделитель, проценты, √ (с числом или в скобках), π, ², ³,
+ * неявное умножение (2√3, 6π). Возвращает null, если это не число и не выражение (например, «x = 3», «(−2; 2)»).
  */
-export function parseOption(text: string): number | null {
-  const s = text.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(",", ".");
-  if (!/^-?\d+(\.\d+)?$/.test(s) && !/^-?\d+\/\d+$/.test(s)) return null;
-  if (s.includes("/")) {
-    const [a, b] = s.split("/").map(Number);
-    return a / b;
+export function parseOptionExpr(text: string): number | null {
+  let s = text.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, ".").replace(/[°%]/g, "").replace(/·/g, "*");
+  // верхние индексы: ⁻² → ^(-2), ⁵ → ^(5)
+  s = s.replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => {
+    const neg = m.startsWith("⁻");
+    const digits = [...m.replace("⁻", "")].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("");
+    return `^(${neg ? "-" : ""}${digits})`;
+  });
+  s = s.replace(/π/g, "pi").replace(/√\(/g, "sqrt(");
+  s = s.replace(/√(\d+(\.\d+)?)/g, "sqrt($1)");
+  s = s.replace(/(\d|\))(?=(sqrt|pi|\())/g, "$1*");
+  s = s.replace(/tg/g, "tan");
+  if (!/^[0-9a-z+\-*/^().,]+$/.test(s)) return null;
+  try {
+    const v = evalExpr(s);
+    return Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
   }
-  return Number(s);
+}
+
+/** Совместимость: только числа и простые дроби. */
+export function parseOption(text: string): number | null {
+  return parseOptionExpr(text);
 }
 
 export type VerifyResult = { ok: true; value: number } | { ok: false; reason: string };
 
-/** Сверяет вычисленное значение выражения с верным вариантом ответа. */
+const EPS = 1e-9;
+
+/** single: значение expr равно верному варианту. */
 export function verifyNumericAnswer(expr: string, correctOptionText: string): VerifyResult {
   let value: number;
   try {
@@ -134,11 +166,63 @@ export function verifyNumericAnswer(expr: string, correctOptionText: string): Ve
   } catch (e) {
     return { ok: false, reason: (e as Error).message };
   }
-  const expected = parseOption(correctOptionText);
-  if (expected === null) return { ok: false, reason: `верный вариант «${correctOptionText}» не является числом` };
+  const expected = parseOptionExpr(correctOptionText);
+  if (expected === null) return { ok: false, reason: `верный вариант «${correctOptionText}» не является числом или выражением` };
   if (!Number.isFinite(value)) return { ok: false, reason: `выражение «${expr}» даёт не конечное число` };
-  if (Math.abs(value - expected) > 1e-9) {
+  if (Math.abs(value - expected) > EPS) {
     return { ok: false, reason: `выражение «${expr}» = ${value}, а верный вариант «${correctOptionText}» = ${expected}` };
   }
   return { ok: true, value };
+}
+
+/**
+ * multiple: предикат zero(x) = 0 выполняется ровно для верных вариантов.
+ * Все варианты должны быть числами/выражениями. Число верных должно быть 1–3.
+ */
+export function verifyZeroPredicate(
+  zero: string,
+  options: { text: string; correct: boolean }[],
+): { ok: true; correct: number } | { ok: false; reason: string } {
+  let correctCount = 0;
+  for (const o of options) {
+    const x = parseOptionExpr(o.text);
+    if (x === null) return { ok: false, reason: `вариант «${o.text}» не является числом — предикат не проверить` };
+    let v: number;
+    try {
+      v = evalExpr(zero, { x });
+    } catch (e) {
+      return { ok: false, reason: (e as Error).message };
+    }
+    const isRoot = Math.abs(v) < EPS;
+    if (isRoot !== o.correct) {
+      return { ok: false, reason: `вариант «${o.text}»: по предикату ${isRoot ? "верный" : "неверный"}, в банке ${o.correct ? "верный" : "неверный"}` };
+    }
+    if (o.correct) correctCount++;
+  }
+  if (correctCount < 1 || correctCount > 3) return { ok: false, reason: `верных ${correctCount}, по правилу ЕНТ нужно от 1 до 3` };
+  return { ok: true, correct: correctCount };
+}
+
+/**
+ * matching: для каждой проверяемой пары значение expr (от левой части) равно числу правой части.
+ * Нечисловая правая часть проверке не подлежит — такие пары должны отсутствовать в verify.
+ */
+export function verifyPairs(
+  checks: { left: string; expr: string }[],
+  pairs: { left: string; right: string }[],
+): { ok: true; checked: number } | { ok: false; reason: string } {
+  for (const c of checks) {
+    const pair = pairs.find((p) => p.left === c.left);
+    if (!pair) return { ok: false, reason: `пара «${c.left}» не найдена в задании` };
+    let v: number;
+    try {
+      v = evalExpr(c.expr);
+    } catch (e) {
+      return { ok: false, reason: (e as Error).message };
+    }
+    const r = parseOptionExpr(pair.right);
+    if (r === null) return { ok: false, reason: `правая часть «${pair.right}» не число` };
+    if (Math.abs(v - r) > EPS) return { ok: false, reason: `пара «${c.left}»: выражение = ${v}, а правая часть = ${r}` };
+  }
+  return { ok: true, checked: checks.length };
 }
