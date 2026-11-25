@@ -13,10 +13,21 @@ export const questionSchema = z
   .object({
     id,
     topic: id,
-    type: z.enum(["single", "multiple"]),
+    /** single — один верный из 4; multiple — один или несколько; matching — соответствие пар */
+    type: z.enum(["single", "multiple", "matching"]),
     difficulty: z.number().int().min(1).max(3).default(2),
+    /** Вопрос из группы «по контексту»: id блока contexts из того же файла */
+    contextId: id.optional(),
     prompt: i18n,
-    options: z.array(optionSchema).min(3).max(8),
+    /** Для single и multiple: варианты ответа. Для matching не используется. */
+    options: z.array(optionSchema).max(8).default([]),
+    /**
+     * Для matching: пары «левая часть → верная правая часть».
+     * Порядок в файле не случаен только для проверки; в интерфейсе правая колонка перемешивается.
+     */
+    pairs: z.array(z.object({ left: i18n, right: i18n })).min(2).max(6).optional(),
+    /** Для matching: лишние правые части, которые не являются верными ни для одной пары */
+    distractors: z.array(i18n).max(4).default([]),
     explanation: i18n,
     source: z.object({
       title: z.string().min(1),
@@ -31,10 +42,25 @@ export const questionSchema = z
       .optional(),
     /** Что уже известно о проверке: кто, где, что осталось */
     reviewNote: z.string().optional(),
+    /**
+     * Для числового ответа: выражение, которым пересчитывается верный вариант.
+     * Проверяется scripts/verify-answers.ts (ряд + - * / ^, sqrt, abs, pi, e).
+     */
+    verify: z.object({ expr: z.string().min(1).max(200) }).optional(),
     status: z.enum(["draft", "reviewed", "published"]).default("draft"),
   })
   .superRefine((q, ctx) => {
     const n = q.options.filter((o) => o.correct).length;
+    if (q.type === "matching") {
+      if (!q.pairs) ctx.addIssue({ code: "custom", message: `${q.id}: у matching нужны pairs` });
+      if (q.options.length) ctx.addIssue({ code: "custom", message: `${q.id}: у matching options не используются` });
+      const rights = [...(q.pairs ?? []).map((p) => p.right.ru), ...q.distractors.map((d) => d.ru)];
+      if (new Set(rights).size !== rights.length)
+        ctx.addIssue({ code: "custom", message: `${q.id}: правые части в matching должны быть различны` });
+    } else {
+      if (q.options.length < 3) ctx.addIssue({ code: "custom", message: `${q.id}: нужно не меньше 3 вариантов` });
+      if (q.pairs || q.distractors.length) ctx.addIssue({ code: "custom", message: `${q.id}: pairs/distractors только для matching` });
+    }
     if (q.type === "single" && n !== 1)
       ctx.addIssue({ code: "custom", message: `${q.id}: у single должен быть ровно 1 верный вариант, сейчас ${n}` });
     if (q.type === "multiple" && n < 1) ctx.addIssue({ code: "custom", message: `${q.id}: у multiple нужен хотя бы 1 верный вариант` });
@@ -45,6 +71,8 @@ export const questionSchema = z
 export const contentFileSchema = z.object({
   subject: z.object({ id, nameRu: z.string(), nameKz: z.string(), sortOrder: z.number().int() }),
   topics: z.array(z.object({ id, sectionRu: z.string(), sectionKz: z.string(), nameRu: z.string(), nameKz: z.string() })).min(1),
+  /** Общие условия для группы вопросов «по контексту» (текст, таблица, рисунок) */
+  contexts: z.array(z.object({ id, stimulusRu: z.string().min(1), stimulusKz: z.string().min(1).optional() })).default([]),
   questions: z.array(questionSchema),
 });
 
