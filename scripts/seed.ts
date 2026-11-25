@@ -1,5 +1,6 @@
 import { inArray, and, eq, notInArray } from "drizzle-orm";
 import { db, schema } from "../src/lib/db";
+import { buildOptionRows } from "../src/lib/option-rows";
 import { loadContent } from "./load-content";
 
 const { subjects, topics, questions, options } = schema;
@@ -21,14 +22,17 @@ async function main() {
       await db.insert(topics).values(row).onConflictDoUpdate({ target: topics.id, set: row });
     }
 
+    const contexts = new Map(f.contexts.map((c) => [c.id, c]));
     for (const q of f.questions) {
-      // Тип matching пока не поддержан БД и интерфейсом (см. docs/ent-format.md): в банк его не пускаем.
-      if (q.type === "matching") throw new Error(`${q.id}: тип matching ещё не поддержан в БД — задание не загружено`);
+      const ctx = q.contextId ? contexts.get(q.contextId) : undefined;
       const row = {
         id: q.id,
         topicId: q.topic,
         type: q.type,
         difficulty: q.difficulty,
+        contextId: q.contextId ?? null,
+        stimulusRu: ctx?.stimulusRu ?? null,
+        stimulusKz: ctx?.stimulusKz ?? null,
         promptRu: q.prompt.ru,
         promptKz: q.prompt.kz ?? null,
         explanationRu: q.explanation.ru,
@@ -46,14 +50,7 @@ async function main() {
       // id варианта — случайный UUID, чтобы по нему нельзя было угадать верный ответ.
       // При повторной загрузке переиспользуем id по позиции — старые ответы пользователей не ломаются.
       const existing = await db.select().from(options).where(eq(options.questionId, q.id));
-      const optRows = q.options.map((o, idx) => ({
-        id: existing.find((e) => e.sortOrder === idx)?.id ?? crypto.randomUUID(),
-        questionId: q.id,
-        textRu: o.ru,
-        textKz: o.kz ?? null,
-        isCorrect: o.correct,
-        sortOrder: idx,
-      }));
+      const optRows = buildOptionRows(q, existing, () => crypto.randomUUID());
       for (const o of optRows) await db.insert(options).values(o).onConflictDoUpdate({ target: options.id, set: o });
       await db.delete(options).where(
         and(

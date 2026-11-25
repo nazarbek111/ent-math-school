@@ -4,7 +4,8 @@ import { db, schema } from "@/lib/db";
 import { visibleStatuses } from "@/lib/content-status";
 import { pick, type Lang } from "@/lib/i18n";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
-import { scoreAnswer } from "@/lib/scoring";
+import { composeProfileExam, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
+import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
 import { nextReviewState } from "@/lib/srs";
 
@@ -97,6 +98,50 @@ function prioritize(ids: string[], results: Map<string, boolean>, seed: string, 
   return [...seededShuffle(wrong, seed + "w"), ...seededShuffle(fresh, seed + "f"), ...seededShuffle(right, seed + "r")].slice(0, limit);
 }
 
+/** Предмет, для которого пробник собирается по спецификации НЦТ */
+export const PROFILE_SUBJECT = "math";
+
+/** Банк предмета для пробника: видимые задания с типом, сложностью и группой контекста */
+export async function examBank(subjectId: string): Promise<PoolItem[]> {
+  const rows = await db
+    .select({ id: questions.id, type: questions.type, difficulty: questions.difficulty, contextId: questions.contextId })
+    .from(questions)
+    .innerJoin(topics, eq(questions.topicId, topics.id))
+    .where(and(eq(topics.subjectId, subjectId), inArray(questions.status, visibleStatuses())));
+  return rows.map((r) => ({
+    id: r.id,
+    type: r.type,
+    difficulty: (r.difficulty >= 1 && r.difficulty <= 3 ? r.difficulty : 2) as 1 | 2 | 3,
+    contextId: r.contextId,
+  }));
+}
+
+/** Что не хватает до состава по спецификации (для админки). Пустой shortfall = пробник собирается. */
+export async function examCompositionReport(subjectId = PROFILE_SUBJECT): Promise<ComposeResult> {
+  return composeProfileExam(await examBank(subjectId));
+}
+
+/** Задания одной группы контекста идут подряд; остальные — по одному. Порядок блоков перемешан по id попытки. */
+export function blocksForExam(ids: string[], pool: PoolItem[], seed: string): string[] {
+  const ctxOf = new Map(pool.map((p) => [p.id, p.contextId ?? null]));
+  const blocks: string[][] = [];
+  const open = new Map<string, string[]>();
+  for (const qid of ids) {
+    const c = ctxOf.get(qid);
+    if (!c) {
+      blocks.push([qid]);
+      continue;
+    }
+    if (!open.has(c)) {
+      const b: string[] = [];
+      open.set(c, b);
+      blocks.push(b);
+    }
+    open.get(c)!.push(qid);
+  }
+  return seededShuffle(blocks, seed).flat();
+}
+
 export async function createAttempt(
   userId: string,
   input: { mode: AttemptMode; subjectId?: string; topicId?: string; size?: number },
@@ -154,15 +199,14 @@ export async function createAttempt(
       size,
     );
   } else if (input.mode === "exam" && input.subjectId) {
-    const rows = await db
-      .select({ id: questions.id })
-      .from(questions)
-      .innerJoin(topics, eq(questions.topicId, topics.id))
-      .where(and(eq(topics.subjectId, input.subjectId), inArray(questions.status, statuses)));
-    questionIds = seededShuffle(
-      rows.map((r) => r.id),
-      id,
-    ).slice(0, EXAM_SIZE);
+    const pool = seededShuffle(await examBank(input.subjectId), id);
+    // Профиль — состав по спецификации; если задач не хватает, старый режим: случайные 40 из банка
+    const composed = input.subjectId === PROFILE_SUBJECT ? composeProfileExam(pool) : null;
+    if (composed?.ok) {
+      questionIds = blocksForExam(composed.ids, pool, id);
+    } else {
+      questionIds = pool.map((p) => p.id).slice(0, EXAM_SIZE);
+    }
   } else {
     return null;
   }
@@ -196,6 +240,9 @@ export interface FeedbackView {
   isCorrect: boolean;
   selectedIds: string[];
   correctIds: string[];
+  /** Только matching: что выбрал ученик и какие пары верные (left id → right id) */
+  selectedPairs: Record<string, string>;
+  correctPairs: Record<string, string>;
   explanation: string;
   explanationFallback: boolean;
   source: {
@@ -210,12 +257,18 @@ export interface FeedbackView {
 
 export interface QuestionView {
   id: string;
-  type: "single" | "multiple";
+  type: "single" | "multiple" | "matching";
   topicId: string;
   topicName: string;
+  /** Условие группы «по контексту» (таблица, текст); null для обычных заданий */
+  stimulus: string | null;
+  contextId: string | null;
   prompt: string;
   promptFallback: boolean;
   options: OptionView[];
+  /** Только matching: левая колонка (строки) и перемешанная правая (варианты). Без верных пар. */
+  left: OptionView[];
+  right: OptionView[];
   /** Есть только у уже отвеченных вопросов: правильные ответы не уходят в браузер заранее */
   feedback: FeedbackView | null;
 }
@@ -242,6 +295,25 @@ async function loadAttempt(attemptId: string, userId: string) {
   return a ?? null;
 }
 
+/** Баллы за задание: single 1; multiple и matching 2 (схема 2/1/0, см. scoring.ts). */
+export function maxPointsFor(type: "single" | "multiple" | "matching"): number {
+  return type === "single" ? 1 : 2;
+}
+
+/** Верные пары matching: левая строка → её matchOf (id правого варианта). */
+export function correctPairsOf(opts: (typeof options.$inferSelect)[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const o of opts) if (o.pairRole === "left" && o.matchOf) out[o.id] = o.matchOf;
+  return out;
+}
+
+/** selected хранится как JSON: массив id (single/multiple) или объект пар (matching). */
+function parseSelected(type: "single" | "multiple" | "matching", raw: string): { ids: string[]; pairs: Record<string, string> } {
+  const v = JSON.parse(raw) as unknown;
+  if (type === "matching") return { ids: [], pairs: v && !Array.isArray(v) ? (v as Record<string, string>) : {} };
+  return { ids: Array.isArray(v) ? (v as string[]) : [], pairs: {} };
+}
+
 function buildFeedback(
   q: typeof questions.$inferSelect,
   opts: (typeof options.$inferSelect)[],
@@ -249,12 +321,15 @@ function buildFeedback(
   lang: Lang,
 ): FeedbackView {
   const expl = pick(lang, q.explanationRu, q.explanationKz);
+  const sel = parseSelected(q.type, ans.selected);
   return {
     points: ans.points,
     maxPoints: ans.maxPoints,
     isCorrect: ans.isCorrect,
-    selectedIds: JSON.parse(ans.selected) as string[],
-    correctIds: opts.filter((o) => o.isCorrect).map((o) => o.id),
+    selectedIds: sel.ids,
+    selectedPairs: sel.pairs,
+    correctPairs: q.type === "matching" ? correctPairsOf(opts) : {},
+    correctIds: q.type === "matching" ? [] : opts.filter((o) => o.isCorrect).map((o) => o.id),
     explanation: expl.text,
     explanationFallback: expl.fallback,
     source: {
@@ -288,19 +363,27 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
     const ans = aRows.find((r) => r.questionId === qid);
     const topic = tRows.find((tp) => tp.id === q.topicId);
     const prompt = pick(lang, q.promptRu, q.promptKz);
+    const stimulus = q.stimulusRu ? pick(lang, q.stimulusRu, q.stimulusKz).text : null;
+    // Правые варианты matching перемешиваем; верные пары в представление не попадают
+    const isMatching = q.type === "matching";
+    const toView = (o: (typeof opts)[number]) => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text });
     views.push({
       id: q.id,
       type: q.type,
       topicId: q.topicId,
       topicName: topic ? (lang === "kz" ? topic.nameKz : topic.nameRu) : "",
+      stimulus,
+      contextId: q.contextId,
       prompt: prompt.text,
       promptFallback: prompt.fallback,
-      options: seededShuffle(opts, a.id + qid).map((o) => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text })),
+      options: isMatching ? [] : seededShuffle(opts, a.id + qid).map(toView),
+      left: isMatching ? opts.filter((o) => o.pairRole === "left").map(toView) : [],
+      right: isMatching ? seededShuffle(opts.filter((o) => o.pairRole === "right"), a.id + qid).map(toView) : [],
       // После завершения (пробник) показываем верный ответ и для неотвеченных вопросов
       feedback: ans
         ? buildFeedback(q, opts, ans, lang)
         : a.finishedAt
-          ? buildFeedback(q, opts, { points: 0, maxPoints: q.type === "multiple" ? 2 : 1, isCorrect: false, selected: "[]" }, lang)
+          ? buildFeedback(q, opts, { points: 0, maxPoints: maxPointsFor(q.type), isCorrect: false, selected: "[]" }, lang)
           : null,
     });
   }
@@ -325,11 +408,28 @@ type AnswerError = "not_found" | "not_in_attempt" | "already_answered" | "bad_op
 export type SubmitResult = { ok: true; feedback: FeedbackView; finished: boolean } | { ok: false; error: AnswerError };
 
 /** Проверка, запись ответа и обновление очереди повторения. Общая для тренировки и пробника. */
+/** Ответ ученика: id вариантов (single/multiple) или пары left→right (matching). */
+export type Answer = { optionIds: string[] } | { pairs: Record<string, string> };
+
+/** Проверяет пары: каждая левая строка и каждая правая — из этого вопроса, правые не повторяются. */
+export function validatePairs(
+  pairs: Record<string, string>,
+  opts: (typeof options.$inferSelect)[],
+): { ok: true; pairs: Record<string, string> } | { ok: false } {
+  const lefts = new Set(opts.filter((o) => o.pairRole === "left").map((o) => o.id));
+  const rights = new Set(opts.filter((o) => o.pairRole === "right").map((o) => o.id));
+  const entries = Object.entries(pairs);
+  if (!entries.length) return { ok: false };
+  for (const [l, r] of entries) if (!lefts.has(l) || !rights.has(r)) return { ok: false };
+  if (new Set(entries.map(([, r]) => r)).size !== entries.length) return { ok: false };
+  return { ok: true, pairs };
+}
+
 async function recordAnswer(
   a: typeof attempts.$inferSelect,
   userId: string,
   questionId: string,
-  selectedIds: string[],
+  answer: Answer,
   now: Date,
 ): Promise<
   | {
@@ -347,22 +447,33 @@ async function recordAnswer(
   if (!q) return { ok: false, error: "not_in_attempt" };
   const opts = await db.select().from(options).where(eq(options.questionId, questionId));
 
-  const unique = [...new Set(selectedIds)];
-  const validIds = new Set(opts.map((o) => o.id));
-  if (!unique.length || unique.some((id) => !validIds.has(id))) return { ok: false, error: "bad_options" };
-  if (q.type === "single" && unique.length !== 1) return { ok: false, error: "bad_options" };
-
-  const score = scoreAnswer(
-    q.type,
-    opts.filter((o) => o.isCorrect).map((o) => o.id),
-    unique,
-  );
+  let selected: string;
+  let score: { points: number; maxPoints: number; isCorrect: boolean };
+  if (q.type === "matching") {
+    if (!("pairs" in answer)) return { ok: false, error: "bad_options" };
+    const v = validatePairs(answer.pairs, opts);
+    if (!v.ok) return { ok: false, error: "bad_options" };
+    score = scoreMatching(correctPairsOf(opts), v.pairs);
+    selected = JSON.stringify(v.pairs);
+  } else {
+    if (!("optionIds" in answer)) return { ok: false, error: "bad_options" };
+    const unique = [...new Set(answer.optionIds)];
+    const validIds = new Set(opts.filter((o) => o.pairRole == null).map((o) => o.id));
+    if (!unique.length || unique.some((id) => !validIds.has(id))) return { ok: false, error: "bad_options" };
+    if (q.type === "single" && unique.length !== 1) return { ok: false, error: "bad_options" };
+    score = scoreAnswer(
+      q.type,
+      opts.filter((o) => o.isCorrect).map((o) => o.id),
+      unique,
+    );
+    selected = JSON.stringify(unique);
+  }
   const row = {
     id: crypto.randomUUID(),
     attemptId: a.id,
     userId,
     questionId,
-    selected: JSON.stringify(unique),
+    selected,
     isCorrect: score.isCorrect,
     points: score.points,
     maxPoints: score.maxPoints,
@@ -396,7 +507,7 @@ export async function submitAnswer(
   attemptId: string,
   userId: string,
   questionId: string,
-  selectedIds: string[],
+  answer: Answer,
   lang: Lang,
 ): Promise<SubmitResult> {
   const a = await loadAttempt(attemptId, userId);
@@ -405,7 +516,7 @@ export async function submitAnswer(
   if (a.mode === "exam") return { ok: false, error: "exam_mode" };
 
   const now = new Date();
-  const r = await recordAnswer(a, userId, questionId, selectedIds, now);
+  const r = await recordAnswer(a, userId, questionId, answer, now);
   if (!r.ok) return r;
 
   // Закрываем тренировку, когда отвечены все вопросы
@@ -424,7 +535,7 @@ export async function submitAnswer(
 export async function finishExam(
   attemptId: string,
   userId: string,
-  submitted: { questionId: string; optionIds: string[] }[],
+  submitted: { questionId: string; answer: Answer }[],
 ): Promise<{ ok: true; late: boolean } | { ok: false; error: AnswerError }> {
   const a = await loadAttempt(attemptId, userId);
   if (!a) return { ok: false, error: "not_found" };
@@ -437,10 +548,11 @@ export async function finishExam(
   if (!late) {
     const seen = new Set<string>();
     for (const s of submitted) {
-      if (seen.has(s.questionId) || !s.optionIds.length) continue;
+      const empty = "optionIds" in s.answer ? !s.answer.optionIds.length : !Object.keys(s.answer.pairs).length;
+      if (seen.has(s.questionId) || empty) continue;
       seen.add(s.questionId);
       // Плохой вариант в одном вопросе не должен ломать сдачу всего пробника
-      await recordAnswer(a, userId, s.questionId, s.optionIds, now);
+      await recordAnswer(a, userId, s.questionId, s.answer, now);
     }
   }
 
@@ -456,9 +568,9 @@ export async function finishExam(
 export async function getAttemptResult(attemptId: string, userId: string, lang: Lang) {
   const view = await getAttemptView(attemptId, userId, lang);
   if (!view) return null;
-  const answered = view.questions.filter((q) => q.feedback && q.feedback.selectedIds.length > 0);
+  const answered = view.questions.filter((q) => q.feedback && (q.feedback.selectedIds.length > 0 || Object.keys(q.feedback.selectedPairs).length > 0));
   const points = answered.reduce((s, q) => s + q.feedback!.points, 0);
-  const maxPoints = view.questions.reduce((s, q) => s + (q.type === "multiple" ? 2 : 1), 0);
+  const maxPoints = view.questions.reduce((s, q) => s + maxPointsFor(q.type), 0);
 
   const byTopic = new Map<string, { name: string; correct: number; total: number }>();
   for (const q of view.questions) {

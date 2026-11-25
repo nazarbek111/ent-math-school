@@ -7,80 +7,80 @@
   },
   "topics": [
     {
-      "id": "alg-equations",
-      "sectionRu": "Алгебра",
-      "sectionKz": "Алгебра",
-      "nameRu": "Уравнения и системы",
-      "nameKz": "Теңдеулер және жүйелер"
+      "id": "num",
+      "sectionRu": "Числа",
+      "sectionKz": "Сандар",
+      "nameRu": "Числа",
+      "nameKz": "Сандар"
     },
     {
-      "id": "alg-inequalities",
-      "sectionRu": "Алгебра",
-      "sectionKz": "Алгебра",
+      "id": "equations",
+      "sectionRu": "Уравнения",
+      "sectionKz": "Теңдеулер",
+      "nameRu": "Уравнения",
+      "nameKz": "Теңдеулер"
+    },
+    {
+      "id": "systems-eq",
+      "sectionRu": "Системы уравнений",
+      "sectionKz": "Теңдеулер жүйесі",
+      "nameRu": "Системы уравнений",
+      "nameKz": "Теңдеулер жүйесі"
+    },
+    {
+      "id": "inequalities",
+      "sectionRu": "Неравенства",
+      "sectionKz": "Теңсіздіктер",
       "nameRu": "Неравенства",
       "nameKz": "Теңсіздіктер"
     },
     {
-      "id": "alg-progressions",
-      "sectionRu": "Алгебра",
-      "sectionKz": "Алгебра",
-      "nameRu": "Прогрессии",
-      "nameKz": "Прогрессиялар"
+      "id": "systems-ineq",
+      "sectionRu": "Системы неравенств",
+      "sectionKz": "Теңсіздіктер жүйесі",
+      "nameRu": "Системы неравенств",
+      "nameKz": "Теңсіздіктер жүйесі"
     },
     {
-      "id": "alg-exp-log",
-      "sectionRu": "Алгебра",
-      "sectionKz": "Алгебра",
-      "nameRu": "Степени и логарифмы",
-      "nameKz": "Дәрежелер және логарифмдер"
+      "id": "sequences",
+      "sectionRu": "Последовательности",
+      "sectionKz": "Тізбектер",
+      "nameRu": "Последовательности",
+      "nameKz": "Тізбектер"
     },
     {
-      "id": "trig",
-      "sectionRu": "Тригонометрия",
-      "sectionKz": "Тригонометрия",
-      "nameRu": "Тригонометрия",
-      "nameKz": "Тригонометрия"
+      "id": "modeling-analysis",
+      "sectionRu": "Математическое моделирование и анализ",
+      "sectionKz": "Математикалық модельдеу мен талдау",
+      "nameRu": "Математическое моделирование и анализ",
+      "nameKz": "Математикалық модельдеу мен талдау"
     },
     {
-      "id": "calc-derivative",
-      "sectionRu": "Начала анализа",
-      "sectionKz": "Анализ бастамалары",
-      "nameRu": "Производная",
-      "nameKz": "Туынды"
-    },
-    {
-      "id": "calc-integral",
-      "sectionRu": "Начала анализа",
-      "sectionKz": "Анализ бастамалары",
-      "nameRu": "Первообразная и интеграл",
-      "nameKz": "Алғашқы функция және интеграл"
-    },
-    {
-      "id": "geo-plane",
-      "sectionRu": "Геометрия",
-      "sectionKz": "Геометрия",
+      "id": "planimetry",
+      "sectionRu": "Планиметрия",
+      "sectionKz": "Планиметрия",
       "nameRu": "Планиметрия",
       "nameKz": "Планиметрия"
     },
     {
-      "id": "geo-solid",
-      "sectionRu": "Геометрия",
-      "sectionKz": "Геометрия",
+      "id": "stereometry",
+      "sectionRu": "Стереометрия",
+      "sectionKz": "Стереометрия",
       "nameRu": "Стереометрия",
       "nameKz": "Стереометрия"
     },
     {
-      "id": "prob",
-      "sectionRu": "Вероятность",
-      "sectionKz": "Ықтималдық",
-      "nameRu": "Вероятность и комбинаторика",
-      "nameKz": "Ықтималдық және комбинаторика"
+      "id": "vectors-space",
+      "sectionRu": "Векторы и преобразования в пространстве",
+      "sectionKz": "Кеңістіктегі векторлар мен түрлендірулер",
+      "nameRu": "Векторы и преобразования в пространстве",
+      "nameKz": "Кеңістіктегі векторлар мен түрлендірулер"
     }
   ],
   "questions": [
     {
       "id": "eq-linear",
-      "topic": "alg-equations",
+      "topic": "equations",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -89,25 +89,21 @@
       },
       "options": [
         {
-          "ru": "12",
-          "kz": "12",
-          "correct": true
+          "ru": "2",
+          "kz": "2"
         },
         {
           "ru": "−2",
           "kz": "−2"
         },
         {
-          "ru": "2",
-          "kz": "2"
-        },
-        {
           "ru": "−12",
           "kz": "−12"
         },
         {
-          "ru": "5",
-          "kz": "5"
+          "ru": "12",
+          "kz": "12",
+          "correct": true
         }
       ],
       "explanation": {
@@ -122,7 +118,7 @@
     },
     {
       "id": "eq-quadratic",
-      "topic": "alg-equations",
+      "topic": "equations",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -130,6 +126,10 @@
         "kz": "x² − 5x + 6 = 0 теңдеуінің түбірлерін табыңыз."
       },
       "options": [
+        {
+          "ru": "−1 и 6",
+          "kz": "−1 және 6"
+        },
         {
           "ru": "2 и 3",
           "kz": "2 және 3",
@@ -142,14 +142,6 @@
         {
           "ru": "1 и 6",
           "kz": "1 және 6"
-        },
-        {
-          "ru": "−1 и 6",
-          "kz": "−1 және 6"
-        },
-        {
-          "ru": "корней нет",
-          "kz": "түбірі жоқ"
         }
       ],
       "explanation": {
@@ -164,7 +156,7 @@
     },
     {
       "id": "eq-system",
-      "topic": "alg-equations",
+      "topic": "systems-eq",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -178,10 +170,6 @@
           "correct": true
         },
         {
-          "ru": "(3; 4)",
-          "kz": "(3; 4)"
-        },
-        {
           "ru": "(5; 2)",
           "kz": "(5; 2)"
         },
@@ -190,8 +178,8 @@
           "kz": "(4; −3)"
         },
         {
-          "ru": "(6; 1)",
-          "kz": "(6; 1)"
+          "ru": "(3; 4)",
+          "kz": "(3; 4)"
         }
       ],
       "explanation": {
@@ -206,7 +194,7 @@
     },
     {
       "id": "eq-root",
-      "topic": "alg-equations",
+      "topic": "equations",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -214,15 +202,6 @@
         "kz": "√(x + 3) = 4 теңдеуін шешіңіз."
       },
       "options": [
-        {
-          "ru": "13",
-          "kz": "13",
-          "correct": true
-        },
-        {
-          "ru": "1",
-          "kz": "1"
-        },
         {
           "ru": "19",
           "kz": "19"
@@ -232,8 +211,13 @@
           "kz": "7"
         },
         {
-          "ru": "−13",
-          "kz": "−13"
+          "ru": "13",
+          "kz": "13",
+          "correct": true
+        },
+        {
+          "ru": "1",
+          "kz": "1"
         }
       ],
       "explanation": {
@@ -248,51 +232,50 @@
     },
     {
       "id": "eq-cubic-multi",
-      "topic": "alg-equations",
+      "topic": "equations",
       "type": "multiple",
       "difficulty": 2,
       "prompt": {
-        "ru": "Какие числа являются корнями уравнения x³ − 4x = 0? Выберите все верные ответы.",
-        "kz": "Қандай сандар x³ − 4x = 0 теңдеуінің түбірлері болады? Барлық дұрыс жауапты таңдаңыз."
+        "ru": "Какие из чисел являются корнями уравнения x³ − 4x = 0? Выберите все верные ответы.",
+        "kz": "x³ − 4x = 0 теңдеуінің түбірлері болатын сандарды таңдаңыз. Барлық дұрыс жауапты таңдаңыз."
       },
       "options": [
-        {
-          "ru": "0",
-          "kz": "0",
-          "correct": true
-        },
         {
           "ru": "2",
           "kz": "2",
           "correct": true
         },
         {
-          "ru": "−2",
-          "kz": "−2",
+          "ru": "0",
+          "kz": "0",
           "correct": true
         },
         {
-          "ru": "4",
-          "kz": "4"
+          "ru": "1",
+          "kz": "1"
         },
         {
           "ru": "−4",
           "kz": "−4"
+        },
+        {
+          "ru": "4",
+          "kz": "4"
         }
       ],
       "explanation": {
-        "ru": "Выносим x: x(x² − 4) = 0, то есть x(x − 2)(x + 2) = 0. Корни 0, 2 и −2. Частая ошибка: разделить обе части на x и потерять корень 0.",
-        "kz": "x-ті жақшаның сыртына шығарамыз: x(x² − 4) = 0, яғни x(x − 2)(x + 2) = 0. Түбірлері 0, 2 және −2. Жиі қате: екі жағын x-ке бөліп, 0 түбірін жоғалту."
+        "ru": "Выносим x: x(x² − 4) = 0, то есть x(x − 2)(x + 2) = 0. Корни 0, 2 и −2. В списке есть 0 и 2, а −2 нет, поэтому верны только 0 и 2. Частая ошибка: разделить обе части на x и потерять корень 0.",
+        "kz": "x-ті жақшадан шығарамыз: x(x² − 4) = 0, яғни x(x − 2)(x + 2) = 0. Түбірлері 0, 2 және −2. Тізімде 0 мен 2 бар, −2 жоқ, сондықтан тек 0 және 2 дұрыс. Жиі кездесетін қате: екі жағын x-ке бөліп, 0 түбірін жоғалту."
       },
       "source": {
         "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"
       },
-      "reviewNote": "Черновик: проверить решение и казахский перевод (учитель математики).",
+      "reviewNote": "Переписано: 2 верных из 5 (раньше 3 из 5, угадывалось). KZ переведён командой — проверить учителем.",
       "status": "draft"
     },
     {
       "id": "ineq-linear",
-      "topic": "alg-inequalities",
+      "topic": "inequalities",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -300,11 +283,6 @@
         "kz": "2x − 3 > 5 теңсіздігін шешіңіз."
       },
       "options": [
-        {
-          "ru": "x > 4",
-          "kz": "x > 4",
-          "correct": true
-        },
         {
           "ru": "x < 4",
           "kz": "x < 4"
@@ -314,12 +292,13 @@
           "kz": "x > 1"
         },
         {
-          "ru": "x > −4",
-          "kz": "x > −4"
+          "ru": "x > 4",
+          "kz": "x > 4",
+          "correct": true
         },
         {
-          "ru": "x < 1",
-          "kz": "x < 1"
+          "ru": "x > −4",
+          "kz": "x > −4"
         }
       ],
       "explanation": {
@@ -334,7 +313,7 @@
     },
     {
       "id": "ineq-quadratic",
-      "topic": "alg-inequalities",
+      "topic": "inequalities",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -348,20 +327,16 @@
           "correct": true
         },
         {
-          "ru": "(−∞; −3) ∪ (3; +∞)",
-          "kz": "(−∞; −3) ∪ (3; +∞)"
+          "ru": "[−3; 3]",
+          "kz": "[−3; 3]"
         },
         {
           "ru": "(−9; 9)",
           "kz": "(−9; 9)"
         },
         {
-          "ru": "[−3; 3]",
-          "kz": "[−3; 3]"
-        },
-        {
-          "ru": "(0; 3)",
-          "kz": "(0; 3)"
+          "ru": "(−∞; −3) ∪ (3; +∞)",
+          "kz": "(−∞; −3) ∪ (3; +∞)"
         }
       ],
       "explanation": {
@@ -376,7 +351,7 @@
     },
     {
       "id": "ineq-min-int",
-      "topic": "alg-inequalities",
+      "topic": "inequalities",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -384,11 +359,6 @@
         "kz": "3(x − 2) ≥ x + 4 теңсіздігінің ең кіші бүтін шешімін табыңыз."
       },
       "options": [
-        {
-          "ru": "5",
-          "kz": "5",
-          "correct": true
-        },
         {
           "ru": "4",
           "kz": "4"
@@ -402,8 +372,9 @@
           "kz": "10"
         },
         {
-          "ru": "−5",
-          "kz": "−5"
+          "ru": "5",
+          "kz": "5",
+          "correct": true
         }
       ],
       "explanation": {
@@ -418,7 +389,7 @@
     },
     {
       "id": "ineq-rational",
-      "topic": "alg-inequalities",
+      "topic": "inequalities",
       "type": "single",
       "difficulty": 3,
       "prompt": {
@@ -432,10 +403,6 @@
           "correct": true
         },
         {
-          "ru": "[−2; 1]",
-          "kz": "[−2; 1]"
-        },
-        {
           "ru": "(−∞; −2) ∪ [1; +∞)",
           "kz": "(−∞; −2) ∪ [1; +∞)"
         },
@@ -444,8 +411,8 @@
           "kz": "(−2; 1)"
         },
         {
-          "ru": "[1; +∞)",
-          "kz": "[1; +∞)"
+          "ru": "[−2; 1]",
+          "kz": "[−2; 1]"
         }
       ],
       "explanation": {
@@ -460,7 +427,7 @@
     },
     {
       "id": "prog-arith-term",
-      "topic": "alg-progressions",
+      "topic": "sequences",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -469,25 +436,21 @@
       },
       "options": [
         {
-          "ru": "39",
-          "kz": "39",
-          "correct": true
-        },
-        {
           "ru": "43",
           "kz": "43"
         },
         {
-          "ru": "40",
-          "kz": "40"
+          "ru": "39",
+          "kz": "39",
+          "correct": true
         },
         {
           "ru": "36",
           "kz": "36"
         },
         {
-          "ru": "12",
-          "kz": "12"
+          "ru": "40",
+          "kz": "40"
         }
       ],
       "explanation": {
@@ -502,7 +465,7 @@
     },
     {
       "id": "prog-arith-sum",
-      "topic": "alg-progressions",
+      "topic": "sequences",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -511,6 +474,14 @@
       },
       "options": [
         {
+          "ru": "290",
+          "kz": "290"
+        },
+        {
+          "ru": "165",
+          "kz": "165"
+        },
+        {
           "ru": "155",
           "kz": "155",
           "correct": true
@@ -518,18 +489,6 @@
         {
           "ru": "145",
           "kz": "145"
-        },
-        {
-          "ru": "165",
-          "kz": "165"
-        },
-        {
-          "ru": "290",
-          "kz": "290"
-        },
-        {
-          "ru": "29",
-          "kz": "29"
         }
       ],
       "explanation": {
@@ -544,7 +503,7 @@
     },
     {
       "id": "prog-geom-term",
-      "topic": "alg-progressions",
+      "topic": "sequences",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -553,25 +512,21 @@
       },
       "options": [
         {
-          "ru": "162",
-          "kz": "162",
-          "correct": true
+          "ru": "486",
+          "kz": "486"
         },
         {
           "ru": "54",
           "kz": "54"
         },
         {
-          "ru": "486",
-          "kz": "486"
+          "ru": "162",
+          "kz": "162",
+          "correct": true
         },
         {
           "ru": "30",
           "kz": "30"
-        },
-        {
-          "ru": "15",
-          "kz": "15"
         }
       ],
       "explanation": {
@@ -586,7 +541,7 @@
     },
     {
       "id": "prog-geom-inf",
-      "topic": "alg-progressions",
+      "topic": "sequences",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -594,11 +549,6 @@
         "kz": "8, 4, 2, … шексіз кемімелі геометриялық прогрессиясының қосындысын табыңыз."
       },
       "options": [
-        {
-          "ru": "16",
-          "kz": "16",
-          "correct": true
-        },
         {
           "ru": "14",
           "kz": "14"
@@ -612,8 +562,9 @@
           "kz": "32"
         },
         {
-          "ru": "12",
-          "kz": "12"
+          "ru": "16",
+          "kz": "16",
+          "correct": true
         }
       ],
       "explanation": {
@@ -628,7 +579,7 @@
     },
     {
       "id": "log-basic",
-      "topic": "alg-exp-log",
+      "topic": "num",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -642,20 +593,16 @@
           "correct": true
         },
         {
+          "ru": "4",
+          "kz": "4"
+        },
+        {
           "ru": "16",
           "kz": "16"
         },
         {
           "ru": "6",
           "kz": "6"
-        },
-        {
-          "ru": "4",
-          "kz": "4"
-        },
-        {
-          "ru": "64",
-          "kz": "64"
         }
       ],
       "explanation": {
@@ -670,7 +617,7 @@
     },
     {
       "id": "exp-equation",
-      "topic": "alg-exp-log",
+      "topic": "equations",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -679,25 +626,21 @@
       },
       "options": [
         {
-          "ru": "3",
-          "kz": "3",
-          "correct": true
-        },
-        {
-          "ru": "4",
-          "kz": "4"
+          "ru": "8",
+          "kz": "8"
         },
         {
           "ru": "7",
           "kz": "7"
         },
         {
-          "ru": "8",
-          "kz": "8"
+          "ru": "4",
+          "kz": "4"
         },
         {
-          "ru": "2",
-          "kz": "2"
+          "ru": "3",
+          "kz": "3",
+          "correct": true
         }
       ],
       "explanation": {
@@ -712,7 +655,7 @@
     },
     {
       "id": "log-sum",
-      "topic": "alg-exp-log",
+      "topic": "num",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -734,10 +677,6 @@
           "kz": "100"
         },
         {
-          "ru": "1",
-          "kz": "1"
-        },
-        {
           "ru": "lg 29",
           "kz": "lg 29"
         }
@@ -754,7 +693,7 @@
     },
     {
       "id": "pow-rules",
-      "topic": "alg-exp-log",
+      "topic": "num",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -763,25 +702,21 @@
       },
       "options": [
         {
-          "ru": "a²",
-          "kz": "a²",
-          "correct": true
+          "ru": "a⁻²",
+          "kz": "a⁻²"
         },
         {
           "ru": "a⁵",
           "kz": "a⁵"
         },
         {
+          "ru": "a²",
+          "kz": "a²",
+          "correct": true
+        },
+        {
           "ru": "a¹⁰",
           "kz": "a¹⁰"
-        },
-        {
-          "ru": "a⁻²",
-          "kz": "a⁻²"
-        },
-        {
-          "ru": "a",
-          "kz": "a"
         }
       ],
       "explanation": {
@@ -796,7 +731,7 @@
     },
     {
       "id": "log-equation",
-      "topic": "alg-exp-log",
+      "topic": "equations",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -804,15 +739,6 @@
         "kz": "log₃(x − 1) = 2 теңдеуін шешіңіз."
       },
       "options": [
-        {
-          "ru": "10",
-          "kz": "10",
-          "correct": true
-        },
-        {
-          "ru": "9",
-          "kz": "9"
-        },
         {
           "ru": "7",
           "kz": "7"
@@ -822,8 +748,13 @@
           "kz": "8"
         },
         {
-          "ru": "4",
-          "kz": "4"
+          "ru": "10",
+          "kz": "10",
+          "correct": true
+        },
+        {
+          "ru": "9",
+          "kz": "9"
         }
       ],
       "explanation": {
@@ -838,7 +769,7 @@
     },
     {
       "id": "trig-sin30",
-      "topic": "trig",
+      "topic": "num",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -846,11 +777,6 @@
         "kz": "sin 30° неге тең?"
       },
       "options": [
-        {
-          "ru": "1/2",
-          "kz": "1/2",
-          "correct": true
-        },
         {
           "ru": "√3/2",
           "kz": "√3/2"
@@ -864,8 +790,9 @@
           "kz": "1"
         },
         {
-          "ru": "0",
-          "kz": "0"
+          "ru": "1/2",
+          "kz": "1/2",
+          "correct": true
         }
       ],
       "explanation": {
@@ -880,7 +807,7 @@
     },
     {
       "id": "trig-identity",
-      "topic": "trig",
+      "topic": "num",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -889,25 +816,21 @@
       },
       "options": [
         {
-          "ru": "0,8",
-          "kz": "0,8",
-          "correct": true
-        },
-        {
           "ru": "0,4",
           "kz": "0,4"
+        },
+        {
+          "ru": "−0,8",
+          "kz": "−0,8"
         },
         {
           "ru": "0,64",
           "kz": "0,64"
         },
         {
-          "ru": "1,6",
-          "kz": "1,6"
-        },
-        {
-          "ru": "−0,8",
-          "kz": "−0,8"
+          "ru": "0,8",
+          "kz": "0,8",
+          "correct": true
         }
       ],
       "explanation": {
@@ -922,7 +845,7 @@
     },
     {
       "id": "trig-basic-identity",
-      "topic": "trig",
+      "topic": "num",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -931,25 +854,21 @@
       },
       "options": [
         {
-          "ru": "1",
-          "kz": "1",
-          "correct": true
-        },
-        {
-          "ru": "0",
-          "kz": "0"
-        },
-        {
-          "ru": "2",
-          "kz": "2"
+          "ru": "cos 2x",
+          "kz": "cos 2x"
         },
         {
           "ru": "sin 2x",
           "kz": "sin 2x"
         },
         {
-          "ru": "cos 2x",
-          "kz": "cos 2x"
+          "ru": "0",
+          "kz": "0"
+        },
+        {
+          "ru": "1",
+          "kz": "1",
+          "correct": true
         }
       ],
       "explanation": {
@@ -964,7 +883,7 @@
     },
     {
       "id": "trig-cos0",
-      "topic": "trig",
+      "topic": "equations",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -973,13 +892,13 @@
       },
       "options": [
         {
+          "ru": "x = πn, n ∈ Z",
+          "kz": "x = πn, n ∈ Z"
+        },
+        {
           "ru": "x = π/2 + πn, n ∈ Z",
           "kz": "x = π/2 + πn, n ∈ Z",
           "correct": true
-        },
-        {
-          "ru": "x = πn, n ∈ Z",
-          "kz": "x = πn, n ∈ Z"
         },
         {
           "ru": "x = 2πn, n ∈ Z",
@@ -988,10 +907,6 @@
         {
           "ru": "x = π/2 + 2πn, n ∈ Z",
           "kz": "x = π/2 + 2πn, n ∈ Z"
-        },
-        {
-          "ru": "x = π + 2πn, n ∈ Z",
-          "kz": "x = π + 2πn, n ∈ Z"
         }
       ],
       "explanation": {
@@ -1006,7 +921,7 @@
     },
     {
       "id": "trig-tg45",
-      "topic": "trig",
+      "topic": "num",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1015,17 +930,13 @@
       },
       "options": [
         {
+          "ru": "√3",
+          "kz": "√3"
+        },
+        {
           "ru": "1",
           "kz": "1",
           "correct": true
-        },
-        {
-          "ru": "0",
-          "kz": "0"
-        },
-        {
-          "ru": "√3",
-          "kz": "√3"
         },
         {
           "ru": "√3/3",
@@ -1048,7 +959,7 @@
     },
     {
       "id": "der-power",
-      "topic": "calc-derivative",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1064,10 +975,6 @@
         {
           "ru": "x²",
           "kz": "x²"
-        },
-        {
-          "ru": "3x³",
-          "kz": "3x³"
         },
         {
           "ru": "x⁴/4",
@@ -1090,7 +997,7 @@
     },
     {
       "id": "der-value",
-      "topic": "calc-derivative",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1106,10 +1013,6 @@
         {
           "ru": "3",
           "kz": "3"
-        },
-        {
-          "ru": "1",
-          "kz": "1"
         },
         {
           "ru": "8",
@@ -1132,7 +1035,7 @@
     },
     {
       "id": "der-tangent",
-      "topic": "calc-derivative",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1141,25 +1044,21 @@
       },
       "options": [
         {
-          "ru": "6",
-          "kz": "6",
-          "correct": true
-        },
-        {
           "ru": "9",
           "kz": "9"
-        },
-        {
-          "ru": "3",
-          "kz": "3"
         },
         {
           "ru": "2",
           "kz": "2"
         },
         {
-          "ru": "18",
-          "kz": "18"
+          "ru": "3",
+          "kz": "3"
+        },
+        {
+          "ru": "6",
+          "kz": "6",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1174,7 +1073,7 @@
     },
     {
       "id": "der-min",
-      "topic": "calc-derivative",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1183,21 +1082,17 @@
       },
       "options": [
         {
-          "ru": "2",
-          "kz": "2",
-          "correct": true
+          "ru": "4",
+          "kz": "4"
         },
         {
           "ru": "−2",
           "kz": "−2"
         },
         {
-          "ru": "4",
-          "kz": "4"
-        },
-        {
-          "ru": "1",
-          "kz": "1"
+          "ru": "2",
+          "kz": "2",
+          "correct": true
         },
         {
           "ru": "−3",
@@ -1216,7 +1111,7 @@
     },
     {
       "id": "der-sin",
-      "topic": "calc-derivative",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1234,16 +1129,12 @@
           "kz": "−cos x"
         },
         {
-          "ru": "sin x",
-          "kz": "sin x"
-        },
-        {
           "ru": "−sin x",
           "kz": "−sin x"
         },
         {
-          "ru": "tg x",
-          "kz": "tg x"
+          "ru": "sin x",
+          "kz": "sin x"
         }
       ],
       "explanation": {
@@ -1258,7 +1149,7 @@
     },
     {
       "id": "int-prim",
-      "topic": "calc-integral",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1266,15 +1157,6 @@
         "kz": "f(x) = 2x функциясының алғашқы функциясының жалпы түрін табыңыз."
       },
       "options": [
-        {
-          "ru": "x² + C",
-          "kz": "x² + C",
-          "correct": true
-        },
-        {
-          "ru": "2 + C",
-          "kz": "2 + C"
-        },
         {
           "ru": "2x² + C",
           "kz": "2x² + C"
@@ -1286,6 +1168,11 @@
         {
           "ru": "x + C",
           "kz": "x + C"
+        },
+        {
+          "ru": "x² + C",
+          "kz": "x² + C",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1300,7 +1187,7 @@
     },
     {
       "id": "int-definite",
-      "topic": "calc-integral",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1322,10 +1209,6 @@
           "kz": "6"
         },
         {
-          "ru": "24",
-          "kz": "24"
-        },
-        {
           "ru": "4",
           "kz": "4"
         }
@@ -1342,7 +1225,7 @@
     },
     {
       "id": "int-area",
-      "topic": "calc-integral",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1351,25 +1234,21 @@
       },
       "options": [
         {
-          "ru": "8",
-          "kz": "8",
-          "correct": true
-        },
-        {
           "ru": "16",
           "kz": "16"
-        },
-        {
-          "ru": "4",
-          "kz": "4"
         },
         {
           "ru": "2",
           "kz": "2"
         },
         {
-          "ru": "12",
-          "kz": "12"
+          "ru": "4",
+          "kz": "4"
+        },
+        {
+          "ru": "8",
+          "kz": "8",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1384,7 +1263,7 @@
     },
     {
       "id": "int-cos",
-      "topic": "calc-integral",
+      "topic": "modeling-analysis",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1393,25 +1272,21 @@
       },
       "options": [
         {
-          "ru": "sin x + C",
-          "kz": "sin x + C",
-          "correct": true
-        },
-        {
           "ru": "−sin x + C",
           "kz": "−sin x + C"
         },
         {
-          "ru": "cos x + C",
-          "kz": "cos x + C"
+          "ru": "sin x + C",
+          "kz": "sin x + C",
+          "correct": true
         },
         {
           "ru": "−cos x + C",
           "kz": "−cos x + C"
         },
         {
-          "ru": "tg x + C",
-          "kz": "tg x + C"
+          "ru": "cos x + C",
+          "kz": "cos x + C"
         }
       ],
       "explanation": {
@@ -1426,7 +1301,7 @@
     },
     {
       "id": "geo-pythagoras",
-      "topic": "geo-plane",
+      "topic": "planimetry",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1440,20 +1315,16 @@
           "correct": true
         },
         {
-          "ru": "14",
-          "kz": "14"
+          "ru": "100",
+          "kz": "100"
         },
         {
           "ru": "12",
           "kz": "12"
         },
         {
-          "ru": "7",
-          "kz": "7"
-        },
-        {
-          "ru": "100",
-          "kz": "100"
+          "ru": "14",
+          "kz": "14"
         }
       ],
       "explanation": {
@@ -1468,7 +1339,7 @@
     },
     {
       "id": "geo-tri-area",
-      "topic": "geo-plane",
+      "topic": "planimetry",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1477,25 +1348,21 @@
       },
       "options": [
         {
+          "ru": "15",
+          "kz": "15"
+        },
+        {
           "ru": "30",
           "kz": "30",
           "correct": true
         },
         {
-          "ru": "60",
-          "kz": "60"
-        },
-        {
-          "ru": "16",
-          "kz": "16"
-        },
-        {
-          "ru": "15",
-          "kz": "15"
-        },
-        {
           "ru": "20",
           "kz": "20"
+        },
+        {
+          "ru": "60",
+          "kz": "60"
         }
       ],
       "explanation": {
@@ -1510,7 +1377,7 @@
     },
     {
       "id": "geo-polygon",
-      "topic": "geo-plane",
+      "topic": "planimetry",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1534,10 +1401,6 @@
         {
           "ru": "360°",
           "kz": "360°"
-        },
-        {
-          "ru": "900°",
-          "kz": "900°"
         }
       ],
       "explanation": {
@@ -1552,7 +1415,7 @@
     },
     {
       "id": "geo-circle",
-      "topic": "geo-plane",
+      "topic": "planimetry",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1561,21 +1424,17 @@
       },
       "options": [
         {
-          "ru": "9π",
-          "kz": "9π",
-          "correct": true
+          "ru": "18π",
+          "kz": "18π"
         },
         {
           "ru": "6π",
           "kz": "6π"
         },
         {
-          "ru": "3π",
-          "kz": "3π"
-        },
-        {
-          "ru": "18π",
-          "kz": "18π"
+          "ru": "9π",
+          "kz": "9π",
+          "correct": true
         },
         {
           "ru": "36π",
@@ -1594,7 +1453,7 @@
     },
     {
       "id": "geo-angles",
-      "topic": "geo-plane",
+      "topic": "planimetry",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1608,20 +1467,16 @@
           "correct": true
         },
         {
-          "ru": "80°",
-          "kz": "80°"
+          "ru": "90°",
+          "kz": "90°"
         },
         {
           "ru": "110°",
           "kz": "110°"
         },
         {
-          "ru": "60°",
-          "kz": "60°"
-        },
-        {
-          "ru": "90°",
-          "kz": "90°"
+          "ru": "80°",
+          "kz": "80°"
         }
       ],
       "explanation": {
@@ -1636,7 +1491,7 @@
     },
     {
       "id": "solid-cube",
-      "topic": "geo-solid",
+      "topic": "stereometry",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1645,25 +1500,21 @@
       },
       "options": [
         {
-          "ru": "27",
-          "kz": "27",
-          "correct": true
-        },
-        {
-          "ru": "9",
-          "kz": "9"
-        },
-        {
-          "ru": "18",
-          "kz": "18"
+          "ru": "81",
+          "kz": "81"
         },
         {
           "ru": "54",
           "kz": "54"
         },
         {
-          "ru": "81",
-          "kz": "81"
+          "ru": "9",
+          "kz": "9"
+        },
+        {
+          "ru": "27",
+          "kz": "27",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1678,7 +1529,7 @@
     },
     {
       "id": "solid-cylinder",
-      "topic": "geo-solid",
+      "topic": "stereometry",
       "type": "single",
       "difficulty": 1,
       "prompt": {
@@ -1687,6 +1538,14 @@
       },
       "options": [
         {
+          "ru": "100π",
+          "kz": "100π"
+        },
+        {
+          "ru": "40π",
+          "kz": "40π"
+        },
+        {
           "ru": "20π",
           "kz": "20π",
           "correct": true
@@ -1694,18 +1553,6 @@
         {
           "ru": "10π",
           "kz": "10π"
-        },
-        {
-          "ru": "40π",
-          "kz": "40π"
-        },
-        {
-          "ru": "100π",
-          "kz": "100π"
-        },
-        {
-          "ru": "4π",
-          "kz": "4π"
         }
       ],
       "explanation": {
@@ -1720,7 +1567,7 @@
     },
     {
       "id": "solid-sphere",
-      "topic": "geo-solid",
+      "topic": "stereometry",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1729,25 +1576,21 @@
       },
       "options": [
         {
-          "ru": "36π",
-          "kz": "36π",
-          "correct": true
+          "ru": "12π",
+          "kz": "12π"
         },
         {
           "ru": "27π",
           "kz": "27π"
         },
         {
-          "ru": "12π",
-          "kz": "12π"
-        },
-        {
           "ru": "108π",
           "kz": "108π"
         },
         {
-          "ru": "9π",
-          "kz": "9π"
+          "ru": "36π",
+          "kz": "36π",
+          "correct": true
         }
       ],
       "explanation": {
@@ -1762,7 +1605,7 @@
     },
     {
       "id": "solid-cone",
-      "topic": "geo-solid",
+      "topic": "stereometry",
       "type": "single",
       "difficulty": 2,
       "prompt": {
@@ -1786,225 +1629,11 @@
         {
           "ru": "9π",
           "kz": "9π"
-        },
-        {
-          "ru": "48π",
-          "kz": "48π"
         }
       ],
       "explanation": {
         "ru": "V = (1/3)πr²h = (1/3) · 9 · 4 · π = 12π. Ловушка «36π»: забыть множитель 1/3 (это объём цилиндра).",
         "kz": "V = (1/3)πr²h = (1/3) · 9 · 4 · π = 12π. «36π» тұзағы: 1/3 көбейткішін ұмыту (бұл цилиндрдің көлемі)."
-      },
-      "source": {
-        "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"
-      },
-      "reviewNote": "Черновик: проверить решение и казахский перевод (учитель математики).",
-      "status": "draft"
-    },
-    {
-      "id": "prob-die",
-      "topic": "prob",
-      "type": "single",
-      "difficulty": 1,
-      "prompt": {
-        "ru": "Бросают игральный кубик. Какова вероятность, что выпадет чётное число?",
-        "kz": "Ойын сүйегін лақтырады. Жұп сан түсу ықтималдығы қандай?"
-      },
-      "options": [
-        {
-          "ru": "1/2",
-          "kz": "1/2",
-          "correct": true
-        },
-        {
-          "ru": "1/3",
-          "kz": "1/3"
-        },
-        {
-          "ru": "1/6",
-          "kz": "1/6"
-        },
-        {
-          "ru": "2/3",
-          "kz": "2/3"
-        },
-        {
-          "ru": "1/4",
-          "kz": "1/4"
-        }
-      ],
-      "explanation": {
-        "ru": "Благоприятные исходы: 2, 4, 6 — их 3 из 6. P = 3/6 = 1/2.",
-        "kz": "Қолайлы нәтижелер: 2, 4, 6 — 6-ның 3-еуі. P = 3/6 = 1/2."
-      },
-      "source": {
-        "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"
-      },
-      "reviewNote": "Черновик: проверить решение и казахский перевод (учитель математики).",
-      "status": "draft"
-    },
-    {
-      "id": "prob-perm",
-      "topic": "prob",
-      "type": "single",
-      "difficulty": 1,
-      "prompt": {
-        "ru": "Сколькими способами можно расставить 4 разные книги на полке?",
-        "kz": "4 түрлі кітапты сөреге неше тәсілмен қоюға болады?"
-      },
-      "options": [
-        {
-          "ru": "24",
-          "kz": "24",
-          "correct": true
-        },
-        {
-          "ru": "16",
-          "kz": "16"
-        },
-        {
-          "ru": "12",
-          "kz": "12"
-        },
-        {
-          "ru": "4",
-          "kz": "4"
-        },
-        {
-          "ru": "256",
-          "kz": "256"
-        }
-      ],
-      "explanation": {
-        "ru": "Это перестановки: 4! = 4 · 3 · 2 · 1 = 24.",
-        "kz": "Бұл алмастырулар: 4! = 4 · 3 · 2 · 1 = 24."
-      },
-      "source": {
-        "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"
-      },
-      "reviewNote": "Черновик: проверить решение и казахский перевод (учитель математики).",
-      "status": "draft"
-    },
-    {
-      "id": "prob-comb",
-      "topic": "prob",
-      "type": "single",
-      "difficulty": 2,
-      "prompt": {
-        "ru": "Сколькими способами можно выбрать 2 дежурных из 5 учеников?",
-        "kz": "5 оқушының ішінен 2 кезекшіні неше тәсілмен таңдауға болады?"
-      },
-      "options": [
-        {
-          "ru": "10",
-          "kz": "10",
-          "correct": true
-        },
-        {
-          "ru": "20",
-          "kz": "20"
-        },
-        {
-          "ru": "25",
-          "kz": "25"
-        },
-        {
-          "ru": "5",
-          "kz": "5"
-        },
-        {
-          "ru": "7",
-          "kz": "7"
-        }
-      ],
-      "explanation": {
-        "ru": "Порядок не важен, поэтому сочетания: C(5, 2) = 5 · 4 / 2 = 10. «20» — это размещения, где порядок важен.",
-        "kz": "Рет маңызды емес, сондықтан терулер: C(5, 2) = 5 · 4 / 2 = 10. «20» — рет маңызды болатын орналастырулар."
-      },
-      "source": {
-        "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"
-      },
-      "reviewNote": "Черновик: проверить решение и казахский перевод (учитель математики).",
-      "status": "draft"
-    },
-    {
-      "id": "prob-coins",
-      "topic": "prob",
-      "type": "single",
-      "difficulty": 2,
-      "prompt": {
-        "ru": "Монету бросают два раза. Какова вероятность, что оба раза выпадет орёл?",
-        "kz": "Тиынды екі рет лақтырады. Екі ретте де елтаңба түсу ықтималдығы қандай?"
-      },
-      "options": [
-        {
-          "ru": "1/4",
-          "kz": "1/4",
-          "correct": true
-        },
-        {
-          "ru": "1/2",
-          "kz": "1/2"
-        },
-        {
-          "ru": "1/3",
-          "kz": "1/3"
-        },
-        {
-          "ru": "3/4",
-          "kz": "3/4"
-        },
-        {
-          "ru": "1/8",
-          "kz": "1/8"
-        }
-      ],
-      "explanation": {
-        "ru": "Исходы: ОО, ОР, РО, РР — 4 равновозможных, благоприятный один. P = 1/2 · 1/2 = 1/4. Ловушка «1/3»: считать, что исходов три (два орла, две решки, по одному).",
-        "kz": "Нәтижелер: ЕЕ, ЕС, СЕ, СС — 4 тең мүмкін, қолайлысы біреу. P = 1/2 · 1/2 = 1/4. «1/3» тұзағы: нәтиже үшеу деп санау."
-      },
-      "source": {
-        "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"
-      },
-      "reviewNote": "Черновик: проверить решение и казахский перевод (учитель математики).",
-      "status": "draft"
-    },
-    {
-      "id": "prob-urn",
-      "topic": "prob",
-      "type": "single",
-      "difficulty": 1,
-      "prompt": {
-        "ru": "В урне 3 белых и 7 чёрных шаров. Наугад достают один шар. Какова вероятность, что он белый?",
-        "kz": "Жәшікте 3 ақ және 7 қара шар бар. Кездейсоқ бір шар алынады. Оның ақ болу ықтималдығы қандай?"
-      },
-      "options": [
-        {
-          "ru": "0,3",
-          "kz": "0,3",
-          "correct": true
-        },
-        {
-          "ru": "0,7",
-          "kz": "0,7"
-        },
-        {
-          "ru": "3/7",
-          "kz": "3/7"
-        },
-        {
-          "ru": "0,03",
-          "kz": "0,03"
-        },
-        {
-          "ru": "0,1",
-          "kz": "0,1"
-        }
-      ],
-      "explanation": {
-        "ru": "Всего 10 шаров, белых 3: P = 3/10 = 0,3. Ловушка «3/7»: делить на число чёрных, а не на общее число шаров.",
-        "kz": "Барлығы 10 шар, ақтары 3: P = 3/10 = 0,3. «3/7» тұзағы: жалпы шар санына емес, қара шарлар санына бөлу."
       },
       "source": {
         "title": "Решение составлено командой ENT Math AI по школьной программе 10–11 классов"

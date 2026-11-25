@@ -8,7 +8,8 @@ import { ADMIN_TOKEN_MIN } from "@/lib/env";
 import { contentHealth, listOpenReports } from "@/lib/reports";
 import { adminHandleLead } from "@/app/school-actions";
 import { listLeads } from "@/lib/school";
-import { formatDateTime } from "@/lib/i18n";
+import { formatDateTime, t } from "@/lib/i18n";
+import { examCompositionReport } from "@/lib/practice";
 import { isAdmin } from "@/lib/request-context";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -53,7 +54,14 @@ export default async function AdminPage(props: PageProps<"/admin">) {
     );
   }
 
-  const [health, open, leads, invites, curators] = await Promise.all([contentHealth(), listOpenReports(), listLeads(), listInvites(), listCurators()]);
+  const [health, open, leads, invites, curators, exam] = await Promise.all([
+    contentHealth(),
+    listOpenReports(),
+    listLeads(),
+    listInvites(),
+    listCurators(),
+    examCompositionReport(),
+  ]);
   const INVITE_STATUS = { active: "активен", used: "использован", expired: "истёк" } as const;
   const subjects = [...new Set(health.rows.map((r) => r.subject))];
 
@@ -104,6 +112,22 @@ export default async function AdminPage(props: PageProps<"/admin">) {
           </ul>
         </section>
       )}
+
+      <section className="mt-6">
+        <h2 className="font-serif text-xl font-semibold">{t("ru", "adminExamTitle")}</h2>
+        {exam.ok ? (
+          <p className="mt-2 text-sm">{t("ru", "adminExamOk")}</p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm">{t("ru", "adminExamShort")}</p>
+            <ul className="mt-2 list-inside list-disc text-sm">
+              {exam.shortfall.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <section id="leads" className="mt-6">
         <h2 className="font-serif text-xl font-semibold">Заявки, новых: {leads.filter((l) => !l.handledAt).length}</h2>

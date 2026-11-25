@@ -5,8 +5,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AttemptView } from "@/lib/practice";
 import { t, type Lang } from "@/lib/i18n";
 import { IconFlag, IconTimer } from "./icons";
+import { MatchingInput } from "./matching-input";
 
-type Answers = Record<string, string[]>;
+/** Ответ: id вариантов (single/multiple) или пары left → right (matching) */
+type Ans = string[] | Record<string, string>;
+type Answers = Record<string, Ans>;
+
+function hasAns(a: Ans | undefined): boolean {
+  if (!a) return false;
+  return Array.isArray(a) ? a.length > 0 : Object.keys(a).length > 0;
+}
 
 function storageKey(id: string) {
   return `exam:${id}`;
@@ -64,8 +72,8 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           answers: Object.entries(answersRef.current)
-            .filter(([, ids]) => ids.length)
-            .map(([questionId, optionIds]) => ({ questionId, optionIds })),
+            .filter(([, a]) => hasAns(a))
+            .map(([questionId, a]) => (Array.isArray(a) ? { questionId, optionIds: a } : { questionId, pairs: a })),
         }),
       });
       if (!res.ok && res.status !== 409) throw new Error(String(res.status));
@@ -95,17 +103,23 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
   }, [deadline, serverNow, submit]);
 
   const q = qs[index];
-  const sel = answers[q.id] ?? [];
-  const answeredCount = qs.filter((x) => (answers[x.id] ?? []).length).length;
+  const cur = answers[q.id];
+  const sel = Array.isArray(cur) ? cur : [];
+  const pairs: Record<string, string> = cur && !Array.isArray(cur) ? cur : {};
+  const isMatching = q.type === "matching";
+  const answeredCount = qs.filter((x) => hasAns(answers[x.id])).length;
   const low = left < 5 * 60_000;
   const timeUp = left <= 0;
 
-  function toggle(id: string) {
-    if (timeUp || sending) return;
-    const next = q.type === "single" ? [id] : sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+  function setAnswer(next: Ans) {
     const all = { ...answers, [q.id]: next };
     setAnswers(all);
     saveDraft(view.id, all);
+  }
+
+  function toggle(id: string) {
+    if (timeUp || sending) return;
+    setAnswer(q.type === "single" ? [id] : sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
   }
 
   function toggleFlag() {
@@ -149,7 +163,24 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
       </div>
 
       <h1 className="mt-2 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl">{q.prompt}</h1>
-      <p className="mt-2 text-sm text-muted">{t(lang, q.type === "single" ? "chooseOne" : "chooseMany")}</p>
+      {q.stimulus && (
+        <div className="card mt-3 p-4">
+          <p className="text-sm text-muted">{t(lang, "stimulusLabel")}</p>
+          <p className="mt-1 leading-relaxed whitespace-pre-line">{q.stimulus}</p>
+        </div>
+      )}
+      <p className="mt-2 text-sm text-muted">{t(lang, isMatching ? "chooseMatch" : q.type === "single" ? "chooseOne" : "chooseMany")}</p>
+
+      {isMatching && (
+        <MatchingInput
+          left={q.left}
+          right={q.right}
+          value={pairs}
+          onChange={(next) => !timeUp && !sending && setAnswer(next)}
+          disabled={timeUp || sending}
+          lang={lang}
+        />
+      )}
 
       <ul className="mt-4 space-y-2.5">
         {q.options.map((o) => {
@@ -185,7 +216,7 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
         <h2 className="text-sm font-semibold text-muted">{t(lang, "examMap")}</h2>
         <div className="mt-2 grid grid-cols-8 gap-1.5 sm:grid-cols-10">
           {qs.map((x, i) => {
-            const done = (answers[x.id] ?? []).length > 0;
+            const done = hasAns(answers[x.id]);
             return (
               <button
                 key={x.id}
