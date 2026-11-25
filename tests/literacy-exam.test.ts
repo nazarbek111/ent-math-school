@@ -46,10 +46,20 @@ describe("пробник грамотности: состав по специф�
 describe("банк грамотности", () => {
   const literacy = loadContent().find((f) => f.subject.id === "literacy")!;
 
-  it("40 заданий: 4 варианта по 10, распределение 20 / 12 / 8 по уровням", () => {
-    expect(literacy.questions).toHaveLength(40);
+  it("60 заданий: 6 вариантов по 10, распределение 30 / 18 / 12 по уровням", () => {
+    expect(literacy.questions).toHaveLength(60);
     const byLevel = [1, 2, 3].map((d) => literacy.questions.filter((q) => q.difficulty === d).length);
-    expect(byLevel).toEqual([20, 12, 8]);
+    expect(byLevel).toEqual([30, 18, 12]);
+  });
+
+  it("6 полных вариантов без повторов: в каждом 10 заданий, уровни 5 / 3 / 2, id не повторяются", () => {
+    expect(new Set(literacy.questions.map((q) => q.id)).size).toBe(60);
+    for (let v = 1; v <= 6; v++) {
+      const variant = literacy.questions.filter((q) => q.reviewNote?.startsWith(`Вариант ${v}.`));
+      expect(variant).toHaveLength(10);
+      const byLevel = [1, 2, 3].map((d) => variant.filter((q) => q.difficulty === d).length);
+      expect(byLevel).toEqual([5, 3, 2]);
+    }
   });
 
   it("все задания одиночные, с четырьмя вариантами и одним верным", () => {

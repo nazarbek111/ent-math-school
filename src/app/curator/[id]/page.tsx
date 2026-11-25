@@ -8,6 +8,12 @@ import { formatDate, formatDateTime, t } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { chatMessages, listHomeworkForStudent, markChatRead, scoreForecast } from "@/lib/school";
 
+/** Прогноз по предметам для куратора: тот же набор, что у ученика на странице прогресса */
+const CURATOR_FORECASTS = [
+  { id: "math", of: "forecastOf" },
+  { id: "literacy", of: "forecastOfLiteracy" },
+] as const;
+
 export default async function StudentPage(props: PageProps<"/curator/[id]">) {
   const { id } = await props.params;
   const { chat, chat_error } = await props.searchParams;
@@ -28,7 +34,12 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
   }
 
   await markChatRead(me.id, s.id, "curator");
-  const [hw, messages, forecast] = await Promise.all([listHomeworkForStudent(s.id, me.id, lang), chatMessages(me.id, s.id, "curator"), scoreForecast(s.id)]);
+  // Прогноз по двум предметам, как у ученика: профиль из 50, грамотность из 10
+  const [hw, messages, forecasts] = await Promise.all([
+    listHomeworkForStudent(s.id, me.id, lang),
+    chatMessages(me.id, s.id, "curator"),
+    Promise.all(CURATOR_FORECASTS.map((fc) => scoreForecast(s.id, fc.id))),
+  ]);
 
   return (
     <>
@@ -36,12 +47,16 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
       <main className="mx-auto max-w-3xl px-4">
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <h1 className="font-serif text-3xl font-semibold tracking-tight">{s.name}</h1>
-          {forecast.ready && (
-            <p className="text-right">
-              <span className="font-serif text-3xl font-semibold tabular-nums">{forecast.score}</span>
-              <span className="ml-1 text-sm text-muted">{t(lang, "forecastOf")}</span>
-            </p>
-          )}
+          {CURATOR_FORECASTS.map((fc, i) => {
+            const f = forecasts[i];
+            if (!f.ready) return null;
+            return (
+              <p key={fc.id} className="text-right">
+                <span className="font-serif text-3xl font-semibold tabular-nums">{f.score}</span>
+                <span className="ml-1 text-sm text-muted">{t(lang, fc.of)}</span>
+              </p>
+            );
+          })}
         </div>
 
         <div className="mt-5">
