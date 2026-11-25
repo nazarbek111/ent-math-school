@@ -32,7 +32,7 @@ describe("parseOption", () => {
     expect(parseOption("2,5")).toBe(2.5);
     expect(parseOption("3/4")).toBe(0.75);
     expect(parseOption("x = 3")).toBeNull();
-    expect(parseOption("√2/2")).toBeNull();
+    expect(parseOption("√2/2")).toBeCloseTo(Math.SQRT1_2, 12);
   });
 });
 

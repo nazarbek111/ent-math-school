@@ -46,7 +46,20 @@ export const questionSchema = z
      * Для числового ответа: выражение, которым пересчитывается верный вариант.
      * Проверяется scripts/verify-answers.ts (ряд + - * / ^, sqrt, abs, pi, e).
      */
-    verify: z.object({ expr: z.string().min(1).max(200) }).optional(),
+    /**
+     * Проверка вычислением (scripts/verify-answers.ts). Ровно один вид:
+     * expr — single: значение выражения равно верному варианту;
+     * zero — multiple: предикат от x, равный 0 ровно для верных вариантов (x — текст варианта);
+     * pairs — matching: для каждой проверяемой левой части значение expr равно её правой части.
+     */
+    verify: z
+      .object({
+        expr: z.string().min(1).max(200).optional(),
+        zero: z.string().min(1).max(200).optional(),
+        pairs: z.array(z.object({ left: z.string().min(1), expr: z.string().min(1).max(200) })).min(1).max(6).optional(),
+      })
+      .refine((v) => [v.expr, v.zero, v.pairs].filter((x) => x !== undefined).length === 1, "в verify ровно один вид проверки")
+      .optional(),
     status: z.enum(["draft", "reviewed", "published"]).default("draft"),
   })
   .superRefine((q, ctx) => {
