@@ -3,6 +3,8 @@ import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { pick, type Lang } from "@/lib/i18n";
 import { getSubjects, getTopicsOverview } from "@/lib/practice";
+import { planEndedAt } from "@/lib/plans";
+import { subscriptionRowsFor } from "@/lib/subscriptions";
 
 const { users, answers, reviewItems, questions, options, topics } = schema;
 const DAY = 24 * 60 * 60 * 1000;
@@ -16,6 +18,8 @@ export interface StudentRow {
   lastAt: number | null;
   due: number;
   weakTopics: number;
+  /** Тариф закончился (дата, мс). null — тариф действует или его не было. Данные видны только для чтения. */
+  planEndedAt: number | null;
 }
 
 /** Ученики куратора со сводкой. Учеников у одного куратора десятки, поэтому считаем в памяти. */
@@ -29,13 +33,14 @@ export async function listStudents(curatorId: string, lang: Lang): Promise<Stude
   const ids = students.map((s) => s.id);
   const now = Date.now();
 
-  const [ans, due, subjects] = await Promise.all([
+  const [ans, due, subjects, subsByUser] = await Promise.all([
     db.select({ userId: answers.userId, at: answers.answeredAt, ok: answers.isCorrect }).from(answers).where(inArray(answers.userId, ids)),
     db
       .select({ userId: reviewItems.userId })
       .from(reviewItems)
       .where(and(inArray(reviewItems.userId, ids), lte(reviewItems.dueAt, new Date()))),
     getSubjects(lang),
+    subscriptionRowsFor(ids),
   ]);
 
   return Promise.all(
@@ -52,6 +57,7 @@ export async function listStudents(curatorId: string, lang: Lang): Promise<Stude
         lastAt: mine.length ? Math.max(...mine.map((a) => a.at.getTime())) : null,
         due: due.filter((d) => d.userId === s.id).length,
         weakTopics: overviews.flat().filter((tp) => tp.mastery.level === "weak").length,
+        planEndedAt: planEndedAt(subsByUser.get(s.id) ?? [], now),
       };
     }),
   );
@@ -99,5 +105,12 @@ export async function getStudentDetail(curatorId: string, studentId: string, lan
     };
   });
 
-  return { id: s.id, name: s.name ?? "—", subjects: subjects.map((sub, i) => ({ ...sub, topics: topicsBySubject[i] })), mistakes };
+  const planEnded = planEndedAt((await subscriptionRowsFor([s.id])).get(s.id) ?? [], Date.now());
+  return {
+    id: s.id,
+    name: s.name ?? "—",
+    planEndedAt: planEnded,
+    subjects: subjects.map((sub, i) => ({ ...sub, topics: topicsBySubject[i] })),
+    mistakes,
+  };
 }

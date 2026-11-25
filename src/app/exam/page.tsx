@@ -6,12 +6,19 @@ import { t } from "@/lib/i18n";
 import { EXAM_SECONDS_PER_QUESTION, examPool, getSubjects } from "@/lib/practice";
 import { examConfig } from "@/lib/ent-exam-spec";
 import { getUserId, getLang } from "@/lib/request-context";
+import { examAvailability } from "@/lib/subscriptions";
+import { formatDateTime } from "@/lib/i18n";
 import { getExamHistory } from "@/lib/stats";
 import { subjectAccent } from "@/lib/subject-style";
 
 export default async function ExamStartPage() {
   const lang = await getLang();
-  const [subjects, pool, history] = await Promise.all([getSubjects(lang), examPool(), getExamHistory(await getUserId(), lang)]);
+  const userId = await getUserId();
+  const [subjects, pool, history] = await Promise.all([getSubjects(lang), examPool(), getExamHistory(userId, lang)]);
+  // Без тарифа — 1 бесплатный пробник на предмет за 30 дней; показываем, когда будет следующий
+  const availability = new Map(
+    await Promise.all(subjects.map(async (s) => [s.id, userId ? await examAvailability(userId, s.id) : { allowed: true, nextAt: null }] as const)),
+  );
   const anyShort = subjects.some((s) => (pool.get(s.id) ?? 0) < examConfig(s.id).size);
 
   return (
@@ -26,6 +33,7 @@ export default async function ExamStartPage() {
             const n = Math.min(pool.get(s.id) ?? 0, examConfig(s.id).size);
             const min = Math.round((n * EXAM_SECONDS_PER_QUESTION) / 60);
             const accent = subjectAccent(s.id);
+            const av = availability.get(s.id) ?? { allowed: true, nextAt: null };
             return (
               <form key={s.id} action={startAttempt} className="card relative overflow-hidden p-4 pl-6">
                 <span className={`absolute inset-y-0 left-0 w-1.5 ${accent.bar}`} aria-hidden />
@@ -36,14 +44,16 @@ export default async function ExamStartPage() {
                   <IconTimer className="h-4 w-4" />
                   {t(lang, "examMeta", { n, min })}
                 </p>
-                <button className="btn btn-primary mt-4 w-full" disabled={n === 0}>
+                <button className="btn btn-primary mt-4 w-full" disabled={n === 0 || !av.allowed}>
                   {t(lang, "examStart")}
                 </button>
+                {!av.allowed && av.nextAt && <p className="mt-2 text-sm text-muted">{t(lang, "planExamNext", { date: formatDateTime(av.nextAt, lang) })}</p>}
               </form>
             );
           })}
         </div>
         {anyShort && <p className="mt-3 text-sm text-muted">{t(lang, "examNotFull")}</p>}
+        <p className="mt-3 text-sm text-muted">{t(lang, "planExamFreeRule")}</p>
 
         <section className="mt-8">
           <h2 className="font-serif text-xl font-semibold">{t(lang, "examHistory")}</h2>

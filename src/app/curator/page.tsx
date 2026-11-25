@@ -4,7 +4,7 @@ import { CuratorTabs } from "@/components/curator-tabs";
 import { Header } from "@/components/header";
 import { listStudents } from "@/lib/curator";
 import { unreadFromStudents } from "@/lib/school";
-import { t, type Lang } from "@/lib/i18n";
+import { formatDate, t, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -61,6 +61,9 @@ export default async function CuratorPage() {
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="flex items-center gap-2 text-lg font-semibold">
                         {s.name}
+                        {s.planEndedAt ? (
+                          <span className="text-sm font-normal text-bad">{t(lang, "planEndedMark", { date: formatDate(s.planEndedAt, lang) })}</span>
+                        ) : null}
                         {unread.get(s.id) ? (
                           <span className="rounded-full bg-pen px-2 py-0.5 text-xs font-bold text-on-ink" aria-label={t(lang, "chatMsgUnread")}>
                             {unread.get(s.id)}

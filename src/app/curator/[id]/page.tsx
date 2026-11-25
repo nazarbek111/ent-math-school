@@ -36,7 +36,7 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
   await markChatRead(me.id, s.id, "curator");
   // Прогноз по двум предметам, как у ученика: профиль из 50, грамотность из 10
   const [hw, messages, forecasts] = await Promise.all([
-    listHomeworkForStudent(s.id, me.id, lang),
+    listHomeworkForStudent(s.id, me.id, lang, "curator"),
     chatMessages(me.id, s.id, "curator"),
     Promise.all(CURATOR_FORECASTS.map((fc) => scoreForecast(s.id, fc.id))),
   ]);
@@ -58,6 +58,12 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
             );
           })}
         </div>
+
+        {s.planEndedAt && (
+          <p className="card mt-4 p-4 text-sm leading-snug">
+            <span className="font-semibold text-bad">{t(lang, "planEndedMark", { date: formatDate(s.planEndedAt, lang) })}.</span> {t(lang, "curatorReadonlyNote")}
+          </p>
+        )}
 
         <div className="mt-5">
           <ChatThread lang={lang} viewer="curator" messages={messages} studentId={s.id} sent={chat === "sent"} error={chat_error} />

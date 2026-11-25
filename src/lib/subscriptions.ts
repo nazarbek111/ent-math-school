@@ -1,10 +1,10 @@
 import "server-only";
-import { and, desc, eq, gt, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { almatyDate } from "@/lib/school-rules";
-import { activeSubscription, almatyDayStart, can, dailyTaskLimit, tierOf, trialEndsAt, TRIAL_PLAN, type Feature, type PlanId, type SubscriptionRow, type Tier } from "@/lib/plans";
+import { activeSubscription, almatyDayStart, can, dailyTaskLimit, freeExamAvailableAt, tierOf, trialEndsAt, TRIAL_PLAN, type Feature, type PlanId, type SubscriptionRow, type Tier } from "@/lib/plans";
 
-const { subscriptions, users, answers } = schema;
+const { subscriptions, users, answers, attempts } = schema;
 
 /** Уровень доступа пользователя сейчас. Гость и неизвестный id — free. */
 export async function getTier(userId: string | null, now = Date.now()): Promise<Tier> {
@@ -49,6 +49,48 @@ export async function tasksLeftToday(userId: string, now = Date.now()): Promise<
   const limit = dailyTaskLimit(await getTier(userId, now));
   if (limit === null) return null;
   return Math.max(0, limit - (await tasksToday(userId, now)));
+}
+
+/**
+ * Можно ли начать пробник по предмету. С тарифом — всегда; без тарифа — FREE_EXAMS_PER_SUBJECT раз за FREE_EXAM_PERIOD_DAYS.
+ * nextAt — когда снова станет доступно (null — уже доступно или нет ограничения).
+ */
+export async function examAvailability(userId: string, subjectId: string, now = Date.now()): Promise<{ allowed: boolean; nextAt: number | null }> {
+  if (can(await getTier(userId, now), "exam")) return { allowed: true, nextAt: null };
+  const rows = await db
+    .select({ startedAt: attempts.startedAt })
+    .from(attempts)
+    .where(and(eq(attempts.userId, userId), eq(attempts.mode, "exam"), eq(attempts.subjectId, subjectId)));
+  const nextAt = freeExamAvailableAt(
+    rows.map((r) => r.startedAt.getTime()),
+    now,
+  );
+  return { allowed: nextAt === null, nextAt };
+}
+
+/**
+ * Ученики из списка, у которых сейчас действует тариф с доступом к куратору (Pro и выше).
+ * Остальные — тариф закончился (или не было): им новые домашки не выдаём.
+ */
+export async function studentsWithActivePro(ids: string[], now = Date.now()): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await db
+    .select({ userId: subscriptions.userId, plan: subscriptions.plan })
+    .from(subscriptions)
+    .where(and(inArray(subscriptions.userId, ids), lte(subscriptions.startsAt, new Date(now)), gt(subscriptions.endsAt, new Date(now))));
+  return new Set(rows.filter((r) => can(r.plan, "pro")).map((r) => r.userId));
+}
+
+/** Все подписки учеников (для пометки «тариф закончился» у куратора). */
+export async function subscriptionRowsFor(ids: string[]): Promise<Map<string, SubscriptionRow[]>> {
+  const map = new Map<string, SubscriptionRow[]>();
+  if (!ids.length) return map;
+  const rows = await db
+    .select({ userId: subscriptions.userId, plan: subscriptions.plan, startsAt: subscriptions.startsAt, endsAt: subscriptions.endsAt, source: subscriptions.source })
+    .from(subscriptions)
+    .where(inArray(subscriptions.userId, ids));
+  for (const r of rows) map.set(r.userId, [...(map.get(r.userId) ?? []), { plan: r.plan, startsAt: r.startsAt.getTime(), endsAt: r.endsAt.getTime(), source: r.source }]);
+  return map;
 }
 
 /** Пробная неделя при регистрации ученика: Pro на TRIAL_DAYS суток. */

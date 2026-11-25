@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Header } from "@/components/header";
-import { formatDate, t, type DictKey } from "@/lib/i18n";
+import { formatDate, formatDateTime, t, type DictKey } from "@/lib/i18n";
 import { FREE_TASKS_PER_DAY, PLAN_IDS, PLAN_PRICES_KZT, formatPriceKzt, type PlanId, type Tier } from "@/lib/plans";
 import { getCurrentUser, getLang } from "@/lib/request-context";
-import { getTier, subscriptionsOf } from "@/lib/subscriptions";
+import { examAvailability, getTier, subscriptionsOf } from "@/lib/subscriptions";
+import { PROFILE_SUBJECT } from "@/lib/practice";
 
 /** Почему человека сюда отправили: с какой кнопки или действия */
 const REASONS: Record<string, DictKey> = {
@@ -26,7 +27,7 @@ function tierName(tier: Tier): DictKey {
 }
 
 export default async function PlansPage(props: PageProps<"/plans">) {
-  const { feature } = await props.searchParams;
+  const { feature, subject: subjectParam } = await props.searchParams;
   const lang = await getLang();
   const me = await getCurrentUser();
   const userId = me?.registered ? me.id : null;
@@ -35,6 +36,9 @@ export default async function PlansPage(props: PageProps<"/plans">) {
   const subs = userId ? await subscriptionsOf(userId, 5) : [];
   const active = subs.find((s) => s.startsAt.getTime() <= now && s.endsAt.getTime() > now) ?? null;
   const reason = typeof feature === "string" ? REASONS[feature] : undefined;
+  // Бесплатный пробник по предмету: если уже был в этом периоде — показываем, когда будет следующий
+  const subject = typeof subjectParam === "string" ? subjectParam : PROFILE_SUBJECT;
+  const exam = feature === "exam" && userId ? await examAvailability(userId, subject) : null;
 
   return (
     <>
@@ -42,10 +46,16 @@ export default async function PlansPage(props: PageProps<"/plans">) {
       <main className="mx-auto max-w-3xl px-4 pb-10">
         <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{t(lang, "plansPageTitle")}</h1>
 
-        {reason && (
+        {exam && !exam.allowed && exam.nextAt ? (
           <p className="card mt-4 p-4 leading-snug" role="status">
-            {t(lang, reason)}
+            {t(lang, "planExamNext", { date: formatDateTime(exam.nextAt, lang) })}
           </p>
+        ) : (
+          reason && (
+            <p className="card mt-4 p-4 leading-snug" role="status">
+              {t(lang, reason)}
+            </p>
+          )
         )}
 
         {tier !== "staff" && (

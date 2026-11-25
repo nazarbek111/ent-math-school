@@ -14,6 +14,7 @@ vi.mock("server-only", () => ({}));
  */
 type Mods = {
   school: typeof import("../src/lib/school");
+  curator: typeof import("../src/lib/curator");
   practice: typeof import("../src/lib/practice");
   subs: typeof import("../src/lib/subscriptions");
   ai: typeof import("../src/lib/ai");
@@ -39,6 +40,7 @@ beforeAll(async () => {
   const schema = (await import("../src/lib/db")).schema;
   m = {
     school: await import("../src/lib/school"),
+    curator: await import("../src/lib/curator"),
     practice: await import("../src/lib/practice"),
     subs: await import("../src/lib/subscriptions"),
     ai: await import("../src/lib/ai"),
@@ -48,7 +50,10 @@ beforeAll(async () => {
   };
 
   const now = new Date();
-  await db.insert(schema.subjects).values({ id: "math", nameRu: "Математика", nameKz: "Математика", sortOrder: 1 });
+  await db.insert(schema.subjects).values([
+    { id: "math", nameRu: "Математика", nameKz: "Математика", sortOrder: 1 },
+    { id: "literacy", nameRu: "Грамотность", nameKz: "Сауаттылық", sortOrder: 2 },
+  ]);
   await db.insert(schema.topics).values({ id: "alg-x", subjectId: "math", sectionRu: "Алгебра", sectionKz: "Алгебра", nameRu: "Тема", nameKz: "Тақырып", sortOrder: 1 });
   for (let i = 0; i < 12; i++) {
     const qid = `q-${i}`;
@@ -65,6 +70,7 @@ beforeAll(async () => {
     { id: PRO, createdAt: now, name: "С куратором", curatorId: CURATOR },
     { id: TRIAL, createdAt: now, name: "Пробная", curatorId: CURATOR },
     { id: EXPIRED, createdAt: now, name: "Истёк", curatorId: CURATOR },
+    { id: "f1000000-0000-4000-8000-0000000000b1", createdAt: now, name: "Закончился", curatorId: CURATOR },
   ]);
   const sub = (userId: string, plan: "starter" | "pro", startsAt: Date, endsAt: Date, source: "manual" | "trial" = "manual") => ({
     id: `sub-${userId}-${plan}-${source}`,
@@ -113,32 +119,48 @@ describe("уровни доступа из базы", () => {
 });
 
 describe("бесплатный уровень: лимит задач в день", () => {
-  it("free решает до лимита, дальше — daily_limit; starter — без лимита", async () => {
+  it("free решает до FREE_TASKS_PER_DAY, дальше — daily_limit; starter — без лимита", async () => {
+    const limit = (await import("../src/lib/plans")).FREE_TASKS_PER_DAY;
+    expect(limit).toBe(10);
     const freeAttempt = (await m.practice.createAttempt(FREE, { mode: "topic", topicId: "alg-x", size: 10 }))!;
-    const freeResults = await answerInOrder(freeAttempt, FREE, 7);
-    expect(freeResults.slice(0, 5).every((r) => r.ok)).toBe(true);
-    expect(freeResults[5]).toEqual({ ok: false, error: "daily_limit" });
+    const freeResults = await answerInOrder(freeAttempt, FREE, 10);
+    expect(freeResults.every((r) => r.ok)).toBe(true);
     expect(await m.subs.tasksLeftToday(FREE)).toBe(0);
+    // Следующая попытка того же дня — уже лимит
+    const next = (await m.practice.createAttempt(FREE, { mode: "topic", topicId: "alg-x", size: 10 }))!;
+    expect(await answerInOrder(next, FREE, 1)).toEqual([{ ok: false, error: "daily_limit" }]);
 
     const starterAttempt = (await m.practice.createAttempt(STARTER, { mode: "topic", topicId: "alg-x", size: 10 }))!;
-    const starterResults = await answerInOrder(starterAttempt, STARTER, 7);
+    const starterResults = await answerInOrder(starterAttempt, STARTER, 10);
     expect(starterResults.every((r) => r.ok)).toBe(true);
     expect(await m.subs.tasksLeftToday(STARTER)).toBeNull();
   });
 });
 
-describe("пробник — только с тарифа", () => {
-  it("free не может создать пробник; starter может", async () => {
+describe("пробник: без тарифа — 1 на предмет за 30 дней", () => {
+  it("free: первый пробник по математике есть, второй — нет; по грамотности — отдельный лимит", async () => {
+    const first = await m.practice.createAttempt(FREE, { mode: "exam", subjectId: "math" });
+    expect(first).not.toBeNull();
     expect(await m.practice.createAttempt(FREE, { mode: "exam", subjectId: "math" })).toBeNull();
+    // По грамотности свой лимит (в тестовой базе нет заданий грамотности, поэтому проверяем доступ напрямую)
+    expect((await m.subs.examAvailability(FREE, "literacy")).allowed).toBe(true);
+    const av = await m.subs.examAvailability(FREE, "math");
+    expect(av.allowed).toBe(false);
+    const [row] = await m.db.select().from(m.schema.attempts).where(eq(m.schema.attempts.id, first!));
+    expect(av.nextAt).toBe(row.startedAt.getTime() + 30 * DAY);
+  });
+
+  it("starter — без ограничения по пробникам", async () => {
+    expect(await m.practice.createAttempt(STARTER, { mode: "exam", subjectId: "math" })).not.toBeNull();
     expect(await m.practice.createAttempt(STARTER, { mode: "exam", subjectId: "math" })).not.toBeNull();
   });
 
-  it("сдача пробника без тарифа отклоняется: plan_required; ответы не записываются", async () => {
+  it("начатый пробник сдаётся, даже если тариф закончился; новый без тарифа — нельзя", async () => {
     const id = (await m.practice.createAttempt(STARTER, { mode: "exam", subjectId: "math" }))!;
-    // Тариф истёк после начала пробника
     await m.db.update(m.schema.subscriptions).set({ endsAt: new Date(Date.now() - DAY) }).where(eq(m.schema.subscriptions.userId, STARTER));
-    const res = await m.practice.finishExam(id, STARTER, []);
-    expect(res).toEqual({ ok: false, error: "plan_required" });
+    expect(await m.practice.finishExam(id, STARTER, [])).toEqual({ ok: true, late: false });
+    // Тариф истёк, а пробник по математике в этом периоде уже был — новый не выдаём
+    expect(await m.practice.createAttempt(STARTER, { mode: "exam", subjectId: "math" })).toBeNull();
     // Вернём тариф для следующих проверок
     await m.db.update(m.schema.subscriptions).set({ endsAt: new Date(Date.now() + 30 * DAY) }).where(eq(m.schema.subscriptions.userId, STARTER));
   });
@@ -214,3 +236,51 @@ describe("тарифы: выдача и удаление данных", () => {
     expect(await m.subs.subscriptionsOf(id)).toEqual([]);
   });
 });
+
+describe("тариф закончился: куратор видит, ученик — только чтение", () => {
+  const EXP2 = "f1000000-0000-4000-8000-0000000000b1";
+  let hwBefore = "";
+
+  it("пока тариф действует — домашку получает; после окончания — видна куратору, не ученику", async () => {
+    const now = Date.now();
+    await m.db.insert(m.schema.subscriptions).values({ id: "sub-exp2", userId: EXP2, plan: "pro", startsAt: new Date(now - DAY), endsAt: new Date(now + DAY), source: "manual", createdAt: new Date(now) });
+    const res = await m.school.createHomework(CURATOR, { topicId: "alg-x", dueAt: new Date(now + 3 * DAY), comment: null, taskCount: 5, studentIds: [EXP2] });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    hwBefore = res.id;
+    expect((await m.school.listHomeworkForStudent(EXP2, CURATOR, "ru")).map((h) => h.id)).toContain(hwBefore);
+
+    // Тариф закончился
+    await m.db.update(m.schema.subscriptions).set({ endsAt: new Date(now - 1000) }).where(eq(m.schema.subscriptions.id, "sub-exp2"));
+    const rows = await m.curator.listStudents(CURATOR, "ru");
+    expect(rows.find((r) => r.id === EXP2)?.planEndedAt).not.toBeNull();
+    expect(rows.find((r) => r.id === PRO)?.planEndedAt).toBeNull();
+    expect((await m.curator.getStudentDetail(CURATOR, EXP2, "ru"))?.planEndedAt).not.toBeNull();
+  });
+
+  it("куратор видит домашки ученика с закончившимся тарифом, ученик — нет", async () => {
+    expect((await m.school.listHomeworkForStudent(EXP2, CURATOR, "ru", "curator")).map((h) => h.id)).toContain(hwBefore);
+    expect(await m.school.listHomeworkForStudent(EXP2, CURATOR, "ru")).toEqual([]);
+    expect(await m.school.startHomework(EXP2, CURATOR, hwBefore)).toBeNull();
+  });
+
+  it("новую домашку этому ученику выдать нельзя; «всем» — только ученикам с активным тарифом", async () => {
+    const dueAt = new Date(Date.now() + 3 * DAY);
+    expect(await m.school.createHomework(CURATOR, { topicId: "alg-x", dueAt, comment: null, taskCount: 5, studentIds: [EXP2] })).toEqual({ ok: false, reason: "nobody" });
+    const all = await m.school.createHomework(CURATOR, { topicId: "alg-x", dueAt, comment: null, taskCount: 5, studentIds: null });
+    expect(all.ok).toBe(true);
+    if (!all.ok) return;
+    const assigned = await m.db.select().from(m.schema.homeworkStudents).where(eq(m.schema.homeworkStudents.homeworkId, all.id));
+    const ids = assigned.map((a) => a.studentId);
+    expect(ids).toContain(PRO);
+    expect(ids).not.toContain(EXP2);
+    expect(ids).not.toContain(EXPIRED);
+  });
+
+  it("куратор читает переписку с учеником без тарифа, но писать ему не может", async () => {
+    const curator = { id: CURATOR, role: "curator" as const, curatorId: null };
+    expect(await m.school.sendChatMessage(curator, EXP2, "привет")).toBe(false);
+    expect(await m.school.chatMessages(CURATOR, EXP2, "curator")).toBeDefined();
+  });
+});
+

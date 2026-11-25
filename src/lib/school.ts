@@ -9,7 +9,7 @@ import { examConfig } from "@/lib/ent-exam-spec";
 import { createAttempt, getSubjects, getTopicsOverview, PROFILE_SUBJECT } from "@/lib/practice";
 import { getLesson } from "@/lib/reference-data";
 import { can } from "@/lib/plans";
-import { getTier } from "@/lib/subscriptions";
+import { getTier, studentsWithActivePro } from "@/lib/subscriptions";
 
 import { getEnv } from "@/lib/env";
 import { sendToChat, telegramEnabled, unlinkChat } from "@/lib/telegram";
@@ -143,8 +143,12 @@ async function assigneesOf(homeworkIds: string[]) {
   return map;
 }
 
-export async function listHomeworkForStudent(studentId: string, curatorId: string | null, lang: Lang) {
-  if (!curatorId || !(await hasProFor(studentId))) return [];
+/**
+ * Домашки ученика. Ученику без Pro их не показываем; куратору (viewer = "curator") — всегда, только для чтения.
+ */
+export async function listHomeworkForStudent(studentId: string, curatorId: string | null, lang: Lang, viewer: Role = "student") {
+  if (!curatorId) return [];
+  if (viewer === "student" && !(await hasProFor(studentId))) return [];
   const rows = await db.select().from(homework).where(eq(homework.curatorId, curatorId)).orderBy(asc(homework.dueAt));
   const assignees = await assigneesOf(rows.map((r) => r.id));
   const mine = rows.filter((h) => h.allStudents || assignees.get(h.id)?.has(studentId));
@@ -215,16 +219,15 @@ export async function createHomework(
     const [tp] = await db.select({ id: topics.id }).from(topics).where(eq(topics.id, input.topicId)).limit(1);
     if (!tp) return { ok: false, reason: "topic" };
   }
-  let picked: string[] = [];
-  if (input.studentIds) {
-    const own = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(and(eq(users.curatorId, curatorId), eq(users.role, "student")));
-    const ownIds = new Set(own.map((o) => o.id));
-    picked = [...new Set(input.studentIds)].filter((id) => ownIds.has(id));
-    if (!picked.length) return { ok: false, reason: "nobody" };
-  }
+  // Новую домашку выдаём только ученикам с действующим тарифом Pro: у кого тариф закончился — read-only.
+  const own = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.curatorId, curatorId), eq(users.role, "student")));
+  const active = await studentsWithActivePro(own.map((o) => o.id));
+  // «Всем» = всем своим ученикам с активным тарифом (список фиксируется сейчас)
+  const picked = input.studentIds ? [...new Set(input.studentIds)].filter((id) => active.has(id) && own.some((o) => o.id === id)) : [...active];
+  if (!picked.length) return { ok: false, reason: "nobody" };
   const id = crypto.randomUUID();
   await db.insert(homework).values({
     id,
@@ -233,7 +236,7 @@ export async function createHomework(
     comment: input.comment,
     dueAt: input.dueAt,
     createdAt: new Date(),
-    allStudents: input.studentIds === null,
+    allStudents: false,
     taskCount: clampTaskCount(input.taskCount),
   });
   if (picked.length) await db.insert(homeworkStudents).values(picked.map((studentId) => ({ homeworkId: id, studentId })));

@@ -8,11 +8,11 @@ import { z } from "zod";
 import { getEnv, ADMIN_TOKEN_MIN } from "@/lib/env";
 import { clientKey } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
-import { createAttempt } from "@/lib/practice";
+import { createAttempt, PROFILE_SUBJECT } from "@/lib/practice";
 import { resolveReport } from "@/lib/reports";
 import { ADMIN_COOKIE, ensureUser, getUserId, isAdmin, LANG_COOKIE, THEME_COOKIE } from "@/lib/request-context";
-import { can, dailyTaskLimit } from "@/lib/plans";
-import { getTier, tasksLeftToday } from "@/lib/subscriptions";
+import { dailyTaskLimit } from "@/lib/plans";
+import { examAvailability, getTier, tasksLeftToday } from "@/lib/subscriptions";
 
 /** Данные изменились — сбрасываем кэш страниц, иначе после redirect на тот же адрес экран не обновится. */
 function fresh() {
@@ -59,9 +59,12 @@ export async function startAttempt(formData: FormData) {
   await ensureUser(userId);
 
   // Платное — на экран тарифов, а не в тихий редирект на главную
-  const tier = await getTier(userId);
-  if (parsed.data.mode === "exam" && !can(tier, "exam")) redirect("/plans?feature=exam");
-  if (dailyTaskLimit(tier) !== null && (await tasksLeftToday(userId)) === 0) redirect("/plans?feature=limit");
+  if (parsed.data.mode === "exam") {
+    const subject = parsed.data.subjectId ?? PROFILE_SUBJECT;
+    if (!(await examAvailability(userId, subject)).allowed) redirect(`/plans?feature=exam&subject=${encodeURIComponent(subject)}`);
+  } else if (dailyTaskLimit(await getTier(userId)) !== null && (await tasksLeftToday(userId)) === 0) {
+    redirect("/plans?feature=limit");
+  }
 
   const id = await createAttempt(userId, parsed.data);
   if (!id) redirect(parsed.data.mode === "review" ? "/review" : "/");

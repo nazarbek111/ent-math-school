@@ -5,8 +5,8 @@
  * Уровни доступа:
  *  - staff — куратор (подписку не требует, доступно всё);
  *  - starter / pro / vip — активная подписка (в т.ч. пробная неделя = pro);
- *  - free — нет активной подписки: тренировка до FREE_TASKS_PER_DAY задач в день, без ИИ, пробников,
- *    куратора, домашек, эфиров, чата и рейтинга.
+ *  - free — нет активной подписки: тренировка до FREE_TASKS_PER_DAY задач в день, по FREE_EXAMS_PER_SUBJECT
+ *    пробнику на предмет раз в FREE_EXAM_PERIOD_DAYS дней; без ИИ, куратора, домашек, эфиров, чата и рейтинга.
  * Прогресс и история ученика не зависят от тарифа: при окончании подписки они не удаляются и не скрываются.
  */
 
@@ -24,8 +24,12 @@ export type Feature =
 
 export type Tier = "staff" | "free" | PlanId;
 
-/** Бесплатный уровень: сколько задач в день (по Алматы). Значение — предложение, см. отчёт этапа 4. */
-export const FREE_TASKS_PER_DAY = 5;
+/** Бесплатный уровень: сколько задач в день (по Алматы). Совпадает с витриной: «Решить 10 задач бесплатно». */
+export const FREE_TASKS_PER_DAY = 10;
+
+/** Бесплатный уровень: пробников на каждый предмет за период (скользящие FREE_EXAM_PERIOD_DAYS дней). */
+export const FREE_EXAMS_PER_SUBJECT = 1;
+export const FREE_EXAM_PERIOD_DAYS = 30;
 
 /** Пробная неделя при регистрации ученика: Pro на столько дней. */
 export const TRIAL_DAYS = 7;
@@ -89,6 +93,27 @@ export function almatyDayStart(now: number): number {
   const DAY = 24 * 60 * 60 * 1000;
   const local = now + ALMATY;
   return local - (((local % DAY) + DAY) % DAY) - ALMATY;
+}
+
+/**
+ * Когда снова можно начать бесплатный пробник по предмету.
+ * startedAts — даты начала прошлых пробников этого предмета. null — можно уже сейчас.
+ */
+export function freeExamAvailableAt(startedAts: number[], now: number): number | null {
+  const period = FREE_EXAM_PERIOD_DAYS * 24 * 60 * 60 * 1000;
+  const inWindow = startedAts.filter((t) => t > now - period).sort((a, b) => a - b);
+  if (inWindow.length < FREE_EXAMS_PER_SUBJECT) return null;
+  // Чтобы осталось меньше лимита, должны выпасть самые старые из лишних попыток
+  return inWindow[inWindow.length - FREE_EXAMS_PER_SUBJECT] + period;
+}
+
+/**
+ * Дата окончания тарифа для показа куратору: если подписки были, а действующей нет — самая поздняя дата окончания.
+ * Нет подписок вообще (или есть действующая) — null.
+ */
+export function planEndedAt(subs: SubscriptionRow[], now: number): number | null {
+  if (!subs.length || activeSubscription(subs, now)) return null;
+  return Math.max(...subs.map((s) => s.endsAt));
 }
 
 /** Конец пробной недели: ровно TRIAL_DAYS суток от регистрации. */

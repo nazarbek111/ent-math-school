@@ -4,8 +4,11 @@ import {
   almatyDayStart,
   can,
   dailyTaskLimit,
+  FREE_EXAM_PERIOD_DAYS,
   FREE_TASKS_PER_DAY,
   formatPriceKzt,
+  freeExamAvailableAt,
+  planEndedAt,
   PLAN_PRICES_KZT,
   tierOf,
   trialEndsAt,
@@ -80,6 +83,41 @@ describe("уровень доступа", () => {
     expect(can("free", "ai")).toBe(false);
     expect(can("free", "exam")).toBe(false);
     expect(can("free", "pro")).toBe(false);
+  });
+});
+
+describe("бесплатный уровень: пробники раз в 30 дней", () => {
+  const PERIOD = FREE_EXAM_PERIOD_DAYS * DAY;
+
+  it("совпадает с витриной: 10 бесплатных задач в день, 30 дней между пробниками", () => {
+    expect(FREE_TASKS_PER_DAY).toBe(10);
+    expect(FREE_EXAM_PERIOD_DAYS).toBe(30);
+  });
+
+  it("без прошлых пробников — доступно сразу", () => {
+    expect(freeExamAvailableAt([], NOW)).toBeNull();
+  });
+
+  it("пробник 10 дней назад — следующий через 20 дней, от старта прошлого", () => {
+    const started = NOW - 10 * DAY;
+    expect(freeExamAvailableAt([started], NOW)).toBe(started + PERIOD);
+  });
+
+  it("пробник 31 день назад уже не считается — доступно", () => {
+    expect(freeExamAvailableAt([NOW - 31 * DAY], NOW)).toBeNull();
+  });
+});
+
+describe("планы для куратора: тариф закончился", () => {
+  it("нет подписок или есть действующая — не закончился", () => {
+    expect(planEndedAt([], NOW)).toBeNull();
+    expect(planEndedAt([sub()], NOW)).toBeNull();
+  });
+
+  it("подписки были, действующей нет — дата самого позднего окончания", () => {
+    const a = sub({ endsAt: NOW - 5 * DAY });
+    const b = sub({ endsAt: NOW - 2 * DAY, startsAt: NOW - 20 * DAY });
+    expect(planEndedAt([a, b], NOW)).toBe(NOW - 2 * DAY);
   });
 });
 

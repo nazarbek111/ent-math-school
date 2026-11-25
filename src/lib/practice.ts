@@ -8,8 +8,7 @@ import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } fro
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
 import { nextReviewState } from "@/lib/srs";
-import { can } from "@/lib/plans";
-import { getTier, tasksLeftToday } from "@/lib/subscriptions";
+import { examAvailability, tasksLeftToday } from "@/lib/subscriptions";
 
 const { subjects, topics, questions, options, attempts, answers, reviewItems } = schema;
 
@@ -149,8 +148,8 @@ export async function createAttempt(
   input: { mode: AttemptMode; subjectId?: string; topicId?: string; size?: number },
 ): Promise<string | null> {
   const size = input.size ?? SESSION_SIZE;
-  // Пробник — платная функция; без тарифа пробник не создаётся
-  if (input.mode === "exam" && !can(await getTier(userId), "exam")) return null;
+  // Пробник: с тарифом — без ограничений; без тарифа — 1 на предмет за 30 дней (examAvailability)
+  if (input.mode === "exam" && !(await examAvailability(userId, input.subjectId ?? PROFILE_SUBJECT)).allowed) return null;
   const id = crypto.randomUUID();
   const statuses = visibleStatuses();
   let questionIds: string[] = [];
@@ -408,7 +407,7 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
 
 // ---------- ответ ----------
 
-type AnswerError = "not_found" | "not_in_attempt" | "already_answered" | "bad_options" | "exam_mode" | "not_exam" | "finished" | "daily_limit" | "plan_required";
+type AnswerError = "not_found" | "not_in_attempt" | "already_answered" | "bad_options" | "exam_mode" | "not_exam" | "finished" | "daily_limit";
 
 export type SubmitResult = { ok: true; feedback: FeedbackView; finished: boolean } | { ok: false; error: AnswerError };
 
@@ -550,8 +549,7 @@ export async function finishExam(
   if (!a) return { ok: false, error: "not_found" };
   if (a.mode !== "exam") return { ok: false, error: "not_exam" };
   if (a.finishedAt) return { ok: false, error: "finished" };
-  // Пробник — платная функция. Проверяем при сдаче, а не только при старте: сданные ответы без тарифа не принимаем.
-  if (!can(await getTier(userId), "exam")) return { ok: false, error: "plan_required" };
+  // Начатый пробник сдаётся, даже если тариф закончился в процессе: доступ проверен при старте (createAttempt).
 
   const now = new Date();
   const late = !!a.deadlineAt && now.getTime() > a.deadlineAt.getTime() + EXAM_GRACE_MS;
