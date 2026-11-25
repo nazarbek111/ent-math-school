@@ -25,7 +25,7 @@ export const questionSchema = z
      * Для matching: пары «левая часть → верная правая часть».
      * Порядок в файле не случаен только для проверки; в интерфейсе правая колонка перемешивается.
      */
-    pairs: z.array(z.object({ left: i18n, right: i18n })).min(2).max(6).optional(),
+    pairs: z.array(z.object({ left: i18n, right: i18n })).length(2).optional(),
     /** Для matching: лишние правые части, которые не являются верными ни для одной пары */
     distractors: z.array(i18n).max(4).default([]),
     explanation: i18n,
@@ -58,12 +58,14 @@ export const questionSchema = z
       if (new Set(rights).size !== rights.length)
         ctx.addIssue({ code: "custom", message: `${q.id}: правые части в matching должны быть различны` });
     } else {
-      if (q.options.length < 3) ctx.addIssue({ code: "custom", message: `${q.id}: нужно не меньше 3 вариантов` });
+      // ЕНТ: один верный — 4 варианта; один или несколько — 6 вариантов
+      const want = q.type === "single" ? 4 : 6;
+      if (q.options.length !== want) ctx.addIssue({ code: "custom", message: `${q.id}: у ${q.type} нужно ровно ${want} вариантов, сейчас ${q.options.length}` });
       if (q.pairs || q.distractors.length) ctx.addIssue({ code: "custom", message: `${q.id}: pairs/distractors только для matching` });
     }
     if (q.type === "single" && n !== 1)
       ctx.addIssue({ code: "custom", message: `${q.id}: у single должен быть ровно 1 верный вариант, сейчас ${n}` });
-    if (q.type === "multiple" && n < 1) ctx.addIssue({ code: "custom", message: `${q.id}: у multiple нужен хотя бы 1 верный вариант` });
+    if (q.type === "multiple" && (n < 1 || n > 3)) ctx.addIssue({ code: "custom", message: `${q.id}: у multiple от 1 до 3 верных, сейчас ${n}` });
     if (q.status !== "draft" && !q.verifiedAt)
       ctx.addIssue({ code: "custom", message: `${q.id}: статус ${q.status} без verifiedAt — сначала проверь и поставь дату` });
   });

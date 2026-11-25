@@ -74,8 +74,8 @@ describe("соответствие: показ, ответ и проверка �
     const view = (await practice.getAttemptView(id, USER, "ru"))!;
     const q = view.questions[0];
     expect(q.type).toBe("matching");
-    expect(q.left).toHaveLength(4);
-    expect(q.right).toHaveLength(5); // 4 верных + 1 лишний
+    expect(q.left).toHaveLength(2);
+    expect(q.right).toHaveLength(5); // 2 верных + 3 лишних
     expect(q.feedback).toBeNull();
     const json = JSON.stringify(view);
     expect(json).not.toMatch(/isCorrect|matchOf|pairRole|correctPairs|correctIds/);

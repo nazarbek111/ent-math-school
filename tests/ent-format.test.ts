@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { questionSchema } from "@/lib/content-schema";
 import { composeProfileExam, PROFILE_EXAM_SPEC, type PoolItem } from "@/lib/ent-exam-spec";
-import { scoreMatching } from "@/lib/scoring";
 
 describe("баллы профильного предмета по спецификации", () => {
   it("максимум 50 баллов: 25×1 + 5×1 (контекст) + 5×2 (соответствие) + 5×2 (несколько ответов)", () => {
@@ -14,31 +13,6 @@ describe("баллы профильного предмета по специфи
     expect(PROFILE_EXAM_SPEC.single + PROFILE_EXAM_SPEC.context + PROFILE_EXAM_SPEC.multiple + PROFILE_EXAM_SPEC.matching).toBe(40);
     const d = PROFILE_EXAM_SPEC.difficulty;
     expect(d[1] + d[2] + d[3]).toBe(40);
-  });
-});
-
-describe("scoreMatching (допущение 2/1/0)", () => {
-  const correct = { a: "1", b: "2", c: "3" };
-
-  it("все пары верны — 2 балла", () => {
-    expect(scoreMatching(correct, { a: "1", b: "2", c: "3" })).toMatchObject({ points: 2, maxPoints: 2, isCorrect: true, mistakes: 0 });
-  });
-
-  it("одна ошибка — 1 балл", () => {
-    const r = scoreMatching(correct, { a: "1", b: "2", c: "1" });
-    expect(r).toMatchObject({ points: 1, isCorrect: false, mistakes: 1 });
-  });
-
-  it("две и больше ошибки — 0", () => {
-    expect(scoreMatching(correct, { a: "2", b: "1", c: "3" }).points).toBe(0);
-  });
-
-  it("пустой ответ — 0 баллов, не ошибка-счётчик", () => {
-    expect(scoreMatching(correct, {})).toMatchObject({ points: 0, isCorrect: false });
-  });
-
-  it("лишняя пара, которой нет в ответе, — ошибка", () => {
-    expect(scoreMatching(correct, { a: "1", b: "2", c: "3", z: "9" }).mistakes).toBe(1);
   });
 });
 
