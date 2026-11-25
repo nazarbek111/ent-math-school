@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { createInvite, disableCurator, issueAuthToken } from "@/lib/accounts";
+import { PLAN_IDS, type PlanId } from "@/lib/plans";
+import { findUserForPlan, grantPlan } from "@/lib/subscriptions";
+import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { publicUrl } from "@/lib/mail";
 import { isAdmin } from "@/lib/request-context";
@@ -48,4 +51,29 @@ export async function disableCuratorAction(formData: FormData) {
   if (id) await disableCurator(id);
   revalidatePath("/admin");
   redirect("/admin#curators");
+}
+
+const grantSchema = z.object({
+  who: z.string().trim().min(1).max(200),
+  plan: z.enum(PLAN_IDS),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+/**
+ * Выдать или продлить тариф ученику вручную (оплата пока вне сайта).
+ * Конец — последний день по Алматы. Куратор подписку не получает: у него и так полный доступ.
+ */
+export async function grantPlanAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = grantSchema.safeParse({
+    who: formData.get("who"),
+    plan: formData.get("plan"),
+    endDate: formData.get("endDate"),
+  });
+  if (!parsed.success) redirect("/admin?plan=bad#plans");
+  const user = await findUserForPlan(parsed.data.who);
+  if (!user || user.role !== "student") redirect("/admin?plan=nouser#plans");
+  const ok = await grantPlan(user.id, parsed.data.plan as PlanId, parsed.data.endDate);
+  revalidatePath("/admin");
+  redirect(ok ? "/admin?plan=ok#plans" : "/admin?plan=bad#plans");
 }

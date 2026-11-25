@@ -8,6 +8,9 @@ import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { examConfig } from "@/lib/ent-exam-spec";
 import { createAttempt, getSubjects, getTopicsOverview, PROFILE_SUBJECT } from "@/lib/practice";
 import { getLesson } from "@/lib/reference-data";
+import { can } from "@/lib/plans";
+import { getTier } from "@/lib/subscriptions";
+
 import { getEnv } from "@/lib/env";
 import { sendToChat, telegramEnabled, unlinkChat } from "@/lib/telegram";
 import {
@@ -21,6 +24,11 @@ import {
   weekStart,
   type LessonStatus,
 } from "@/lib/school-rules";
+
+/** Куратор, домашки, эфиры, чат и рейтинг — с тарифа Pro. Куратор-аккаунт подписку не требует (staff). */
+async function hasProFor(userId: string | null): Promise<boolean> {
+  return can(await getTier(userId), "pro");
+}
 
 export type { LessonStatus };
 
@@ -136,7 +144,7 @@ async function assigneesOf(homeworkIds: string[]) {
 }
 
 export async function listHomeworkForStudent(studentId: string, curatorId: string | null, lang: Lang) {
-  if (!curatorId) return [];
+  if (!curatorId || !(await hasProFor(studentId))) return [];
   const rows = await db.select().from(homework).where(eq(homework.curatorId, curatorId)).orderBy(asc(homework.dueAt));
   const assignees = await assigneesOf(rows.map((r) => r.id));
   const mine = rows.filter((h) => h.allStudents || assignees.get(h.id)?.has(studentId));
@@ -257,7 +265,7 @@ async function canDoHomework(studentId: string, h: typeof homework.$inferSelect)
 
 /** Ученик начинает домашку: обычная тренировка (по теме или смешанная), помеченная homeworkId. */
 export async function startHomework(studentId: string, curatorId: string | null, homeworkId: string): Promise<string | null> {
-  if (!curatorId) return null;
+  if (!curatorId || !(await hasProFor(studentId))) return null;
   const [h] = await db
     .select()
     .from(homework)
@@ -300,8 +308,10 @@ async function studentsOwing(h: typeof homework.$inferSelect): Promise<string[]>
 /** Эфир виден ещё 2 часа после начала — пока идёт. */
 const LIVE_VISIBLE_AFTER_START = 2 * 60 * 60 * 1000;
 
-export async function upcomingLives(curatorId: string | null, limit = 5) {
+/** forStudentId — кому показываем эфиры (ученику без Pro не показываем); без него — список куратора. */
+export async function upcomingLives(curatorId: string | null, limit = 5, forStudentId?: string) {
   if (!curatorId) return [];
+  if (forStudentId && !(await hasProFor(forStudentId))) return [];
   const rows = await db
     .select()
     .from(lives)
@@ -332,6 +342,9 @@ export interface ChatMe {
  * ученик — только своему куратору. Чужая пара не получает ничего.
  */
 export async function sendChatMessage(me: ChatMe, studentIdForCurator: string | null, text: string): Promise<boolean> {
+  // Чат пары — функция Pro у ученика, с любой стороны
+  const studentId = me.role === "curator" ? studentIdForCurator : me.id;
+  if (!studentId || !(await hasProFor(studentId))) return false;
   if (me.role === "curator") {
     if (!studentIdForCurator) return false;
     const [s] = await db
@@ -366,6 +379,7 @@ export interface ChatMessage {
 
 /** Последние сообщения пары, от старых к новым. */
 export async function chatMessages(curatorId: string, studentId: string, viewer: Role, limit = 50): Promise<ChatMessage[]> {
+  if (viewer === "student" && !(await hasProFor(studentId))) return [];
   const rows = await db
     .select()
     .from(notes)
@@ -395,6 +409,7 @@ export async function markChatRead(curatorId: string, studentId: string, reader:
 
 /** Непрочитанные сообщения для меню: у ученика — от куратора, у куратора — от всех учеников. */
 export async function unreadChatCount(me: ChatMe): Promise<number> {
+  if (me.role === "student" && !(await hasProFor(me.id))) return 0;
   const where =
     me.role === "student"
       ? and(eq(notes.studentId, me.id), eq(notes.sender, "curator"), isNull(notes.readAt))
@@ -405,6 +420,7 @@ export async function unreadChatCount(me: ChatMe): Promise<number> {
 
 /** Последнее сообщение куратора ученику — для карточки на главной. */
 export async function latestCuratorNote(studentId: string) {
+  if (!(await hasProFor(studentId))) return null;
   const [r] = await db
     .select({ id: notes.id, text: notes.text, createdAt: notes.createdAt, readAt: notes.readAt, curator: users.name })
     .from(notes)
@@ -686,6 +702,7 @@ const firstName = (n: string | null) => (n ?? "").trim().split(/\s+/)[0] || "—
  * Группа — ученики одного куратора. Без куратора рейтинга нет.
  */
 export async function weeklyRating(curatorId: string, meId: string | null) {
+  if (!(await hasProFor(meId))) return [];
   const group = await db
     .select({ id: users.id, name: users.name })
     .from(users)

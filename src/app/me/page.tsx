@@ -11,6 +11,8 @@ import { ChatThread } from "@/components/chat-thread";
 import { connectTelegramAction, disconnectTelegramAction } from "@/app/telegram-actions";
 import { linkFor, telegramEnabled } from "@/lib/telegram";
 import { chatMessages, markChatRead } from "@/lib/school";
+import { FREE_TASKS_PER_DAY, type PlanId } from "@/lib/plans";
+import { activeSubscriptionOf, getTier } from "@/lib/subscriptions";
 
 export default async function MePage(props: PageProps<"/me">) {
   const lang = await getLang();
@@ -36,6 +38,7 @@ export default async function MePage(props: PageProps<"/me">) {
         <p className="mt-1 text-ink-soft">
           {me.email} · {t(lang, me.role === "curator" ? "roleCurator" : "roleStudent")}
         </p>
+        {me.role === "student" && <PlanLine lang={lang} userId={me.id} />}
         {welcome && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "welcome")}</p>}
         {verified && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "verifyDone")}</p>}
         {pending && needVerify && <p className="mt-3 rounded-xl bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "welcomeVerify")}</p>}
@@ -155,3 +158,24 @@ function TelegramCard({ lang, linked, tg }: { lang: Lang; linked: boolean; tg?: 
     </section>
   );
 }
+
+/** Строка «Тариф» в профиле ученика: что сейчас доступно и когда заканчивается. */
+async function PlanLine({ lang, userId }: { lang: Lang; userId: string }) {
+  const tier = await getTier(userId);
+  const active = await activeSubscriptionOf(userId);
+  const name = tier === "free" ? t(lang, "planFreeName") : active?.source === "trial" ? t(lang, "planTrialName") : t(lang, PLAN_KEY[tier as PlanId]);
+  return (
+    <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm text-ink-soft">
+      <span>
+        {t(lang, "planCurrent")}: <span className="font-semibold text-ink">{name}</span>
+        {active && <> · {t(lang, "planUntil", { date: formatDateTime(active.endsAt.getTime(), lang) })}</>}
+      </span>
+      {tier === "free" && <span>({t(lang, "planFreeDesc", { n: FREE_TASKS_PER_DAY })})</span>}
+      <Link href="/plans" className="font-semibold underline underline-offset-4">
+        {t(lang, "planChoose")}
+      </Link>
+    </p>
+  );
+}
+
+const PLAN_KEY = { starter: "planStarterName", pro: "planProName", vip: "planVipName" } as const;

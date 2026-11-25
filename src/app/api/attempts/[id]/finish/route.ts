@@ -17,7 +17,7 @@ const bodySchema = z.object({
     .max(60),
 });
 
-const STATUS: Record<string, number> = { not_found: 404, not_exam: 400, finished: 409 };
+const STATUS: Record<string, number> = { not_found: 404, not_exam: 400, finished: 409, plan_required: 402 };
 
 export async function POST(request: Request, ctx: RouteContext<"/api/attempts/[id]/finish">) {
   const { id } = await ctx.params;

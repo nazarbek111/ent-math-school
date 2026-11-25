@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { adminLogin, adminResolveReport } from "@/app/actions";
-import { disableCuratorAction } from "@/app/admin-actions";
+import { disableCuratorAction, grantPlanAction } from "@/app/admin-actions";
 import { InviteForm, ResetForm } from "@/components/admin-forms";
 import { listCurators, listInvites } from "@/lib/accounts";
 import { ADMIN_TOKEN_MIN } from "@/lib/env";
@@ -11,6 +11,8 @@ import { listLeads } from "@/lib/school";
 import { formatDateTime, t } from "@/lib/i18n";
 import { examCompositionReport } from "@/lib/practice";
 import { isAdmin } from "@/lib/request-context";
+import { endingSoon } from "@/lib/subscriptions";
+import { PLAN_IDS } from "@/lib/plans";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -25,11 +27,12 @@ const REASON: Record<string, string> = {
 /** Админка только на русском — она для автора контента, не для учеников. */
 const LEAD_GRADE: Record<string, string> = { "9": "9 класс", "10": "10 класс", "11": "11 класс", graduate: "выпускник" };
 const LEAD_PLAN: Record<string, string> = { starter: "Самостоятельно", pro: "С куратором", vip: "Мини-группа", unsure: "не выбран" };
+const PLAN_LABEL: Record<string, string> = { starter: "Самостоятельно", pro: "С куратором", vip: "Мини-группа" };
 
 export default async function AdminPage(props: PageProps<"/admin">) {
   const token = process.env.ADMIN_TOKEN;
   if (!token || token.length < ADMIN_TOKEN_MIN) notFound();
-  const { error } = await props.searchParams;
+  const { error, plan: planMsg } = await props.searchParams;
 
   if (!(await isAdmin())) {
     return (
@@ -163,6 +166,36 @@ export default async function AdminPage(props: PageProps<"/admin">) {
         )}
       </section>
 
+      <section id="plans" className="mt-6">
+        <h2 className="font-serif text-xl font-semibold">Тарифы</h2>
+        <p className="mt-1 text-sm text-muted">Выдача вручную: оплата пока вне сайта. Дата — последний день действия по Алматы.</p>
+        {planMsg === "ok" && <p className="mt-2 text-sm text-good">Тариф выдан.</p>}
+        {planMsg === "nouser" && <p className="mt-2 text-sm text-bad">Ученик с таким email или id не найден. Тариф выдают только ученикам.</p>}
+        {planMsg === "bad" && <p className="mt-2 text-sm text-bad">Проверь данные: дата должна быть в будущем.</p>}
+        <form action={grantPlanAction} className="card mt-3 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
+          <label className="block">
+            <span className="text-sm text-muted">Email или id ученика</span>
+            <input name="who" required className="mt-1 w-full rounded-lg border border-rule bg-paper px-3 py-2" />
+          </label>
+          <label className="block">
+            <span className="text-sm text-muted">Тариф</span>
+            <select name="plan" defaultValue="pro" className="mt-1 w-full rounded-lg border border-rule bg-paper px-3 py-2">
+              {PLAN_IDS.map((p) => (
+                <option key={p} value={p}>
+                  {p === "starter" ? "Самостоятельно" : p === "pro" ? "С куратором" : "Мини-группа"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-sm text-muted">Действует до (включительно)</span>
+            <input name="endDate" type="date" required className="mt-1 w-full rounded-lg border border-rule bg-paper px-3 py-2" />
+          </label>
+          <button className="btn btn-quiet">Выдать</button>
+        </form>
+        <SubscriptionsEnding />
+      </section>
+
       <section id="accounts" className="mt-6">
         <h2 className="font-serif text-xl font-semibold">Инвайты кураторов</h2>
         <p className="mt-1 text-sm text-ink-soft">Регистрация куратора возможна только по инвайту. Код одноразовый, действует 7 дней.</p>
@@ -247,5 +280,29 @@ export default async function AdminPage(props: PageProps<"/admin">) {
         )}
       </section>
     </main>
+  );
+}
+
+/** Тарифы, которые заканчиваются в ближайшие 7 дней: продлить или напомнить. */
+async function SubscriptionsEnding() {
+  const rows = await endingSoon(7);
+  return (
+    <div className="mt-4">
+      <h3 className="font-semibold">Заканчиваются в ближайшие 7 дней: {rows.length}</h3>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">Никто.</p>
+      ) : (
+        <ul className="card mt-2 divide-y divide-rule">
+          {rows.map((r) => (
+            <li key={`${r.userId}:${r.endsAt.getTime()}`} className="px-4 py-3 text-sm">
+              <span className="font-medium">{r.name ?? r.email ?? r.userId}</span>{" "}
+              <span className="text-muted">
+                {r.email} · {PLAN_LABEL[r.plan]} · {r.source === "trial" ? "пробная неделя" : "выдан вручную"} · до {formatDateTime(r.endsAt.getTime(), "ru")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

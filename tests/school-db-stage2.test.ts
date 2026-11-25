@@ -21,6 +21,8 @@ const S1 = "51000000-0000-4000-8000-000000000001";
 const S2 = "51000000-0000-4000-8000-000000000002";
 const S3 = "51000000-0000-4000-8000-000000000003";
 const FUTURE = Date.now() + 3 * 24 * 60 * 60 * 1000;
+/** Подписка Pro на месяц — чтобы тесты о платных функциях шли у платного ученика */
+const paidPro = (userId: string, now: Date) => ({ id: `sub-${userId}`, userId, plan: "pro" as const, startsAt: now, endsAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000), source: "manual" as const, createdAt: now });
 
 beforeAll(async () => {
   // Отдельная временная база: local.db не трогаем
@@ -70,6 +72,8 @@ beforeAll(async () => {
     { id: S2, createdAt: now, name: "Два", curatorId: CURATOR },
     { id: S3, createdAt: now, name: "Три", curatorId: OTHER_CURATOR },
   ]);
+  // Ученики с тарифом Pro: тесты про домашку и чат проверяют функции Pro (этап 4)
+  await db.insert(schema.subscriptions).values([S1, S2, S3].map((id) => paidPro(id, now)));
 }, 120_000);
 
 describe("индивидуальная домашка", () => {

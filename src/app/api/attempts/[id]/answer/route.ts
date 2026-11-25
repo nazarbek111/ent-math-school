@@ -13,7 +13,8 @@ const bodySchema = z
   })
   .refine((b) => (b.optionIds?.length ?? 0) > 0 || (b.pairs !== undefined && Object.keys(b.pairs).length > 0), "empty");
 
-const STATUS: Record<string, number> = { not_found: 404, not_in_attempt: 400, bad_options: 400, already_answered: 409 };
+/** 402 — нужен тариф или дневной лимит бесплатного уровня исчерпан */
+const STATUS: Record<string, number> = { not_found: 404, not_in_attempt: 400, bad_options: 400, already_answered: 409, daily_limit: 402, plan_required: 402 };
 
 export async function POST(request: Request, ctx: RouteContext<"/api/attempts/[id]/answer">) {
   const { id } = await ctx.params;

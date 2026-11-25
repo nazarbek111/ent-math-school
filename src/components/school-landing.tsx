@@ -3,6 +3,7 @@ import { startAttempt } from "@/app/actions";
 import { submitLead } from "@/app/school-actions";
 import { P_TASKS, plural, type Lang } from "@/lib/i18n";
 import { getCourse } from "@/lib/school";
+import { formatPriceKzt, PLAN_PRICES_KZT } from "@/lib/plans";
 
 /**
  * Витрина онлайн-школы для новых посетителей и родителей.
@@ -38,21 +39,21 @@ const C = {
       {
         id: "starter",
         name: "Самостоятельно",
-        price: "2 990 ₸",
+        price: formatPriceKzt(PLAN_PRICES_KZT.starter),
         who: "Для тех, кто умеет заниматься сам",
         items: ["Все уроки и задачи курса", "Разбор ошибок с ИИ", "Справочник формул", "Пробники с прогнозом балла"],
       },
       {
         id: "pro",
         name: "С куратором",
-        price: "12 990 ₸",
+        price: formatPriceKzt(PLAN_PRICES_KZT.pro),
         who: "Основной формат школы",
         items: ["Всё из «Самостоятельно»", "Личный куратор и план на неделю", "Домашки с проверкой", "Еженедельные эфиры с разбором", "Рейтинг группы"],
       },
       {
         id: "vip",
         name: "Мини-группа",
-        price: "29 990 ₸",
+        price: formatPriceKzt(PLAN_PRICES_KZT.vip),
         who: "Если нужен максимум внимания",
         items: ["Всё из «С куратором»", "Занятия с учителем в группе до 8 человек", "Индивидуальный план", "Звонок родителям раз в месяц"],
       },
@@ -114,21 +115,21 @@ const C = {
       {
         id: "starter",
         name: "Өз бетімен",
-        price: "2 990 ₸",
+        price: formatPriceKzt(PLAN_PRICES_KZT.starter),
         who: "Өз бетімен оқи алатындарға",
         items: ["Курстың барлық сабақтары мен есептері", "Қателерді ЖИ-мен талдау", "Формулалар анықтамалығы", "Балл болжамы бар сынақтар"],
       },
       {
         id: "pro",
         name: "Кураторымен",
-        price: "12 990 ₸",
+        price: formatPriceKzt(PLAN_PRICES_KZT.pro),
         who: "Мектептің негізгі форматы",
         items: ["«Өз бетімен» тарифіндегінің бәрі", "Жеке куратор және апталық жоспар", "Тексерілетін үй тапсырмалары", "Апта сайынғы талдау эфирлері", "Топ рейтингі"],
       },
       {
         id: "vip",
         name: "Шағын топ",
-        price: "29 990 ₸",
+        price: formatPriceKzt(PLAN_PRICES_KZT.vip),
         who: "Барынша көп назар керек болса",
         items: ["«Кураторымен» тарифіндегінің бәрі", "8 адамға дейінгі топта мұғаліммен сабақ", "Жеке жоспар", "Айына бір рет ата-анаға қоңырау"],
       },

@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { startAttempt } from "@/app/actions";
 import { t, type Lang } from "@/lib/i18n";
 
-type State = { kind: "idle" } | { kind: "loading" } | { kind: "done"; text: string } | { kind: "error"; key: "aiDisabled" | "aiError" | "errorRate" };
+type State = { kind: "idle" } | { kind: "loading" } | { kind: "done"; text: string } | { kind: "error"; key: "aiDisabled" | "aiError" | "errorRate" | "planReqAi" };
 
 /** Под неверным ответом: разбор ошибки ИИ и закрепление темы (10 задач по той же теме). */
 export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId: string; questionId: string; topicId: string; lang: Lang }) {
@@ -20,7 +21,7 @@ export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId:
       });
       const data = (await res.json()) as { ok?: boolean; text?: string; error?: string };
       if (res.ok && data.text) return setState({ kind: "done", text: data.text });
-      setState({ kind: "error", key: res.status === 503 ? "aiDisabled" : res.status === 429 ? "errorRate" : "aiError" });
+      setState({ kind: "error", key: res.status === 402 ? "planReqAi" : res.status === 503 ? "aiDisabled" : res.status === 429 ? "errorRate" : "aiError" });
     } catch {
       setState({ kind: "error", key: "aiError" });
     }
@@ -39,7 +40,19 @@ export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId:
           {state.kind === "loading" ? t(lang, "aiLoading") : t(lang, "aiExplain")}
         </button>
       )}
-      {state.kind === "error" && <p className="text-sm text-pending">{t(lang, state.key)}</p>}
+      {state.kind === "error" && (
+        <p className="text-sm text-pending">
+          {t(lang, state.key)}
+          {state.key === "planReqAi" && (
+            <>
+              {" "}
+              <Link href="/plans?feature=ai" className="font-semibold underline underline-offset-4">
+                {t(lang, "planChoose")}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       <form action={startAttempt}>
         <input type="hidden" name="mode" value="topic" />
         <input type="hidden" name="topicId" value={topicId} />

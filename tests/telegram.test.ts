@@ -42,6 +42,9 @@ beforeAll(async () => {
     { id: S2, createdAt: now, name: "Два", curatorId: CURATOR },
     { id: S3, createdAt: now, name: "Три", curatorId: CURATOR },
   ]);
+  // Уведомления и домашки — функции Pro: ученики тестов на тарифе
+  const end = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  await db.insert(schema.subscriptions).values([S1, S2, S3].map((id) => ({ id: `sub-${id}`, userId: id, plan: "pro" as const, startsAt: now, endsAt: end, source: "manual" as const, createdAt: now })));
 });
 
 beforeEach(() => {

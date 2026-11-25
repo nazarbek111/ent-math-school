@@ -17,6 +17,7 @@ import {
   startHomework,
 } from "@/lib/school";
 import { ensureUser } from "@/lib/request-context";
+import { hasFeature } from "@/lib/subscriptions";
 import { almatyDate, HW_TASKS_MAX, HW_TASKS_MIN, normalizePhone, validateMessage } from "@/lib/school-rules";
 
 /** Данные изменились — сбрасываем кэш страниц, иначе после redirect на тот же адрес экран не обновится. */
@@ -88,7 +89,7 @@ export async function startHomeworkAction(formData: FormData) {
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/login");
   const id = await startHomework(me.id, me.curatorId, String(formData.get("homeworkId") ?? ""));
-  if (!id) redirect("/");
+  if (!id) redirect((await hasFeature(me.id, "pro")) ? "/" : "/plans?feature=pro");
   redirect(`/practice/${id}`);
 }
 
@@ -178,6 +179,7 @@ export async function sendMessageAction(formData: FormData) {
   if (!(await rateLimit(`msg:${me.id}`, 30, 60_000))) redirect(`${back}?chat_error=rate#chat`);
   const ok = await sendChatMessage(me, me.role === "curator" ? studentId : null, text);
   fresh();
+  if (!ok && me.role === "student" && !(await hasFeature(me.id, "pro"))) redirect("/plans?feature=pro");
   if (!ok) redirect(me.role === "curator" ? "/curator" : `${back}?chat_error=nocurator#chat`);
   redirect(`${back}?chat=sent#chat`);
 }

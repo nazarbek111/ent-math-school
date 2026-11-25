@@ -34,6 +34,8 @@ beforeAll(async () => {
   await db.insert(schema.subjects).values({ id: "math", nameRu: "Математика", nameKz: "Математика", sortOrder: 1 });
   await db.insert(schema.topics).values({ id: "trig", subjectId: "math", sectionRu: "Тр", sectionKz: "Тр", nameRu: "Тр", nameKz: "Тр", sortOrder: 1 });
   await db.insert(schema.users).values({ id: USER, createdAt: now, role: "student" });
+  // Пробник — функция тарифа starter и выше: тесту нужен платный ученик
+  await db.insert(schema.subscriptions).values({ id: "sub-matching-user", userId: USER, plan: "pro", startsAt: now, endsAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000), source: "manual", createdAt: now });
 
   const parsed = questionSchema.parse({ ...matchingDef, status: "published", verifiedAt: "2026-01-01" });
   await db.insert(schema.questions).values({

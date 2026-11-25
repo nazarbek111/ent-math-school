@@ -5,6 +5,8 @@ import { Header } from "@/components/header";
 import { t } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { weeklyRating } from "@/lib/school";
+import { can } from "@/lib/plans";
+import { getTier } from "@/lib/subscriptions";
 
 export default async function RatingPage() {
   const lang = await getLang();
@@ -22,7 +24,14 @@ export default async function RatingPage() {
         {me.role === "curator" && <CuratorTabs lang={lang} active="/rating" />}
         <p className="mt-3 text-ink-soft">{t(lang, "ratingHint")}</p>
 
-        {!groupOf ? (
+        {me.role === "student" && !can(await getTier(me.id), "pro") ? (
+          <p className="card mt-5 p-4">
+            {t(lang, "planReqPro")}{" "}
+            <Link href="/plans?feature=pro" className="font-semibold underline underline-offset-4">
+              {t(lang, "planChoose")}
+            </Link>
+          </p>
+        ) : !groupOf ? (
           <p className="card mt-5 p-4">
             {t(lang, "ratingNoGroup")}{" "}
             <Link href="/me" className="font-semibold underline underline-offset-4">

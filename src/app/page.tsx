@@ -53,7 +53,7 @@ export default async function HomePage(props: PageProps<"/">) {
     getDueReviewCount(userId),
     getCourse(userId, lang),
     isStudent ? listHomeworkForStudent(me.id, me.curatorId, lang) : [],
-    isStudent ? upcomingLives(me.curatorId, 1) : [],
+    isStudent ? upcomingLives(me.curatorId, 1, me.id) : [],
     isStudent ? latestCuratorNote(me.id) : null,
     scoreForecast(userId, subj),
     me?.registered ? listNotifications(me, lang) : [],

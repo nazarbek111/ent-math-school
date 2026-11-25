@@ -1,0 +1,102 @@
+/**
+ * Тарифы и доступ — чистые правила без базы данных (покрыты tests/plans.test.ts).
+ * Единственный источник правды для цен и состава тарифов: витрина (school-landing) берёт цены отсюда.
+ *
+ * Уровни доступа:
+ *  - staff — куратор (подписку не требует, доступно всё);
+ *  - starter / pro / vip — активная подписка (в т.ч. пробная неделя = pro);
+ *  - free — нет активной подписки: тренировка до FREE_TASKS_PER_DAY задач в день, без ИИ, пробников,
+ *    куратора, домашек, эфиров, чата и рейтинга.
+ * Прогресс и история ученика не зависят от тарифа: при окончании подписки они не удаляются и не скрываются.
+ */
+
+export const PLAN_IDS = ["starter", "pro", "vip"] as const;
+export type PlanId = (typeof PLAN_IDS)[number];
+
+/** Что можно сделать на уровне доступа. */
+export type Feature =
+  /** ИИ-объяснение ошибок */
+  | "ai"
+  /** Пробник с таймером и прогнозом */
+  | "exam"
+  /** Куратор, домашки, эфиры, чат, рейтинг группы */
+  | "pro";
+
+export type Tier = "staff" | "free" | PlanId;
+
+/** Бесплатный уровень: сколько задач в день (по Алматы). Значение — предложение, см. отчёт этапа 4. */
+export const FREE_TASKS_PER_DAY = 5;
+
+/** Пробная неделя при регистрации ученика: Pro на столько дней. */
+export const TRIAL_DAYS = 7;
+export const TRIAL_PLAN: PlanId = "pro";
+
+/** Цены в тенге в месяц (пилотный набор). Менять только здесь. */
+export const PLAN_PRICES_KZT: Record<PlanId, number> = {
+  starter: 2990,
+  pro: 12990,
+  vip: 29990,
+};
+
+const FEATURES_BY_PLAN: Record<PlanId, readonly Feature[]> = {
+  starter: ["ai", "exam"],
+  pro: ["ai", "exam", "pro"],
+  vip: ["ai", "exam", "pro"],
+};
+
+/** Строка подписки в том виде, в каком её отдаёт база. Времена — мс UTC. */
+export interface SubscriptionRow {
+  plan: PlanId;
+  startsAt: number;
+  endsAt: number;
+  source: "manual" | "trial";
+}
+
+/**
+ * Действующая подписка на момент now: среди действующих — та, что выдана последней (больший startsAt).
+ * Так админ может сменить тариф: новая выдача побеждает, пока не истекла.
+ */
+export function activeSubscription(subs: SubscriptionRow[], now: number): SubscriptionRow | null {
+  let best: SubscriptionRow | null = null;
+  for (const s of subs) {
+    if (s.startsAt > now || s.endsAt <= now) continue;
+    if (!best || s.startsAt > best.startsAt) best = s;
+  }
+  return best;
+}
+
+/** Уровень доступа: куратор — staff; иначе действующая подписка; иначе free. */
+export function tierOf(role: string, sub: SubscriptionRow | null): Tier {
+  if (role === "curator") return "staff";
+  return sub ? sub.plan : "free";
+}
+
+/** Есть ли у уровня доступ к функции. */
+export function can(tier: Tier, feature: Feature): boolean {
+  if (tier === "staff") return true;
+  if (tier === "free") return false;
+  return FEATURES_BY_PLAN[tier].includes(feature);
+}
+
+/** Лимит тренировки в день: null — без лимита. */
+export function dailyTaskLimit(tier: Tier): number | null {
+  return tier === "free" ? FREE_TASKS_PER_DAY : null;
+}
+
+/** Начало текущего дня по Алматы (UTC+5), в мс UTC. Для лимита «в день». */
+export function almatyDayStart(now: number): number {
+  const ALMATY = 5 * 60 * 60 * 1000;
+  const DAY = 24 * 60 * 60 * 1000;
+  const local = now + ALMATY;
+  return local - (((local % DAY) + DAY) % DAY) - ALMATY;
+}
+
+/** Конец пробной недели: ровно TRIAL_DAYS суток от регистрации. */
+export function trialEndsAt(startMs: number): number {
+  return startMs + TRIAL_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/** «2 990 ₸» — цена для показа. */
+export function formatPriceKzt(amount: number): string {
+  return `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
+}

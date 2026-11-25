@@ -3,6 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { sha256 } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { pick, type Lang } from "@/lib/i18n";
+import { can } from "@/lib/plans";
+import { getTier } from "@/lib/subscriptions";
 
 const { attempts, answers, questions, options, aiExplanations } = schema;
 
@@ -18,9 +20,11 @@ export function aiEnabled(): boolean {
   return Boolean(process.env.AI_API_KEY && process.env.AI_MODEL);
 }
 
-type ExplainResult = { ok: true; text: string; cached: boolean } | { ok: false; error: "disabled" | "not_found" | "not_answered" | "upstream" };
+type ExplainResult = { ok: true; text: string; cached: boolean } | { ok: false; error: "disabled" | "not_found" | "not_answered" | "upstream" | "plan_required" };
 
 export async function explainMistake(attemptId: string, userId: string, questionId: string, lang: Lang): Promise<ExplainResult> {
+  // ИИ — платная функция (starter и выше). Проверка в библиотеке, а не только в UI.
+  if (!can(await getTier(userId), "ai")) return { ok: false, error: "plan_required" };
   if (!aiEnabled()) return { ok: false, error: "disabled" };
 
   const [a] = await db

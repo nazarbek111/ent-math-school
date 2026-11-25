@@ -448,3 +448,24 @@ export const telegramState = sqliteTable("telegram_state", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+/**
+ * Подписка ученика (этап 4). Тариф действует с startsAt до endsAt (мс UTC; дату вводит админ по Алматы).
+ * source: trial — пробная неделя при регистрации, manual — выдал админ (оплата вне сайта).
+ * Прогресс и история ученика этой таблицей не управляются.
+ */
+export const subscriptions = sqliteTable(
+  "subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    plan: text("plan", { enum: ["starter", "pro", "vip"] }).notNull(),
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+    source: text("source", { enum: ["manual", "trial"] }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("subscriptions_user_idx").on(t.userId, t.endsAt)],
+);

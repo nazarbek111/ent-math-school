@@ -28,6 +28,8 @@ import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
 import { rateLimit } from "@/lib/rate-limit";
 import { getCurrentUser, getLang, GUEST_COOKIE, SESSION_COOKIE } from "@/lib/request-context";
 import { t } from "@/lib/i18n";
+import { can } from "@/lib/plans";
+import { getTier, startTrial } from "@/lib/subscriptions";
 
 /** Данные изменились — сбрасываем кэш страниц, иначе после redirect на тот же адрес экран не обновится. */
 function fresh() {
@@ -153,6 +155,9 @@ export async function register(formData: FormData) {
     throw e;
   }
 
+  // Пробная неделя: ученику при регистрации Pro на TRIAL_DAYS дней
+  if (d.role === "student") await startTrial(userId, now.getTime());
+
   if (mailEnabled()) await sendVerifyMail(userId, d.email);
 
   const { token } = await createSession(userId);
@@ -266,6 +271,8 @@ export async function resendVerification() {
 export async function linkCurator(formData: FormData) {
   const me = await getCurrentUser();
   if (!me?.registered || me.role !== "student") redirect("/login");
+  // Куратор — функция Pro: без тарифа привязки нет
+  if (!can(await getTier(me.id), "pro")) redirect("/plans?feature=pro");
   // С почтой привязка только после подтверждения email
   if (mailEnabled() && !me.emailVerified) redirect("/me?error=verify_first");
   const c = await findCurator(String(formData.get("curatorCode") ?? ""));

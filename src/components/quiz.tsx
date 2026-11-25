@@ -54,6 +54,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
       });
       const data = (await res.json()) as SubmitResponse;
       if (res.status === 429) return setError(t(lang, "errorRate"));
+      if (res.status === 402) return setError(t(lang, "planLimitHit"));
       if (!("ok" in data)) {
         // уже отвечен (например, вторая вкладка) — перезагружаем, чтобы показать сохранённый ответ
         if (res.status === 409) return window.location.reload();

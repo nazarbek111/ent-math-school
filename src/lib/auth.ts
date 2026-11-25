@@ -118,6 +118,7 @@ export async function deleteUserData(userId: string): Promise<void> {
   await db.delete(answers).where(eq(answers.userId, userId));
   await db.delete(attempts).where(eq(attempts.userId, userId));
   await db.delete(sessions).where(eq(sessions.userId, userId));
+  await db.delete(schema.subscriptions).where(eq(schema.subscriptions.userId, userId));
   await db.delete(schema.authTokens).where(eq(schema.authTokens.userId, userId));
   await db.update(schema.invites).set({ usedByUserId: null }).where(eq(schema.invites.usedByUserId, userId));
   await db.delete(users).where(eq(users.id, userId));
