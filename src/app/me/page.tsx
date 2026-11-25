@@ -7,19 +7,20 @@ import { db, schema } from "@/lib/db";
 import { mailEnabled } from "@/lib/mail";
 import { formatDateTime, t } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
-import { markNotesRead, notesForStudent } from "@/lib/school";
+import { ChatThread } from "@/components/chat-thread";
+import { chatMessages, markChatRead } from "@/lib/school";
 
 export default async function MePage(props: PageProps<"/me">) {
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/register");
-  const { error, linked, welcome, pending, verified, resent } = await props.searchParams;
+  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError } = await props.searchParams;
   const mail = mailEnabled();
   const needVerify = mail && !me.emailVerified;
 
-  const notes = me.role === "student" ? await notesForStudent(me.id) : [];
-  // Открыл профиль — сообщения прочитаны (в списке ниже непрочитанные ещё выделены)
-  if (notes.some((n) => n.unread)) await markNotesRead(me.id);
+  // Открыл профиль — сообщения куратора прочитаны
+  const chat = me.role === "student" && me.curatorId ? await chatMessages(me.curatorId, me.id, "student") : [];
+  if (me.role === "student" && me.curatorId) await markChatRead(me.curatorId, me.id, "student");
 
   const [curator] = me.curatorId
     ? await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, me.curatorId)).limit(1)
@@ -86,24 +87,13 @@ export default async function MePage(props: PageProps<"/me">) {
         )}
 
         {me.role === "student" && (
-          <section id="notes" className="mt-5 scroll-mt-6">
-            <h2 className="font-serif text-xl font-semibold">{t(lang, "notesTitle")}</h2>
-            {notes.length === 0 ? (
-              <p className="mt-2 text-ink-soft">{t(lang, "notesEmpty")}</p>
+          <div className="mt-5">
+            {me.curatorId ? (
+              <ChatThread lang={lang} viewer="student" messages={chat} sent={chatFlag === "sent"} error={chatError} />
             ) : (
-              <ul className="graph-paper notebook-margin mt-3 divide-y divide-dashed divide-[var(--margin-line)] overflow-hidden rounded-2xl border border-rule">
-                {notes.map((n) => (
-                  <li key={n.id} className="py-3 pr-4 pl-16">
-                    <p className="pen-note text-[1.35rem] whitespace-pre-line">{n.text}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {n.curator}, {formatDateTime(n.at, lang)}
-                      {n.unread && <span className="ml-2 inline-block h-2 w-2 rounded-full bg-pen align-middle" aria-label={t(lang, "noteUnread")} />}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              <p className="text-ink-soft">{t(lang, "chatNoCurator")}</p>
             )}
-          </section>
+          </div>
         )}
 
         <form action={logout} className="mt-4">

@@ -3,10 +3,11 @@ import { createHomeworkAction, deleteHomeworkAction } from "@/app/school-actions
 import { CuratorTabs } from "@/components/curator-tabs";
 import { Header } from "@/components/header";
 import { HomeworkBadge } from "@/components/homework-badge";
-import { formatDate, t } from "@/lib/i18n";
+import { formatDate, P_TASKS, plural, t, type DictKey } from "@/lib/i18n";
 import { getSubjects, getTopicsOverview } from "@/lib/practice";
+import { HW_TASKS_DEFAULT, HW_TASKS_MAX, HW_TASKS_MIN } from "@/lib/school-rules";
 import { getCurrentUser, getLang } from "@/lib/request-context";
-import { listHomeworkForCurator } from "@/lib/school";
+import { listHomeworkForCurator, studentsOf } from "@/lib/school";
 
 /** Завтрашняя дата по Алматы — значение по умолчанию для срока. */
 function tomorrowAlmaty() {
@@ -18,8 +19,10 @@ export default async function CuratorHomeworkPage(props: PageProps<"/curator/hom
   const me = await getCurrentUser();
   if (!me?.registered || me.role !== "curator") redirect("/curator");
   const { error, created } = await props.searchParams;
+  const ERR: Record<string, DictKey> = { date: "hwErr", topic: "hwErr", tasks: "hwErrTasks", nobody: "hwErrNobody" };
+  const errCode = typeof error === "string" ? error : "";
 
-  const [list, subjects] = await Promise.all([listHomeworkForCurator(me.id, lang), getSubjects(lang)]);
+  const [list, subjects, students] = await Promise.all([listHomeworkForCurator(me.id, lang), getSubjects(lang), studentsOf(me.id)]);
   const topics = (await Promise.all(subjects.map((s) => getTopicsOverview(null, s.id, lang)))).flat();
 
   return (
@@ -48,13 +51,57 @@ export default async function CuratorHomeworkPage(props: PageProps<"/curator/hom
               <input type="date" name="dueDate" required defaultValue={tomorrowAlmaty()} className="field" />
             </label>
           </div>
-          <label className="block">
-            <span className="label">{t(lang, "hwComment")}</span>
-            <input name="comment" maxLength={300} className="field" placeholder={t(lang, "hwCommentPh")} />
-          </label>
-          {error && (
+          <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+            <label className="block">
+              <span className="label">{t(lang, "hwTasks")}</span>
+              <input
+                type="number"
+                name="taskCount"
+                required
+                min={HW_TASKS_MIN}
+                max={HW_TASKS_MAX}
+                step={1}
+                defaultValue={HW_TASKS_DEFAULT}
+                className="field"
+                aria-describedby="hw-tasks-hint"
+              />
+              <span id="hw-tasks-hint" className="mt-1 block text-xs text-muted">
+                {t(lang, "hwTasksHint")}
+              </span>
+            </label>
+            <label className="block">
+              <span className="label">{t(lang, "hwComment")}</span>
+              <input name="comment" maxLength={300} className="field" placeholder={t(lang, "hwCommentPh")} />
+            </label>
+          </div>
+
+          <fieldset className="space-y-2">
+            <legend className="label">{t(lang, "hwWho")}</legend>
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="radio" name="who" value="all" defaultChecked className="h-5 w-5 accent-ink" />
+              <span>{t(lang, "hwWhoAll")}</span>
+            </label>
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="radio" name="who" value="pick" className="h-5 w-5 accent-ink" />
+              <span>{t(lang, "hwWhoPick")}</span>
+            </label>
+            {students.length > 0 && (
+              <ul className="card grid gap-1 p-2 sm:grid-cols-2" aria-label={t(lang, "hwWhoPickTitle")}>
+                {students.map((st) => (
+                  <li key={st.id}>
+                    <label className="flex min-h-10 items-center gap-2 rounded-lg px-2">
+                      <input type="checkbox" name="studentId" value={st.id} className="h-5 w-5 accent-ink" />
+                      <span>{st.name ?? "—"}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </fieldset>
+
+          {ERR[errCode] && (
             <p className="rounded-lg bg-bad-tint px-3 py-2 text-sm text-bad" role="alert">
-              {t(lang, "hwErr")}
+              {t(lang, ERR[errCode])}
             </p>
           )}
           {created && <p className="text-sm text-good">{t(lang, "hwCreated")}</p>}
@@ -72,6 +119,8 @@ export default async function CuratorHomeworkPage(props: PageProps<"/curator/hom
                     <h3 className="font-semibold">{h.title ?? t(lang, "hwMixed")}</h3>
                     <p className="text-sm text-muted">
                       {t(lang, "hwDueOn", { date: formatDate(h.dueAt, lang) })}
+                      {` · ${h.taskCount} ${plural(lang, h.taskCount, P_TASKS)}`}
+                      {h.individual && ` · ${t(lang, "hwOnlySelected")}`}
                       {h.dueAt < Date.now() && ` · ${t(lang, "hwClosed")}`}
                     </p>
                     {h.comment && <p className="mt-1 text-sm text-ink-soft">{h.comment}</p>}

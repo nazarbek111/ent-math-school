@@ -28,7 +28,7 @@ function items(account: Account): Item[] {
 }
 
 /** Нижнее меню на телефоне. Во время теста скрыто — там своя панель с кнопкой. */
-export function BottomNav({ lang, account }: { lang: Lang; account: Account }) {
+export function BottomNav({ lang, account, attention }: { lang: Lang; account: Account; attention?: boolean }) {
   const path = usePathname();
   if (path.startsWith("/practice") || path.startsWith("/exam/") || path.startsWith("/admin")) return null;
   return (
@@ -36,15 +36,22 @@ export function BottomNav({ lang, account }: { lang: Lang; account: Account }) {
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {items(account).map(({ href, key, Icon, match }) => {
           const active = match(path);
+          // Точка: у ученика — на «Главной» (там уведомления), у куратора — на «Учениках» (там сообщения)
+          const dot = attention && (account === "student" ? key === "navHome" : account === "curator" ? key === "navCurator" : false);
           return (
             <li key={key}>
               <Link
                 href={href}
-                className={`flex flex-col items-center gap-0.5 py-2 text-[0.7rem] font-medium ${active ? "text-ink" : "text-muted"}`}
+                className={`relative flex flex-col items-center gap-0.5 py-2 text-[0.7rem] font-medium ${active ? "text-ink" : "text-muted"}`}
                 aria-current={active ? "page" : undefined}
               >
                 <Icon className="h-6 w-6" />
                 {t(lang, key)}
+                {dot && (
+                  <span className="absolute top-1.5 left-1/2 ml-2.5 h-2 w-2 rounded-full bg-pen">
+                    <span className="sr-only">{t(lang, "notifTitle")}</span>
+                  </span>
+                )}
               </Link>
             </li>
           );

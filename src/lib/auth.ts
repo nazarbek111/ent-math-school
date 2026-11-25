@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
 const scrypt = promisify(scryptCb) as (password: string, salt: string, keylen: number) => Promise<Buffer>;
-const { users, sessions, attempts, answers, reviewItems, reports, lessonProgress, notes, homework, lives } = schema;
+const { users, sessions, attempts, answers, reviewItems, reports, lessonProgress, notes, homework, homeworkStudents, lives, reminders } = schema;
 
 export const SESSION_DAYS = 30;
 
@@ -103,8 +103,11 @@ export async function deleteUserData(userId: string): Promise<void> {
   await db.delete(notes).where(eq(notes.curatorId, userId));
   await db.delete(notes).where(eq(notes.studentId, userId));
   await db.update(attempts).set({ homeworkId: null }).where(inArray(attempts.homeworkId, db.select({ id: homework.id }).from(homework).where(eq(homework.curatorId, userId))));
+  await db.delete(homeworkStudents).where(inArray(homeworkStudents.homeworkId, db.select({ id: homework.id }).from(homework).where(eq(homework.curatorId, userId))));
+  await db.delete(homeworkStudents).where(eq(homeworkStudents.studentId, userId));
   await db.delete(homework).where(eq(homework.curatorId, userId));
   await db.delete(lives).where(eq(lives.curatorId, userId));
+  await db.delete(reminders).where(eq(reminders.userId, userId));
   await db.delete(lessonProgress).where(eq(lessonProgress.userId, userId));
   await db.delete(reports).where(eq(reports.userId, userId));
   await db.delete(reviewItems).where(eq(reviewItems.userId, userId));

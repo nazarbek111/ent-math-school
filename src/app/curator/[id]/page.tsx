@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
-import { sendNoteAction } from "@/app/school-actions";
+import { ChatThread } from "@/components/chat-thread";
 import { Header } from "@/components/header";
 import { HomeworkBadge } from "@/components/homework-badge";
 import { MasteryChip } from "@/components/mastery-chip";
 import { getStudentDetail } from "@/lib/curator";
 import { formatDate, formatDateTime, t } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
-import { listHomeworkForStudent, notesForPair, scoreForecast } from "@/lib/school";
+import { chatMessages, listHomeworkForStudent, markChatRead, scoreForecast } from "@/lib/school";
 
 export default async function StudentPage(props: PageProps<"/curator/[id]">) {
   const { id } = await props.params;
-  const { sent, error } = await props.searchParams;
+  const { chat, chat_error } = await props.searchParams;
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered || me.role !== "curator") redirect("/curator");
@@ -27,7 +27,8 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
     );
   }
 
-  const [hw, notes, forecast] = await Promise.all([listHomeworkForStudent(s.id, me.id, lang), notesForPair(me.id, s.id), scoreForecast(s.id)]);
+  await markChatRead(me.id, s.id, "curator");
+  const [hw, messages, forecast] = await Promise.all([listHomeworkForStudent(s.id, me.id, lang), chatMessages(me.id, s.id, "curator"), scoreForecast(s.id)]);
 
   return (
     <>
@@ -43,28 +44,9 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
           )}
         </div>
 
-        <section id="note" className="card mt-5 scroll-mt-6 p-4">
-          <h2 className="font-serif text-xl font-semibold">{t(lang, "noteTitle")}</h2>
-          <form action={sendNoteAction} className="mt-3 space-y-3">
-            <input type="hidden" name="studentId" value={s.id} />
-            <textarea name="text" required maxLength={1000} rows={3} className="field h-auto py-3" placeholder={t(lang, "notePh")} />
-            {sent && <p className="text-sm text-good">{t(lang, "noteSent")}</p>}
-            {error && <p className="text-sm text-bad">{t(lang, "noteErr")}</p>}
-            <button className="btn btn-primary w-full sm:w-auto">{t(lang, "noteSend")}</button>
-          </form>
-          {notes.length > 0 && (
-            <ul className="mt-4 space-y-3 border-t border-rule pt-3">
-              {notes.map((n) => (
-                <li key={n.id} className="text-sm">
-                  <p className="leading-relaxed whitespace-pre-line">{n.text}</p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {formatDateTime(n.at, lang)}, {t(lang, n.read ? "noteRead" : "noteUnread")}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <div className="mt-5">
+          <ChatThread lang={lang} viewer="curator" messages={messages} studentId={s.id} sent={chat === "sent"} error={chat_error} />
+        </div>
 
         {hw.length > 0 && (
           <section className="mt-5">

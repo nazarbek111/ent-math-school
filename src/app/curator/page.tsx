@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CuratorTabs } from "@/components/curator-tabs";
 import { Header } from "@/components/header";
 import { listStudents } from "@/lib/curator";
+import { unreadFromStudents } from "@/lib/school";
 import { t, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 
@@ -28,7 +29,7 @@ export default async function CuratorPage() {
     );
   }
 
-  const students = await listStudents(me.id, lang);
+  const [students, unread] = await Promise.all([listStudents(me.id, lang), unreadFromStudents(me.id)]);
   const now = Date.now();
 
   return (
@@ -58,7 +59,14 @@ export default async function CuratorPage() {
                 <li key={s.id}>
                   <Link href={`/curator/${s.id}`} className="card block p-4 hover:border-ink-soft">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-lg font-semibold">{s.name}</span>
+                      <span className="flex items-center gap-2 text-lg font-semibold">
+                        {s.name}
+                        {unread.get(s.id) ? (
+                          <span className="rounded-full bg-pen px-2 py-0.5 text-xs font-bold text-on-ink" aria-label={t(lang, "chatMsgUnread")}>
+                            {unread.get(s.id)}
+                          </span>
+                        ) : null}
+                      </span>
                       <span className={`text-sm ${inactive ? "font-semibold text-bad" : "text-muted"}`}>
                         {inactive && s.lastAt ? t(lang, "inactiveWarn") : `${t(lang, "colLast")}: ${ago(s.lastAt, lang)}`}
                       </span>

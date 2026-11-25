@@ -1,15 +1,26 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { type Lang } from "@/lib/i18n";
+import type { Role } from "@/lib/db/schema";
+import { type DictKey, type Lang, t } from "@/lib/i18n";
+import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { createAttempt, getSubjects, getTopicsOverview } from "@/lib/practice";
 import { getLesson } from "@/lib/reference-data";
-import { forecastScore, lessonStatus, weekStart, type LessonStatus } from "@/lib/school-rules";
+import {
+  clampTaskCount,
+  forecastScore,
+  isNewHomework,
+  lessonStatus,
+  REMINDER_HOMEWORK_WINDOW,
+  REMINDER_LIVE_WINDOW,
+  weekStart,
+  type LessonStatus,
+} from "@/lib/school-rules";
 
 export type { LessonStatus };
 
-const { users, topics, questions, attempts, answers, lessonProgress, homework, lives, notes, leads } = schema;
+const { users, topics, questions, attempts, answers, lessonProgress, homework, homeworkStudents, lives, notes, leads, reminders, REMINDER_KINDS } = schema;
 
 
 // ---------- курс ----------
@@ -107,22 +118,47 @@ async function homeworkStatuses(homeworkIds: string[], studentIds: string[]) {
   return out;
 }
 
+/** Кому выдана каждая индивидуальная домашка: homeworkId → studentId[]. Для allStudents = true список не нужен. */
+async function assigneesOf(homeworkIds: string[]) {
+  const map = new Map<string, Set<string>>();
+  if (!homeworkIds.length) return map;
+  const rows = await db.select().from(homeworkStudents).where(inArray(homeworkStudents.homeworkId, homeworkIds));
+  for (const r of rows) {
+    if (!map.has(r.homeworkId)) map.set(r.homeworkId, new Set());
+    map.get(r.homeworkId)!.add(r.studentId);
+  }
+  return map;
+}
+
 export async function listHomeworkForStudent(studentId: string, curatorId: string | null, lang: Lang) {
   if (!curatorId) return [];
   const rows = await db.select().from(homework).where(eq(homework.curatorId, curatorId)).orderBy(asc(homework.dueAt));
+  const assignees = await assigneesOf(rows.map((r) => r.id));
+  const mine = rows.filter((h) => h.allStudents || assignees.get(h.id)?.has(studentId));
   const names = await topicNames(lang);
   const st = await homeworkStatuses(
-    rows.map((r) => r.id),
+    mine.map((r) => r.id),
     [studentId],
   );
-  return rows.map((h) => ({
+  return mine.map((h) => ({
     id: h.id,
     topicId: h.topicId,
     title: h.topicId ? (names.get(h.topicId) ?? h.topicId) : null,
     comment: h.comment,
     dueAt: h.dueAt.getTime(),
+    createdAt: h.createdAt.getTime(),
+    taskCount: clampTaskCount(h.taskCount),
     status: st.get(`${h.id}:${studentId}`)!,
   }));
+}
+
+/** Ученики куратора (для выбора в домашке). */
+export async function studentsOf(curatorId: string) {
+  return db
+    .select({ id: users.id, name: users.name })
+    .from(users)
+    .where(and(eq(users.curatorId, curatorId), eq(users.role, "student")))
+    .orderBy(asc(users.name));
 }
 
 export async function listHomeworkForCurator(curatorId: string, lang: Lang) {
@@ -132,28 +168,63 @@ export async function listHomeworkForCurator(curatorId: string, lang: Lang) {
     .from(users)
     .where(and(eq(users.curatorId, curatorId), eq(users.role, "student")))
     .orderBy(asc(users.name));
+  const assignees = await assigneesOf(rows.map((r) => r.id));
   const names = await topicNames(lang);
   const st = await homeworkStatuses(
     rows.map((r) => r.id),
     students.map((s) => s.id),
   );
-  return rows.map((h) => ({
-    id: h.id,
-    title: h.topicId ? (names.get(h.topicId) ?? h.topicId) : null,
-    comment: h.comment,
-    dueAt: h.dueAt.getTime(),
-    students: students.map((s) => ({ id: s.id, name: s.name ?? "—", status: st.get(`${h.id}:${s.id}`)! })),
-  }));
+  return rows.map((h) => {
+    // Индивидуальная домашка считается только по назначенным ученикам
+    const group = h.allStudents ? students : students.filter((s) => assignees.get(h.id)?.has(s.id));
+    return {
+      id: h.id,
+      title: h.topicId ? (names.get(h.topicId) ?? h.topicId) : null,
+      comment: h.comment,
+      dueAt: h.dueAt.getTime(),
+      taskCount: clampTaskCount(h.taskCount),
+      individual: !h.allStudents,
+      students: group.map((s) => ({ id: s.id, name: s.name ?? "—", status: st.get(`${h.id}:${s.id}`)! })),
+    };
+  });
 }
 
-export async function createHomework(curatorId: string, input: { topicId: string | null; dueAt: Date; comment: string | null }) {
+export type CreateHomeworkResult = { ok: true; id: string } | { ok: false; reason: "topic" | "nobody" };
+
+/**
+ * Выдать домашку. studentIds = null — всем ученикам куратора; массив — только этим (чужие ученики отбрасываются).
+ */
+export async function createHomework(
+  curatorId: string,
+  input: { topicId: string | null; dueAt: Date; comment: string | null; taskCount: number | null; studentIds: string[] | null },
+): Promise<CreateHomeworkResult> {
   if (input.topicId) {
     const [tp] = await db.select({ id: topics.id }).from(topics).where(eq(topics.id, input.topicId)).limit(1);
-    if (!tp) return null;
+    if (!tp) return { ok: false, reason: "topic" };
+  }
+  let picked: string[] = [];
+  if (input.studentIds) {
+    const own = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.curatorId, curatorId), eq(users.role, "student")));
+    const ownIds = new Set(own.map((o) => o.id));
+    picked = [...new Set(input.studentIds)].filter((id) => ownIds.has(id));
+    if (!picked.length) return { ok: false, reason: "nobody" };
   }
   const id = crypto.randomUUID();
-  await db.insert(homework).values({ id, curatorId, topicId: input.topicId, comment: input.comment, dueAt: input.dueAt, createdAt: new Date() });
-  return id;
+  await db.insert(homework).values({
+    id,
+    curatorId,
+    topicId: input.topicId,
+    comment: input.comment,
+    dueAt: input.dueAt,
+    createdAt: new Date(),
+    allStudents: input.studentIds === null,
+    taskCount: clampTaskCount(input.taskCount),
+  });
+  if (picked.length) await db.insert(homeworkStudents).values(picked.map((studentId) => ({ homeworkId: id, studentId })));
+  return { ok: true, id };
 }
 
 export async function deleteHomework(curatorId: string, id: string) {
@@ -164,7 +235,19 @@ export async function deleteHomework(curatorId: string, id: string) {
     .limit(1);
   if (!h) return;
   await db.update(attempts).set({ homeworkId: null }).where(eq(attempts.homeworkId, id));
+  await db.delete(homeworkStudents).where(eq(homeworkStudents.homeworkId, id));
   await db.delete(homework).where(eq(homework.id, id));
+}
+
+/** Может ли ученик делать эту домашку: всем — да, индивидуальной — только назначенным. */
+async function canDoHomework(studentId: string, h: typeof homework.$inferSelect): Promise<boolean> {
+  if (h.allStudents) return true;
+  const [row] = await db
+    .select({ s: homeworkStudents.studentId })
+    .from(homeworkStudents)
+    .where(and(eq(homeworkStudents.homeworkId, h.id), eq(homeworkStudents.studentId, studentId)))
+    .limit(1);
+  return Boolean(row);
 }
 
 /** Ученик начинает домашку: обычная тренировка (по теме или смешанная), помеченная homeworkId. */
@@ -175,7 +258,7 @@ export async function startHomework(studentId: string, curatorId: string | null,
     .from(homework)
     .where(and(eq(homework.id, homeworkId), eq(homework.curatorId, curatorId)))
     .limit(1);
-  if (!h) return null;
+  if (!h || !(await canDoHomework(studentId, h))) return null;
   // Незаконченная попытка этой домашки — продолжаем её, а не создаём новую
   const [open] = await db
     .select({ id: attempts.id })
@@ -183,9 +266,28 @@ export async function startHomework(studentId: string, curatorId: string | null,
     .where(and(eq(attempts.homeworkId, h.id), eq(attempts.userId, studentId), isNull(attempts.finishedAt)))
     .limit(1);
   if (open) return open.id;
-  const id = await createAttempt(studentId, h.topicId ? { mode: "topic", topicId: h.topicId } : { mode: "mixed" });
+  const id = await createAttempt(studentId, {
+    mode: h.topicId ? "topic" : "mixed",
+    topicId: h.topicId ?? undefined,
+    size: clampTaskCount(h.taskCount),
+  });
   if (id) await db.update(attempts).set({ homeworkId: h.id }).where(eq(attempts.id, id));
   return id;
+}
+
+/** Ученики, которым домашка ещё не сдана (для напоминаний). */
+async function studentsOwing(h: typeof homework.$inferSelect): Promise<string[]> {
+  const students = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.curatorId, h.curatorId), eq(users.role, "student")));
+  const assignees = h.allStudents ? null : (await assigneesOf([h.id])).get(h.id);
+  const group = students.map((s) => s.id).filter((id) => !assignees || assignees.has(id));
+  const st = await homeworkStatuses([h.id], group);
+  return group.filter((id) => {
+    const s = st.get(`${h.id}:${id}`)?.state;
+    return s !== "done" && s !== "late";
+  });
 }
 
 // ---------- эфиры ----------
@@ -212,45 +314,256 @@ export async function deleteLive(curatorId: string, id: string) {
   await db.delete(lives).where(and(eq(lives.id, id), eq(lives.curatorId, curatorId)));
 }
 
-// ---------- сообщения куратора ----------
+// ---------- чат куратора и ученика ----------
 
-export async function createNote(curatorId: string, studentId: string, text: string): Promise<boolean> {
-  const [s] = await db
+export interface ChatMe {
+  id: string;
+  role: Role;
+  curatorId: string | null;
+}
+
+/**
+ * Отправить сообщение в пару «куратор — ученик». Куратор пишет только своему ученику,
+ * ученик — только своему куратору. Чужая пара не получает ничего.
+ */
+export async function sendChatMessage(me: ChatMe, studentIdForCurator: string | null, text: string): Promise<boolean> {
+  if (me.role === "curator") {
+    if (!studentIdForCurator) return false;
+    const [s] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.id, studentIdForCurator), eq(users.curatorId, me.id), eq(users.role, "student")))
+      .limit(1);
+    if (!s) return false;
+    await db.insert(notes).values({ id: crypto.randomUUID(), curatorId: me.id, studentId: s.id, text, sender: "curator", createdAt: new Date() });
+    return true;
+  }
+  if (!me.curatorId) return false;
+  const [c] = await db
     .select({ id: users.id })
     .from(users)
-    .where(and(eq(users.id, studentId), eq(users.curatorId, curatorId)))
+    .where(and(eq(users.id, me.curatorId), eq(users.role, "curator"), isNull(users.disabledAt)))
     .limit(1);
-  if (!s) return false;
-  await db.insert(notes).values({ id: crypto.randomUUID(), curatorId, studentId, text, createdAt: new Date() });
+  if (!c) return false;
+  await db.insert(notes).values({ id: crypto.randomUUID(), curatorId: c.id, studentId: me.id, text, sender: "student", createdAt: new Date() });
   return true;
 }
 
-export async function notesForStudent(studentId: string, limit = 20) {
-  const rows = await db
-    .select({ id: notes.id, text: notes.text, createdAt: notes.createdAt, readAt: notes.readAt, curator: users.name })
-    .from(notes)
-    .innerJoin(users, eq(notes.curatorId, users.id))
-    .where(eq(notes.studentId, studentId))
-    .orderBy(desc(notes.createdAt))
-    .limit(limit);
-  return rows.map((r) => ({ id: r.id, text: r.text, at: r.createdAt.getTime(), unread: !r.readAt, curator: r.curator ?? "" }));
+export interface ChatMessage {
+  id: string;
+  text: string;
+  at: number;
+  /** Написал тот, кто смотрит чат */
+  mine: boolean;
+  /** Прочитал получатель */
+  read: boolean;
 }
 
-export async function notesForPair(curatorId: string, studentId: string) {
+/** Последние сообщения пары, от старых к новым. */
+export async function chatMessages(curatorId: string, studentId: string, viewer: Role, limit = 50): Promise<ChatMessage[]> {
   const rows = await db
     .select()
     .from(notes)
     .where(and(eq(notes.curatorId, curatorId), eq(notes.studentId, studentId)))
-    .orderBy(desc(notes.createdAt))
-    .limit(20);
-  return rows.map((r) => ({ id: r.id, text: r.text, at: r.createdAt.getTime(), read: Boolean(r.readAt) }));
+    // rowid — тай-брейк: два сообщения в одну миллисекунду должны идти в порядке записи
+    .orderBy(desc(notes.createdAt), desc(sql`rowid`))
+    .limit(limit);
+  return rows
+    .reverse()
+    .map((r) => ({ id: r.id, text: r.text, at: r.createdAt.getTime(), mine: r.sender === viewer, read: Boolean(r.readAt) }));
 }
 
-export async function markNotesRead(studentId: string) {
+/** Отметить сообщения собеседника прочитанными. Свои собственные не трогаем. */
+export async function markChatRead(curatorId: string, studentId: string, reader: Role) {
   await db
     .update(notes)
     .set({ readAt: new Date() })
-    .where(and(eq(notes.studentId, studentId), isNull(notes.readAt)));
+    .where(
+      and(
+        eq(notes.curatorId, curatorId),
+        eq(notes.studentId, studentId),
+        eq(notes.sender, reader === "student" ? "curator" : "student"),
+        isNull(notes.readAt),
+      ),
+    );
+}
+
+/** Непрочитанные сообщения для меню: у ученика — от куратора, у куратора — от всех учеников. */
+export async function unreadChatCount(me: ChatMe): Promise<number> {
+  const where =
+    me.role === "student"
+      ? and(eq(notes.studentId, me.id), eq(notes.sender, "curator"), isNull(notes.readAt))
+      : and(eq(notes.curatorId, me.id), eq(notes.sender, "student"), isNull(notes.readAt));
+  const [r] = await db.select({ n: sql<number>`count(*)` }).from(notes).where(where);
+  return Number(r?.n ?? 0);
+}
+
+/** Последнее сообщение куратора ученику — для карточки на главной. */
+export async function latestCuratorNote(studentId: string) {
+  const [r] = await db
+    .select({ id: notes.id, text: notes.text, createdAt: notes.createdAt, readAt: notes.readAt, curator: users.name })
+    .from(notes)
+    .innerJoin(users, eq(notes.curatorId, users.id))
+    .where(and(eq(notes.studentId, studentId), eq(notes.sender, "curator")))
+    .orderBy(desc(notes.createdAt), desc(sql`rowid`))
+    .limit(1);
+  return r ? { id: r.id, text: r.text, at: r.createdAt.getTime(), unread: !r.readAt, curator: r.curator ?? "" } : null;
+}
+
+/** Сколько непрочитанных от каждого ученика — точка у имени в списке учеников. */
+export async function unreadFromStudents(curatorId: string): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ studentId: notes.studentId, n: sql<number>`count(*)` })
+    .from(notes)
+    .where(and(eq(notes.curatorId, curatorId), eq(notes.sender, "student"), isNull(notes.readAt)))
+    .groupBy(notes.studentId);
+  return new Map(rows.map((r) => [r.studentId, Number(r.n)]));
+}
+
+// ---------- центр уведомлений ----------
+
+/** Уведомления: непрочитанные сообщения, новые домашки и напоминания от cron. attention — требует внимания (точка в меню). */
+export type AppNotification =
+  | { kind: "messages"; count: number; href: string; attention: true }
+  | { kind: "homework"; homeworkId: string; title: string | null; dueAt: number; attention: true }
+  | {
+      kind: "reminder";
+      reminderId: string;
+      reminderKind: (typeof REMINDER_KINDS)[number];
+      title: string | null;
+      eventAt: number;
+      url: string | null;
+      unread: boolean;
+      attention: boolean;
+    };
+
+const REMINDER_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function listNotifications(me: ChatMe, lang: Lang): Promise<AppNotification[]> {
+  const out: AppNotification[] = [];
+  const now = Date.now();
+  const unread = await unreadChatCount(me);
+  if (unread > 0) out.push({ kind: "messages", count: unread, href: me.role === "curator" ? "/curator" : "/me#chat", attention: true });
+  if (me.role !== "student") return out;
+
+  const hw = await listHomeworkForStudent(me.id, me.curatorId, lang);
+  const openHw = new Map(hw.map((h) => [h.id, h]));
+  for (const h of hw) {
+    const open = h.status.state === "todo" || h.status.state === "started";
+    if (open && isNewHomework(now, h.createdAt, h.dueAt)) out.push({ kind: "homework", homeworkId: h.id, title: h.title, dueAt: h.dueAt, attention: true });
+  }
+
+  const rows = await db
+    .select()
+    .from(reminders)
+    .where(and(eq(reminders.userId, me.id), gte(reminders.createdAt, new Date(now - REMINDER_KEEP_MS))))
+    .orderBy(desc(reminders.eventAt));
+  for (const r of rows) {
+    // Домашка сдана — напоминание больше не нужно; домашки, которой у ученика нет, тоже
+    if (r.kind === "homework_24h") {
+      const h = openHw.get(r.refId);
+      if (!h || (h.status.state !== "todo" && h.status.state !== "started")) continue;
+    }
+    const names = r.kind === "homework_24h" ? (openHw.get(r.refId)?.title ?? null) : r.title;
+    const isUnread = r.readAt === null;
+    out.push({
+      kind: "reminder",
+      reminderId: r.id,
+      reminderKind: r.kind,
+      title: names,
+      eventAt: r.eventAt.getTime(),
+      url: r.url,
+      unread: isUnread,
+      attention: isUnread,
+    });
+  }
+  return out;
+}
+
+/** Открыл центр уведомлений — напоминания прочитаны. */
+export async function markRemindersRead(userId: string) {
+  await db
+    .update(reminders)
+    .set({ readAt: new Date() })
+    .where(and(eq(reminders.userId, userId), isNull(reminders.readAt)));
+}
+
+// ---------- напоминания (cron) ----------
+
+const REMINDER_BATCH = 200;
+const REMINDER_TEXT: Record<(typeof REMINDER_KINDS)[number], [DictKey, DictKey]> = {
+  homework_24h: ["homeworkReminderSubject", "homeworkReminderBody"],
+  live_1h: ["liveReminderSubject", "liveReminderBody"],
+};
+
+/**
+ * Напоминания: домашка за сутки до срока тем, кто не сдал, и эфир за час — всем ученикам куратора.
+ * Запись в reminders создаётся всегда (дедупликация по kind+refId+userId). Письмо — только если
+ * настроена почта и адрес подтверждён; отправленное помечаем emailedAt, второй раз не шлём.
+ */
+export async function sendReminders(now = Date.now()): Promise<{ created: number; emailed: number }> {
+  const hwRows = await db
+    .select()
+    .from(homework)
+    .where(and(gt(homework.dueAt, new Date(now)), lte(homework.dueAt, new Date(now + REMINDER_HOMEWORK_WINDOW))));
+  for (const h of hwRows) {
+    const owing = await studentsOwing(h);
+    for (const id of owing)
+      await db
+        .insert(reminders)
+        .values({ id: crypto.randomUUID(), userId: id, kind: "homework_24h", refId: h.id, topicId: h.topicId, eventAt: h.dueAt, createdAt: new Date(now) })
+        .onConflictDoNothing();
+  }
+
+  const liveRows = await db
+    .select()
+    .from(lives)
+    .where(and(gt(lives.startsAt, new Date(now)), lte(lives.startsAt, new Date(now + REMINDER_LIVE_WINDOW))));
+  for (const l of liveRows) {
+    const students = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.curatorId, l.curatorId), eq(users.role, "student")));
+    for (const s of students)
+      await db
+        .insert(reminders)
+        .values({ id: crypto.randomUUID(), userId: s.id, kind: "live_1h", refId: l.id, title: l.title, url: l.url, eventAt: l.startsAt, createdAt: new Date(now) })
+        .onConflictDoNothing();
+  }
+
+  const emailed = mailEnabled() ? await emailPending(now) : 0;
+  return { created: hwRows.length + liveRows.length, emailed };
+}
+
+/** Письма по напоминаниям, которые ещё не отправлены. Только подтверждённый адрес и событие ещё не наступило. */
+async function emailPending(now: number): Promise<number> {
+  const rows = await db
+    .select({ r: reminders, email: users.email })
+    .from(reminders)
+    .innerJoin(users, eq(reminders.userId, users.id))
+    .where(
+      and(
+        isNull(reminders.emailedAt),
+        gt(reminders.eventAt, new Date(now)),
+        isNotNull(users.email),
+        isNotNull(users.emailVerifiedAt),
+        isNull(users.disabledAt),
+      ),
+    )
+    .limit(REMINDER_BATCH);
+  let sent = 0;
+  for (const { r, email } of rows) {
+    if (!email) continue;
+    const [subjectKey, bodyKey] = REMINDER_TEXT[r.kind];
+    // Текст двуязычный: казахский, потом русский
+    const subject = `${t("kz", subjectKey)} · ${t("ru", subjectKey)}`;
+    const body = `${t("kz", bodyKey)}\n\n${t("ru", bodyKey)}\n\n${publicUrl("/")}\n\n${t("kz", "mailFooter")}\n${t("ru", "mailFooter")}`;
+    if (await sendMail(email, subject, body)) {
+      await db.update(reminders).set({ emailedAt: new Date() }).where(eq(reminders.id, r.id));
+      sent++;
+    }
+  }
+  return sent;
 }
 
 // ---------- рейтинг недели ----------
@@ -339,14 +652,4 @@ export async function markLeadHandled(id: string) {
 export async function unhandledLeadCount() {
   const [r] = await db.select({ n: sql<number>`count(*)` }).from(leads).where(isNull(leads.handledAt));
   return Number(r?.n ?? 0);
-}
-
-/** Есть ли у ученика непрочитанные сообщения — для точки в меню. */
-export async function hasUnreadNotes(studentId: string) {
-  const [r] = await db
-    .select({ id: notes.id })
-    .from(notes)
-    .where(and(eq(notes.studentId, studentId), isNull(notes.readAt), isNotNull(notes.text)))
-    .limit(1);
-  return Boolean(r);
 }

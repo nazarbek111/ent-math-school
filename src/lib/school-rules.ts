@@ -1,4 +1,5 @@
 /** Чистые правила онлайн-школы — без базы данных, покрыты тестами (tests/school.test.ts). */
+import { timingSafeEqual } from "node:crypto";
 import type { TopicMastery } from "@/lib/mastery";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,4 +46,52 @@ export function forecastScore(topicAccuracies: (number | null)[], max = 50): num
   if (!topicAccuracies.length) return 0;
   const sum = topicAccuracies.reduce<number>((s, a) => s + (a ?? 0), 0);
   return Math.round((sum / topicAccuracies.length) * max);
+}
+
+// ---------- домашка, сообщения, напоминания ----------
+
+export const HW_TASKS_MIN = 5;
+export const HW_TASKS_MAX = 20;
+export const HW_TASKS_DEFAULT = 10;
+export const MESSAGE_MAX = 1000;
+
+/** Число задач в домашке: 5–20, иначе — стандартные 10. */
+export function clampTaskCount(raw: number | null | undefined): number {
+  if (raw === null || raw === undefined || !Number.isInteger(raw)) return HW_TASKS_DEFAULT;
+  return Math.min(HW_TASKS_MAX, Math.max(HW_TASKS_MIN, raw));
+}
+
+/** Текст сообщения в чате: без пустых строк по краям, 1–1000 символов. null — отклонить. */
+export function validateMessage(raw: string): string | null {
+  const text = raw.trim().slice(0, MESSAGE_MAX + 1);
+  if (!text || text.length > MESSAGE_MAX) return null;
+  return text;
+}
+
+/**
+ * Проверка секрета cron-маршрута: заголовок «Authorization: Bearer <secret>».
+ * Сравнение без утечки времени. Без настроенного секрета маршрут всегда закрыт.
+ */
+export function isCronAuthorized(header: string | null, secret: string | undefined): boolean {
+  if (!secret || !header?.startsWith("Bearer ")) return false;
+  const a = Buffer.from(header.slice(7));
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Событие попадает в окно напоминания: наступит в ближайшие windowMs, ещё не наступило. */
+export function inReminderWindow(now: number, eventAt: number, windowMs: number): boolean {
+  return eventAt > now && eventAt - now <= windowMs;
+}
+
+/** Напоминание о домашке за сутки до срока и о эфире за час. */
+export const REMINDER_HOMEWORK_WINDOW = 24 * 60 * 60 * 1000;
+export const REMINDER_LIVE_WINDOW = 60 * 60 * 1000;
+
+/** «Новая» домашка — выдана за последние 3 дня. */
+export const HOMEWORK_NEW_MS = 3 * DAY;
+
+/** Домашка «новая»: выдана за последние 3 дня, срок ещё не прошёл. */
+export function isNewHomework(now: number, createdAt: number, dueAt: number): boolean {
+  return dueAt > now && now - createdAt <= HOMEWORK_NEW_MS;
 }

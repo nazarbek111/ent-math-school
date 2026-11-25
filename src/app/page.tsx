@@ -7,10 +7,10 @@ import { Heatmap } from "@/components/heatmap";
 import { HomeworkBadge } from "@/components/homework-badge";
 import { IconFlame, IconRepeat, IconUsers } from "@/components/icons";
 import { SchoolLanding } from "@/components/school-landing";
-import { formatDate, formatDateTime, P_DAYS_STREAK, P_QUESTIONS, plural, t } from "@/lib/i18n";
+import { formatDate, formatDateTime, P_DAYS_STREAK, P_QUESTIONS, P_TASKS, plural, t } from "@/lib/i18n";
 import { getDueReviewCount, getSubjects, getTopicsOverview } from "@/lib/practice";
 import { getCurrentUser, getLang } from "@/lib/request-context";
-import { getCourse, listHomeworkForStudent, notesForStudent, scoreForecast, upcomingLives } from "@/lib/school";
+import { getCourse, latestCuratorNote, listHomeworkForStudent, listNotifications, scoreForecast, upcomingLives } from "@/lib/school";
 import { DAILY_GOAL, getUserStats } from "@/lib/stats";
 
 function QuickStart({ label }: { label: string }) {
@@ -46,21 +46,23 @@ export default async function HomePage(props: PageProps<"/">) {
   }
 
   const isStudent = me?.registered && me.role === "student";
-  const [subjects, due, course, homework, lives, notes, forecast] = await Promise.all([
+  const [subjects, due, course, homework, lives, latest, forecast, alerts] = await Promise.all([
     getSubjects(lang),
     getDueReviewCount(userId),
     getCourse(userId, lang),
     isStudent ? listHomeworkForStudent(me.id, me.curatorId, lang) : [],
     isStudent ? upcomingLives(me.curatorId, 1) : [],
-    isStudent ? notesForStudent(me.id, 1) : [],
+    isStudent ? latestCuratorNote(me.id) : null,
     scoreForecast(userId),
+    me?.registered ? listNotifications(me, lang) : [],
   ]);
   const overviews = await Promise.all(subjects.map((s) => getTopicsOverview(userId, s.id, lang)));
   const weak = overviews.flat().filter((tp) => tp.mastery.level === "weak");
   const left = Math.max(DAILY_GOAL - stats.today, 0);
   const openHomework = homework.filter((h) => h.status.state === "todo" || h.status.state === "started").filter((h) => h.dueAt > Date.now() - 7 * 86400_000);
   const nextLesson = course.flatMap((c) => c.sections.flatMap((s) => s.lessons)).find((l) => l.status !== "done");
-  const note = notes[0]?.unread ? notes[0] : null;
+  const note = latest?.unread ? latest : null;
+  const attention = alerts.filter((n) => n.attention).length;
   const live = lives[0];
 
   return (
@@ -104,6 +106,15 @@ export default async function HomePage(props: PageProps<"/">) {
           </div>
         </section>
 
+        {attention > 0 && (
+          <Link href="/notifications" className="card mt-3 flex items-center justify-between gap-3 p-4 hover:border-ink-soft">
+            <span className="font-semibold">{t(lang, "notifTitle")}</span>
+            <span className="text-sm text-muted">
+              {t(lang, "notifCount", { n: attention })} <span aria-hidden>›</span>
+            </span>
+          </Link>
+        )}
+
         {/* Сообщение куратора — красной ручкой, как пометка в тетради */}
         {note && (
           <section className="graph-paper notebook-margin mt-4 overflow-hidden rounded-2xl border border-rule py-4 pr-4 pl-16">
@@ -113,7 +124,7 @@ export default async function HomePage(props: PageProps<"/">) {
               <span className="text-muted">
                 {note.curator}, {formatDateTime(note.at, lang)}
               </span>
-              <Link href="/me#notes" className="font-semibold whitespace-nowrap underline underline-offset-4">
+              <Link href="/me#chat" className="font-semibold whitespace-nowrap underline underline-offset-4">
                 {t(lang, "notesAll")}
               </Link>
             </p>
@@ -130,6 +141,9 @@ export default async function HomePage(props: PageProps<"/">) {
                     <div className="font-semibold">{h.title ?? t(lang, "hwMixed")}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted">
                       {t(lang, "hwDueOn", { date: formatDate(h.dueAt, lang) })}
+                      <span>
+                        · {h.taskCount} {plural(lang, h.taskCount, P_TASKS)}
+                      </span>
                       <HomeworkBadge status={h.status} dueAt={h.dueAt} lang={lang} />
                     </div>
                     {h.comment && <p className="mt-1 text-sm text-ink-soft">{h.comment}</p>}

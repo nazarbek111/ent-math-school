@@ -9,15 +9,15 @@ import {
   createHomework,
   createLead,
   createLive,
-  createNote,
   deleteHomework,
   deleteLive,
   markLeadHandled,
   markLessonRead,
+  sendChatMessage,
   startHomework,
 } from "@/lib/school";
 import { ensureUser } from "@/lib/request-context";
-import { almatyDate, normalizePhone } from "@/lib/school-rules";
+import { almatyDate, HW_TASKS_MAX, HW_TASKS_MIN, normalizePhone, validateMessage } from "@/lib/school-rules";
 
 /** Данные изменились — сбрасываем кэш страниц, иначе после redirect на тот же адрес экран не обновится. */
 function fresh() {
@@ -96,6 +96,8 @@ const hwSchema = z.object({
   topicId: z.string().max(64),
   dueDate: z.string(),
   comment: z.string().trim().max(300).optional(),
+  taskCount: z.coerce.number().int().min(HW_TASKS_MIN).max(HW_TASKS_MAX),
+  who: z.enum(["all", "pick"]),
 });
 
 export async function createHomeworkAction(formData: FormData) {
@@ -104,16 +106,25 @@ export async function createHomeworkAction(formData: FormData) {
     topicId: formData.get("topicId"),
     dueDate: formData.get("dueDate"),
     comment: formData.get("comment") || undefined,
+    taskCount: formData.get("taskCount"),
+    who: formData.get("who") || "all",
   });
-  const due = parsed.success ? almatyDate(parsed.data.dueDate) : null;
-  if (!parsed.success || !due || due.getTime() < Date.now()) redirect("/curator/homework?error=date");
-  const ok = await createHomework(me.id, {
+  if (!parsed.success) redirect("/curator/homework?error=tasks");
+  const due = almatyDate(parsed.data.dueDate);
+  if (!due || due.getTime() < Date.now()) redirect("/curator/homework?error=date");
+
+  // Индивидуальная выдача: только отмеченные ученики (createHomework отбросит чужих)
+  const studentIds = parsed.data.who === "pick" ? formData.getAll("studentId").map((v) => String(v).slice(0, 64)) : null;
+  const res = await createHomework(me.id, {
     topicId: parsed.data.topicId === "mixed" ? null : parsed.data.topicId,
     dueAt: due,
     comment: parsed.data.comment || null,
+    taskCount: parsed.data.taskCount,
+    studentIds,
   });
   fresh();
-  redirect(ok ? "/curator/homework?created=1" : "/curator/homework?error=topic");
+  if (!res.ok) redirect(`/curator/homework?error=${res.reason === "nobody" ? "nobody" : "topic"}`);
+  redirect("/curator/homework?created=1");
 }
 
 export async function deleteHomeworkAction(formData: FormData) {
@@ -154,17 +165,19 @@ export async function deleteLiveAction(formData: FormData) {
   redirect("/curator/live");
 }
 
-// ---------- сообщение ученику ----------
+// ---------- чат куратора и ученика ----------
 
-export async function sendNoteAction(formData: FormData) {
-  const me = await requireCurator();
-  const studentId = String(formData.get("studentId") ?? "").slice(0, 64);
-  const text = String(formData.get("text") ?? "")
-    .trim()
-    .slice(0, 1000);
-  if (!text) redirect(`/curator/${studentId}?error=empty#note`);
-  if (!(await rateLimit(`note:${me.id}`, 30, 60_000))) redirect(`/curator/${studentId}?error=rate#note`);
-  const ok = await createNote(me.id, studentId, text);
+/** Одна форма для обеих сторон: куратор пишет своему ученику (studentId), ученик — своему куратору. */
+export async function sendMessageAction(formData: FormData) {
+  const me = await getCurrentUser();
+  if (!me?.registered || (me.role !== "curator" && me.role !== "student")) redirect("/login");
+  const studentId = me.role === "curator" ? String(formData.get("studentId") ?? "").slice(0, 64) : me.id;
+  const back = me.role === "curator" ? `/curator/${studentId}` : "/me";
+  const text = validateMessage(String(formData.get("text") ?? ""));
+  if (!text) redirect(`${back}?chat_error=empty#chat`);
+  if (!(await rateLimit(`msg:${me.id}`, 30, 60_000))) redirect(`${back}?chat_error=rate#chat`);
+  const ok = await sendChatMessage(me, me.role === "curator" ? studentId : null, text);
   fresh();
-  redirect(ok ? `/curator/${studentId}?sent=1#note` : "/curator");
+  if (!ok) redirect(me.role === "curator" ? "/curator" : `${back}?chat_error=nocurator#chat`);
+  redirect(`${back}?chat=sent#chat`);
 }

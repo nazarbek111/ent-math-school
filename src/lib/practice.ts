@@ -99,8 +99,9 @@ function prioritize(ids: string[], results: Map<string, boolean>, seed: string, 
 
 export async function createAttempt(
   userId: string,
-  input: { mode: AttemptMode; subjectId?: string; topicId?: string },
+  input: { mode: AttemptMode; subjectId?: string; topicId?: string; size?: number },
 ): Promise<string | null> {
+  const size = input.size ?? SESSION_SIZE;
   const id = crypto.randomUUID();
   const statuses = visibleStatuses();
   let questionIds: string[] = [];
@@ -133,7 +134,7 @@ export async function createAttempt(
       rows.map((r) => r.id),
       await lastResults(userId),
       id,
-      SESSION_SIZE,
+      size,
     );
   } else if (input.mode === "mixed") {
     // Без subjectId — смешанная тренировка по всем предметам
@@ -150,7 +151,7 @@ export async function createAttempt(
       rows.map((r) => r.id),
       await lastResults(userId),
       id,
-      SESSION_SIZE,
+      size,
     );
   } else if (input.mode === "exam" && input.subjectId) {
     const rows = await db

@@ -28,6 +28,8 @@ const envSchema = z
         .regex(/^([^<>]+<)?[^\s@<>]+@[^\s@<>]+>?$/, "формат: noreply@domain или Имя <noreply@domain>")
         .optional(),
     ),
+    /** Секрет для /api/cron/reminders (Authorization: Bearer). Пусто — маршрут закрыт. Минимум 24 символа. */
+    CRON_SECRET: z.preprocess(empty, z.string().min(24, "минимум 24 символа").optional()),
     /** Публичный адрес сайта, для ссылок в письмах и в админке. */
     APP_URL: z.preprocess(empty, z.url("нужен полный URL, например https://ent.example.kz").optional()),
   })

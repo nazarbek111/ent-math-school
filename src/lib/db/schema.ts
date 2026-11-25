@@ -246,8 +246,26 @@ export const homework = sqliteTable(
     comment: text("comment"),
     dueAt: integer("due_at", { mode: "timestamp_ms" }).notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    /** true — всем ученикам куратора; false — только ученикам из homework_students */
+    allStudents: integer("all_students", { mode: "boolean" }).notNull().default(true),
+    /** Сколько задач (5–20). null — стандартная тренировка (10). */
+    taskCount: integer("task_count"),
   },
   (t) => [index("homework_curator_idx").on(t.curatorId)],
+);
+
+/** Индивидуальная домашка: кому выдана, если allStudents = false. */
+export const homeworkStudents = sqliteTable(
+  "homework_students",
+  {
+    homeworkId: text("homework_id")
+      .notNull()
+      .references(() => homework.id, { onDelete: "cascade" }),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.homeworkId, t.studentId] }), index("homework_students_student_idx").on(t.studentId)],
 );
 
 /** Онлайн-эфир куратора (Zoom / Meet / Telegram). */
@@ -278,10 +296,44 @@ export const notes = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     text: text("text").notNull(),
+    /** Кто написал. Чат двусторонний: получатель — другая сторона пары. */
+    sender: text("sender", { enum: ["curator", "student"] })
+      .notNull()
+      .default("curator"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    /** Когда получатель прочитал сообщение */
     readAt: integer("read_at", { mode: "timestamp_ms" }),
   },
   (t) => [index("notes_student_idx").on(t.studentId)],
+);
+
+export const REMINDER_KINDS = ["homework_24h", "live_1h"] as const;
+
+/**
+ * Напоминание ученику: домашка за сутки до срока (если не сдана) и эфир за час.
+ * Создаёт cron (/api/cron/reminders) — и это всегда, даже без почты: виден в центре уведомлений.
+ * Письмо уходит, только если настроена почта и у ученика подтверждён email (emailedAt — когда ушло).
+ */
+export const reminders = sqliteTable(
+  "reminders",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: REMINDER_KINDS }).notNull(),
+    /** id домашки или эфира */
+    refId: text("ref_id").notNull(),
+    /** Для домашки — тема (null — смешанная); для эфира — название */
+    topicId: text("topic_id"),
+    title: text("title"),
+    url: text("url"),
+    eventAt: integer("event_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    readAt: integer("read_at", { mode: "timestamp_ms" }),
+    emailedAt: integer("emailed_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [uniqueIndex("reminders_uq").on(t.kind, t.refId, t.userId), index("reminders_user_idx").on(t.userId)],
 );
 
 /** Заявка на обучение с главной страницы. Менеджер пишет в WhatsApp. */
