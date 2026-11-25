@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { rateLimit } from "@/lib/rate-limit";
 import { createAttempt } from "@/lib/practice";
 import { resolveReport } from "@/lib/reports";
 import { ADMIN_COOKIE, ensureUser, getUserId, isAdmin, LANG_COOKIE, THEME_COOKIE } from "@/lib/request-context";
@@ -64,6 +65,8 @@ export async function adminLogin(formData: FormData) {
   const expected = process.env.ADMIN_TOKEN;
   const given = String(formData.get("token") ?? "");
   if (!expected || expected.length < 12) redirect("/");
+  // 5 попыток за 15 минут — защита пароля админки от перебора
+  if (!(await rateLimit("admin-login", 5, 15 * 60_000))) redirect("/admin?error=rate");
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) redirect("/admin?error=1");

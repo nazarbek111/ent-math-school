@@ -69,7 +69,7 @@ export async function submitLead(formData: FormData) {
     redirect(`/school?lead=error${plan ? `&plan=${plan}` : ""}#lead`);
   }
   // Не больше 3 заявок с одного номера в час — защита от спама
-  if (!rateLimit(`lead:${parsed.data.phone}`, 3, 60 * 60_000)) redirect(`/school?lead=sent#lead`);
+  if (!(await rateLimit(`lead:${parsed.data.phone}`, 3, 60 * 60_000))) redirect(`/school?lead=sent#lead`);
   await createLead({ ...parsed.data, lang: await getLang() });
   fresh();
   redirect(`/school?lead=sent#lead`);
@@ -163,7 +163,7 @@ export async function sendNoteAction(formData: FormData) {
     .trim()
     .slice(0, 1000);
   if (!text) redirect(`/curator/${studentId}?error=empty#note`);
-  if (!rateLimit(`note:${me.id}`, 30, 60_000)) redirect(`/curator/${studentId}?error=rate#note`);
+  if (!(await rateLimit(`note:${me.id}`, 30, 60_000))) redirect(`/curator/${studentId}?error=rate#note`);
   const ok = await createNote(me.id, studentId, text);
   fresh();
   redirect(ok ? `/curator/${studentId}?sent=1#note` : "/curator");

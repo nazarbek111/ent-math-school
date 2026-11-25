@@ -14,7 +14,7 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "no_session" }, { status: 401 });
-  if (!rateLimit(`report:${userId}`, 15, 60 * 60_000)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  if (!(await rateLimit(`report:${userId}`, 15, 60 * 60_000))) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });

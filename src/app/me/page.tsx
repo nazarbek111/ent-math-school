@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { deleteMyData, linkCurator, logout, unlinkCurator } from "@/app/auth-actions";
+import { deleteMyData, linkCurator, logout, logoutAll, resendVerification, unlinkCurator } from "@/app/auth-actions";
 import { Header } from "@/components/header";
 import { db, schema } from "@/lib/db";
+import { mailEnabled } from "@/lib/mail";
 import { formatDateTime, t } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { markNotesRead, notesForStudent } from "@/lib/school";
@@ -12,7 +13,9 @@ export default async function MePage(props: PageProps<"/me">) {
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/register");
-  const { error, linked, welcome } = await props.searchParams;
+  const { error, linked, welcome, pending, verified, resent } = await props.searchParams;
+  const mail = mailEnabled();
+  const needVerify = mail && !me.emailVerified;
 
   const notes = me.role === "student" ? await notesForStudent(me.id) : [];
   // Открыл профиль — сообщения прочитаны (в списке ниже непрочитанные ещё выделены)
@@ -31,6 +34,18 @@ export default async function MePage(props: PageProps<"/me">) {
           {me.email} · {t(lang, me.role === "curator" ? "roleCurator" : "roleStudent")}
         </p>
         {welcome && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "welcome")}</p>}
+        {verified && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "verifyDone")}</p>}
+        {pending && needVerify && <p className="mt-3 rounded-xl bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "welcomeVerify")}</p>}
+        {needVerify && (
+          <section className="mt-4 rounded-xl bg-pending-tint px-4 py-3 text-sm text-pending">
+            <p>{t(lang, "verifyBanner", { email: me.email ?? "" })}</p>
+            {resent && <p className="mt-2 font-medium">{t(lang, "resentDone")}</p>}
+            {error === "rate" && <p className="mt-2 font-medium">{t(lang, "errRate")}</p>}
+            <form action={resendVerification} className="mt-2">
+              <button className="min-h-11 font-semibold underline underline-offset-4">{t(lang, "resendCta")}</button>
+            </form>
+          </section>
+        )}
 
         {me.role === "curator" ? (
           <section className="card mt-5 p-4">
@@ -54,6 +69,8 @@ export default async function MePage(props: PageProps<"/me">) {
                   <button className="min-h-11 text-sm text-ink-soft underline underline-offset-4">{t(lang, "unlinkCta")}</button>
                 </form>
               </div>
+            ) : needVerify ? (
+              <p className="mt-2 text-sm text-ink-soft">{t(lang, "verifyFirst")}</p>
             ) : (
               <>
                 <p className="mt-2 text-sm text-ink-soft">{t(lang, "noCurator")}</p>
@@ -62,6 +79,7 @@ export default async function MePage(props: PageProps<"/me">) {
                   <button className="btn btn-primary shrink-0">{t(lang, "linkCta")}</button>
                 </form>
                 {error === "bad_code" && <p className="mt-2 text-sm text-bad">{t(lang, "errBadCode")}</p>}
+                {error === "verify_first" && <p className="mt-2 text-sm text-bad">{t(lang, "verifyFirst")}</p>}
               </>
             )}
           </section>
@@ -90,6 +108,10 @@ export default async function MePage(props: PageProps<"/me">) {
 
         <form action={logout} className="mt-4">
           <button className="btn btn-quiet w-full">{t(lang, "logout")}</button>
+        </form>
+        <form action={logoutAll} className="mt-2">
+          <p className="text-center text-xs text-muted">{t(lang, "logoutAllHint")}</p>
+          <button className="btn btn-quiet mt-1 w-full">{t(lang, "logoutAll")}</button>
         </form>
 
         <section className="mt-8 rounded-2xl border border-bad/30 p-4">

@@ -46,6 +46,7 @@ export interface CurrentUser {
   role: Role;
   curatorId: string | null;
   curatorCode: string | null;
+  emailVerified: boolean;
 }
 
 /**
@@ -67,9 +68,19 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       .innerJoin(users, eq(sessions.userId, users.id))
       .where(and(eq(sessions.id, sha256(sid)), gt(sessions.expiresAt, new Date())))
       .limit(1);
-    if (row) {
+    // Отключённый куратор не входит, даже с живой сессией
+    if (row && !row.user.disabledAt) {
       const u = row.user;
-      return { id: u.id, registered: true, name: u.name, email: u.email, role: u.role, curatorId: u.curatorId, curatorCode: u.curatorCode };
+      return {
+        id: u.id,
+        registered: true,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        curatorId: u.curatorId,
+        curatorCode: u.curatorCode,
+        emailVerified: Boolean(u.emailVerifiedAt),
+      };
     }
   }
 
@@ -77,7 +88,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!gid || !UUID_RE.test(gid)) return null;
   const [u] = await db.select().from(users).where(eq(users.id, gid)).limit(1);
   if (u?.email) return null; // это уже аккаунт — без сессии не пускаем
-  return { id: gid, registered: false, name: null, email: null, role: "student", curatorId: null, curatorCode: null };
+  return { id: gid, registered: false, name: null, email: null, role: "student", curatorId: null, curatorCode: null, emailVerified: false };
 });
 
 /** id текущего пользователя (аккаунт или гость). null — если cookie нет или надо войти заново. */

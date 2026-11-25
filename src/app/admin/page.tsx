@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { adminLogin, adminResolveReport } from "@/app/actions";
+import { disableCuratorAction } from "@/app/admin-actions";
+import { InviteForm, ResetForm } from "@/components/admin-forms";
+import { listCurators, listInvites } from "@/lib/accounts";
 import { contentHealth, listOpenReports } from "@/lib/reports";
 import { adminHandleLead } from "@/app/school-actions";
 import { listLeads } from "@/lib/school";
+import { formatDateTime } from "@/lib/i18n";
 import { isAdmin } from "@/lib/request-context";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -37,14 +41,19 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             placeholder="ADMIN_TOKEN"
             className="h-12 w-full rounded-xl border border-rule bg-sheet px-4 text-base"
           />
-          {error && <p className="text-sm text-bad">Неверный пароль.</p>}
+          {error === "rate" ? (
+            <p className="text-sm text-bad">Слишком много попыток. Подождите 15 минут.</p>
+          ) : (
+            error && <p className="text-sm text-bad">Неверный пароль.</p>
+          )}
           <button className="btn btn-primary w-full">Войти</button>
         </form>
       </main>
     );
   }
 
-  const [health, open, leads] = await Promise.all([contentHealth(), listOpenReports(), listLeads()]);
+  const [health, open, leads, invites, curators] = await Promise.all([contentHealth(), listOpenReports(), listLeads(), listInvites(), listCurators()]);
+  const INVITE_STATUS = { active: "активен", used: "использован", expired: "истёк" } as const;
   const subjects = [...new Set(health.rows.map((r) => r.subject))];
 
   return (
@@ -127,6 +136,61 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             ))}
           </ul>
         )}
+      </section>
+
+      <section id="accounts" className="mt-6">
+        <h2 className="font-serif text-xl font-semibold">Инвайты кураторов</h2>
+        <p className="mt-1 text-sm text-ink-soft">Регистрация куратора возможна только по инвайту. Код одноразовый, действует 7 дней.</p>
+        <div className="card mt-2 p-4">
+          <InviteForm />
+        </div>
+        {invites.length > 0 && (
+          <ul className="card mt-2 divide-y divide-rule text-sm">
+            {invites.map((i) => (
+              <li key={i.id} className="flex flex-wrap justify-between gap-2 px-4 py-2">
+                <span className="text-muted">создан {formatDateTime(i.createdAt.getTime(), "ru")}</span>
+                <span className={i.status === "active" ? "text-good" : "text-muted"}>{INVITE_STATUS[i.status]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="font-serif text-xl font-semibold">Сброс пароля</h2>
+        <p className="mt-1 text-sm text-ink-soft">Одноразовая ссылка для тех, кто забыл пароль. Передай её человеку лично.</p>
+        <div className="card mt-2 p-4">
+          <ResetForm />
+        </div>
+      </section>
+
+      <section id="curators" className="mt-6">
+        <h2 className="font-serif text-xl font-semibold">Кураторы ({curators.length})</h2>
+        {curators.length === 0 ? (
+          <p className="mt-2 text-ink-soft">Кураторов пока нет.</p>
+        ) : (
+          <ul className="card mt-2 divide-y divide-rule text-sm">
+            {curators.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="min-w-0 flex-1 basis-56">
+                  <span className="block font-semibold">{c.name ?? "без имени"}</span>
+                  <span className="text-muted">
+                    {c.email}, учеников: {c.students}
+                  </span>
+                </span>
+                {c.disabledAt ? (
+                  <span className="text-bad">отключён</span>
+                ) : (
+                  <form action={disableCuratorAction}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button className="btn btn-quiet min-h-10 text-sm text-bad">Отключить</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-xs text-muted">Отключение: вход закрыт, ученики отвязываются, данные сохраняются.</p>
       </section>
 
       <section className="mt-6 pb-10">

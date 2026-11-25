@@ -11,6 +11,8 @@ interface Labels {
   yes: string;
   no: string;
   parent: string;
+  invite: string;
+  inviteHint: string;
 }
 
 /** Роль и возраст: поле кода куратора — только ученику, согласие родителя — только до 18. */
@@ -41,6 +43,14 @@ export function RoleFields({ labels }: { labels: Labels }) {
         <label className="block">
           <span className="label">{labels.code}</span>
           <input name="curatorCode" autoComplete="off" maxLength={20} className="field uppercase" placeholder="K7P2QX" />
+        </label>
+      )}
+
+      {role === "curator" && (
+        <label className="block">
+          <span className="label">{labels.invite}</span>
+          <input name="inviteCode" required autoComplete="off" maxLength={20} className="field uppercase" placeholder="ABCDE-FGHJK" />
+          <span className="mt-1 block text-sm text-ink-soft">{labels.inviteHint}</span>
         </label>
       )}
 

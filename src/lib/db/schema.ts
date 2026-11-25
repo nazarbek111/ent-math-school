@@ -93,6 +93,10 @@ export const users = sqliteTable(
     consentAt: integer("consent_at", { mode: "timestamp_ms" }),
     /** Ученик младше 18: согласие дал родитель / законный представитель */
     parentConsent: integer("parent_consent", { mode: "boolean" }).notNull().default(false),
+    /** Email подтверждён (ссылка из письма). Требуется для привязки к куратору, только если почта настроена. */
+    emailVerifiedAt: integer("email_verified_at", { mode: "timestamp_ms" }),
+    /** Куратор отключён админом: входа нет, ученики отвязаны, данные сохранены. */
+    disabledAt: integer("disabled_at", { mode: "timestamp_ms" }),
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email), uniqueIndex("users_curator_code_uq").on(t.curatorCode), index("users_curator_idx").on(t.curatorId)],
 );
@@ -290,4 +294,45 @@ export const leads = sqliteTable("leads", {
   lang: text("lang", { enum: ["ru", "kz"] }).notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   handledAt: integer("handled_at", { mode: "timestamp_ms" }),
+});
+
+// ---------- аккаунты и безопасность ----------
+
+/**
+ * Инвайт куратора: создаёт админ, одноразовый, 7 дней.
+ * В базе — только SHA-256 от кода (сам код показывается админу один раз).
+ */
+export const invites = sqliteTable("invites", {
+  codeHash: text("code_hash").primaryKey(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  usedByUserId: text("used_by_user_id"),
+});
+
+export const AUTH_TOKEN_KINDS = ["reset", "verify"] as const;
+export type AuthTokenKind = (typeof AUTH_TOKEN_KINDS)[number];
+
+/** Одноразовые ссылки: сброс пароля и подтверждение email. В базе — SHA-256 токена. */
+export const authTokens = sqliteTable(
+  "auth_tokens",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: AUTH_TOKEN_KINDS }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("auth_tokens_user_idx").on(t.userId)],
+);
+
+/** Счётчик запросов (окно по времени). Общий для всех инстансов сервера. */
+export const rateLimits = sqliteTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  /** Конец окна, мс от эпохи */
+  resetAt: integer("reset_at").notNull(),
 });

@@ -12,7 +12,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/attempts/[i
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "no_session" }, { status: 401 });
   // ИИ стоит денег: не больше 10 объяснений в минуту на человека
-  if (!rateLimit(`ai:${userId}`, 10, 60_000)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  if (!(await rateLimit(`ai:${userId}`, 10, 60_000))) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });

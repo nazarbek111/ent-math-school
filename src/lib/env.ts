@@ -1,0 +1,59 @@
+import { z } from "zod";
+
+/** Пустая строка в .env (KEY=) считается «не задано». */
+const empty = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+const optStr = z.preprocess(empty, z.string().optional());
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).optional(),
+    DATABASE_URL: optStr,
+    DATABASE_AUTH_TOKEN: optStr,
+    CONTENT_MIN_STATUS: z.preprocess(empty, z.enum(["draft", "reviewed", "published"]).optional()),
+    ADMIN_TOKEN: z.preprocess(empty, z.string().min(12, "минимум 12 символов").optional()),
+    AI_API_KEY: optStr,
+    AI_MODEL: optStr,
+    AI_BASE_URL: z.preprocess(empty, z.url("нужен полный URL, например https://api.openai.com/v1").optional()),
+    /** Почта — необязательна. Без ключа сброс пароля только через админку. */
+    RESEND_API_KEY: optStr,
+    RESEND_FROM: z.preprocess(
+      empty,
+      z
+        .string()
+        .regex(/^([^<>]+<)?[^\s@<>]+@[^\s@<>]+>?$/, "формат: noreply@domain или Имя <noreply@domain>")
+        .optional(),
+    ),
+    /** Публичный адрес сайта, для ссылок в письмах и в админке. */
+    APP_URL: z.preprocess(empty, z.url("нужен полный URL, например https://ent.example.kz").optional()),
+  })
+  .superRefine((e, ctx) => {
+    if (e.RESEND_API_KEY && !e.RESEND_FROM) {
+      ctx.addIssue({ code: "custom", path: ["RESEND_FROM"], message: "обязателен, если задан RESEND_API_KEY" });
+    }
+    if (e.RESEND_API_KEY && !e.APP_URL) {
+      ctx.addIssue({ code: "custom", path: ["APP_URL"], message: "обязателен, если задан RESEND_API_KEY (нужен для ссылок в письмах)" });
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Чистая проверка (без побочных эффектов) — удобно для тестов. */
+export function parseEnv(source: Record<string, string | undefined>): { ok: true; env: Env } | { ok: false; errors: string[] } {
+  const r = envSchema.safeParse(source);
+  if (r.success) return { ok: true, env: r.data };
+  return {
+    ok: false,
+    errors: r.error.issues.map((i) => `${i.path.join(".") || "env"}: ${i.message}`),
+  };
+}
+
+let cached: Env | null = null;
+
+/** Проверенные переменные окружения. При ошибке кидает понятное сообщение со списком проблем. */
+export function getEnv(): Env {
+  if (cached) return cached;
+  const r = parseEnv(process.env as Record<string, string | undefined>);
+  if (!r.ok) throw new Error(`Неверные переменные окружения (.env):\n  - ${r.errors.join("\n  - ")}`);
+  cached = r.env;
+  return cached;
+}

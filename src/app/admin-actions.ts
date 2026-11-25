@@ -1,0 +1,51 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { createInvite, disableCurator, issueAuthToken } from "@/lib/accounts";
+import { db, schema } from "@/lib/db";
+import { publicUrl } from "@/lib/mail";
+import { isAdmin } from "@/lib/request-context";
+
+export type InviteState = { code?: string; expiresAt?: string; error?: string } | null;
+export type ResetState = { link?: string; email?: string; error?: string } | null;
+
+/** Админка работает только по ADMIN_TOKEN (cookie), поэтому каждое действие проверяет его заново. */
+async function requireAdmin() {
+  if (!(await isAdmin())) redirect("/admin");
+}
+
+/** Инвайт куратора. Код показывается один раз — в базе только хэш. */
+export async function createInviteAction(_prev: InviteState, _formData: FormData): Promise<InviteState> {
+  if (!(await isAdmin())) return { error: "Нет доступа: войдите в админку заново." };
+  const { code, expiresAt } = await createInvite();
+  revalidatePath("/admin");
+  return { code, expiresAt: expiresAt.toISOString() };
+}
+
+/**
+ * Одноразовая ссылка сброса пароля для ученика или куратора — когда почта не подключена.
+ * Ссылка показывается админу один раз, передаёт её ученик лично.
+ */
+export async function createResetLinkAction(_prev: ResetState, formData: FormData): Promise<ResetState> {
+  if (!(await isAdmin())) return { error: "Нет доступа: войдите в админку заново." };
+  const email = String(formData.get("email") ?? "")
+    .toLowerCase()
+    .trim()
+    .slice(0, 120);
+  if (!email) return { error: "Укажи email." };
+  const [u] = await db.select({ id: schema.users.id, disabledAt: schema.users.disabledAt }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
+  if (!u) return { error: "Аккаунт с таким email не найден." };
+  if (u.disabledAt) return { error: "Аккаунт отключён." };
+  const token = await issueAuthToken(u.id, "reset");
+  return { email, link: publicUrl(`/reset?token=${token}`) };
+}
+
+export async function disableCuratorAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "").slice(0, 64);
+  if (id) await disableCurator(id);
+  revalidatePath("/admin");
+  redirect("/admin#curators");
+}

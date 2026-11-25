@@ -11,6 +11,7 @@ const ERRORS: Record<string, DictKey> = {
   bad_code: "errBadCode",
   parent: "errParent",
   curator_adult: "errCuratorAdult",
+  bad_invite: "errBadInvite",
 };
 
 export default async function RegisterPage(props: PageProps<"/register">) {
@@ -49,6 +50,8 @@ export default async function RegisterPage(props: PageProps<"/register">) {
               yes: t(lang, "yes"),
               no: t(lang, "no"),
               parent: t(lang, "parentConsentLabel"),
+              invite: t(lang, "fieldInvite"),
+              inviteHint: t(lang, "inviteHint"),
             }}
           />
 
