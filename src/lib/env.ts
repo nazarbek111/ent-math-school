@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Минимальная длина ADMIN_TOKEN — единый порог для проверки env, админки и входа. */
+export const ADMIN_TOKEN_MIN = 24;
+
 /** Пустая строка в .env (KEY=) считается «не задано». */
 const empty = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const optStr = z.preprocess(empty, z.string().optional());
@@ -10,7 +13,9 @@ const envSchema = z
     DATABASE_URL: optStr,
     DATABASE_AUTH_TOKEN: optStr,
     CONTENT_MIN_STATUS: z.preprocess(empty, z.enum(["draft", "reviewed", "published"]).optional()),
-    ADMIN_TOKEN: z.preprocess(empty, z.string().min(12, "минимум 12 символов").optional()),
+    ADMIN_TOKEN: z.preprocess(empty, z.string().min(ADMIN_TOKEN_MIN, `минимум ${ADMIN_TOKEN_MIN} символов`).optional()),
+    /** 1 — сервер стоит за своим прокси (Caddy), который перезаписывает X-Forwarded-For. Иначе заголовку не верим. */
+    TRUST_PROXY: z.preprocess(empty, z.enum(["0", "1"]).optional()),
     AI_API_KEY: optStr,
     AI_MODEL: optStr,
     AI_BASE_URL: z.preprocess(empty, z.url("нужен полный URL, например https://api.openai.com/v1").optional()),

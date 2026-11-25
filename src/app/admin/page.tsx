@@ -4,6 +4,7 @@ import { adminLogin, adminResolveReport } from "@/app/actions";
 import { disableCuratorAction } from "@/app/admin-actions";
 import { InviteForm, ResetForm } from "@/components/admin-forms";
 import { listCurators, listInvites } from "@/lib/accounts";
+import { ADMIN_TOKEN_MIN } from "@/lib/env";
 import { contentHealth, listOpenReports } from "@/lib/reports";
 import { adminHandleLead } from "@/app/school-actions";
 import { listLeads } from "@/lib/school";
@@ -26,7 +27,7 @@ const LEAD_PLAN: Record<string, string> = { starter: "Самостоятельн
 
 export default async function AdminPage(props: PageProps<"/admin">) {
   const token = process.env.ADMIN_TOKEN;
-  if (!token || token.length < 12) notFound();
+  if (!token || token.length < ADMIN_TOKEN_MIN) notFound();
   const { error } = await props.searchParams;
 
   if (!(await isAdmin())) {

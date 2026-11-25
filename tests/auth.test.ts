@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "../src/lib/env";
+import { ADMIN_TOKEN_MIN, parseEnv } from "../src/lib/env";
+import { clientKey } from "../src/lib/client-ip";
 import { hashToken, isUsable, newInviteCode, newToken, normalizeInviteCode } from "../src/lib/secrets";
 
 describe("parseEnv (проверка .env при старте)", () => {
@@ -12,10 +13,20 @@ describe("parseEnv (проверка .env при старте)", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("ADMIN_TOKEN короче 12 символов — понятная ошибка", () => {
-    const r = parseEnv({ ADMIN_TOKEN: "short" });
+  it("ADMIN_TOKEN короче 24 символов — понятная ошибка", () => {
+    expect(ADMIN_TOKEN_MIN).toBe(24);
+    const r = parseEnv({ ADMIN_TOKEN: "x".repeat(23) });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.join(" ")).toMatch(/ADMIN_TOKEN.*12/);
+    if (!r.ok) expect(r.errors.join(" ")).toMatch(/ADMIN_TOKEN.*24/);
+  });
+
+  it("ADMIN_TOKEN из 24 символов — проходит", () => {
+    expect(parseEnv({ ADMIN_TOKEN: "x".repeat(24) }).ok).toBe(true);
+  });
+
+  it("TRUST_PROXY: только 0 или 1", () => {
+    expect(parseEnv({ TRUST_PROXY: "1" }).ok).toBe(true);
+    expect(parseEnv({ TRUST_PROXY: "true" }).ok).toBe(false);
   });
 
   it("неверный AI_BASE_URL — ошибка с именем переменной", () => {

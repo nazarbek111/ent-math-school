@@ -5,6 +5,8 @@ import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getEnv, ADMIN_TOKEN_MIN } from "@/lib/env";
+import { clientKey } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAttempt } from "@/lib/practice";
 import { resolveReport } from "@/lib/reports";
@@ -64,12 +66,12 @@ export async function startAttempt(formData: FormData) {
 export async function adminLogin(formData: FormData) {
   const expected = process.env.ADMIN_TOKEN;
   const given = String(formData.get("token") ?? "");
-  if (!expected || expected.length < 12) redirect("/");
+  if (!expected || expected.length < ADMIN_TOKEN_MIN) redirect("/");
   // Два счётчика. По IP: 5 попыток за 15 минут — основная защита от перебора.
   // Общий мягкий: 50 за 15 минут — на случай распределённого перебора.
   // Чужой перебор с других IP не блокирует админа, пока не исчерпан общий лимит.
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "unknown").split(",")[0].trim().slice(0, 64) || "unknown";
+  // Без TRUST_PROXY=1 заголовкам не верим: все попытки идут одним ключом "direct"
+  const ip = clientKey(await headers(), getEnv().TRUST_PROXY === "1");
   if (!(await rateLimit(`admin-login:ip:${ip}`, 5, 15 * 60_000))) redirect("/admin?error=rate");
   if (!(await rateLimit("admin-login:all", 50, 15 * 60_000))) redirect("/admin?error=rate");
   const a = Buffer.from(given);

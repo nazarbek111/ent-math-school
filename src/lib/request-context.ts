@@ -7,6 +7,7 @@ import { sha256 } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import type { Role } from "@/lib/db/schema";
 import { DEFAULT_LANG, type Lang } from "@/lib/i18n";
+import { ADMIN_TOKEN_MIN } from "@/lib/env";
 
 export const GUEST_COOKIE = "gid";
 export const SESSION_COOKIE = "sid";
@@ -21,11 +22,11 @@ export async function getTheme(): Promise<Theme> {
   return v === "light" || v === "dark" ? v : "system";
 }
 
-/** Админка включается только если задан ADMIN_TOKEN (≥ 12 символов) и cookie совпадает с ним. */
+/** Админка включается только если задан ADMIN_TOKEN (≥ ADMIN_TOKEN_MIN символов) и cookie совпадает с ним. */
 export async function isAdmin(): Promise<boolean> {
   const expected = process.env.ADMIN_TOKEN;
   const given = (await cookies()).get(ADMIN_COOKIE)?.value;
-  if (!expected || expected.length < 12 || !given) return false;
+  if (!expected || expected.length < ADMIN_TOKEN_MIN || !given) return false;
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
