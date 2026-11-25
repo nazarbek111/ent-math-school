@@ -3,6 +3,7 @@ import { z } from "zod";
 import { explainMistake } from "@/lib/ai";
 import { rateLimit } from "@/lib/rate-limit";
 import { getLang, getUserId } from "@/lib/request-context";
+import { mathToHtml } from "@/lib/math";
 
 const bodySchema = z.object({ questionId: z.string().min(1).max(64) });
 const STATUS = { disabled: 503, not_found: 404, not_answered: 409, upstream: 502, plan_required: 402, unsupported: 400 } as const;
@@ -19,5 +20,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/attempts/[i
 
   const r = await explainMistake(id, userId, parsed.data.questionId, await getLang());
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: STATUS[r.error] });
-  return NextResponse.json(r);
+  // формулы в ответе ИИ — готовой разметкой (тот же рендер, что и в уроках)
+  return NextResponse.json({ ...r, html: mathToHtml(r.text) });
 }

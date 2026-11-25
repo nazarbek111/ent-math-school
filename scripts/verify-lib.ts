@@ -128,8 +128,25 @@ export function evalExpr(src: string, vars: Record<string, number> = {}): number
  * «−», «–», запятая как десятичный разделитель, проценты, √ (с числом или в скобках), π, ², ³,
  * неявное умножение (2√3, 6π). Возвращает null, если это не число и не выражение (например, «x = 3», «(−2; 2)»).
  */
+/** Варианты хранятся с TeX-разметкой ($\\sqrt{2}/2$): переводим в обычную запись для калькулятора. */
+export function latexToPlain(text: string): string {
+  let s = text.replace(/\$/g, "");
+  for (let i = 0; i < 3; i++) s = s.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
+  return s
+    .replace(/\\sqrt\{([^{}]*)\}/g, "sqrt($1)")
+    .replace(/\^\{\\circ\}|\\circ/g, "")
+    .replace(/\\%/g, "%")
+    .replace(/\\cdot|\\times/g, "·")
+    .replace(/\\pi/g, "π")
+    .replace(/\^\{([^{}]*)\}/g, "^($1)")
+    .replace(/\\operatorname\{([^{}]*)\}/g, "$1")
+    .replace(/\\left|\\right|\\[, ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function parseOptionExpr(text: string): number | null {
-  let s = text.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, ".").replace(/[°%]/g, "").replace(/·/g, "*");
+  let s = latexToPlain(text).replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, ".").replace(/[°%]/g, "").replace(/·/g, "*");
   // верхние индексы: ⁻² → ^(-2), ⁵ → ^(5)
   s = s.replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => {
     const neg = m.startsWith("⁻");

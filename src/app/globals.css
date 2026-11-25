@@ -2,6 +2,7 @@
 @import "@fontsource-variable/golos-text/wght.css";
 @import "@fontsource-variable/literata/wght.css";
 @import "@fontsource-variable/caveat/wght.css";
+@import "katex/dist/katex.min.css";
 
 /*
   Школьная тетрадь в клетку: синяя шариковая ручка ученика (--law) и красная ручка куратора (--pen).

@@ -8,6 +8,8 @@ import { t } from "@/lib/i18n";
 import { formulas, getLesson } from "@/lib/reference-data";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { getCourse, isLessonRead } from "@/lib/school";
+import { RichText } from "@/components/rich-text";
+import { mathToHtml } from "@/lib/math";
 
 export default async function LessonPage(props: PageProps<"/course/[topic]">) {
   const { topic } = await props.params;
@@ -40,7 +42,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
             <div className="mt-3 space-y-3 text-[1.05rem] leading-[1.75]">
               {lesson.theory.map((p, i) => (
                 <p key={i} className="max-w-[68ch]">
-                  {tx(p)}
+                  <RichText html={mathToHtml(tx(p))} />
                 </p>
               ))}
             </div>
@@ -53,7 +55,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
                 {lessonFormulas.map((f) => (
                   <li key={f.id} className="px-4 py-3">
                     <span className="block text-sm text-muted">{lang === "kz" ? f.termKz : f.termRu}</span>
-                    <span className="mt-0.5 block font-serif text-lg">{lang === "kz" ? f.defKz : f.defRu}</span>
+                    <RichText html={mathToHtml(lang === "kz" ? f.defKz : f.defRu)} className="mt-0.5 block font-serif text-lg" />
                   </li>
                 ))}
               </ul>
@@ -65,17 +67,17 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
             <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonExample")}</h2>
             <div className="graph-paper notebook-margin mt-3 overflow-hidden rounded-2xl border border-rule">
               <div className="py-4 pr-4 pl-16">
-                <p className="font-semibold leading-[1.6]">{tx(lesson.example.problem)}</p>
+                <RichText as="p" html={mathToHtml(tx(lesson.example.problem))} className="block font-semibold leading-[1.6]" />
                 <ol className="mt-3 space-y-2 font-serif leading-[1.6]">
                   {lesson.example.steps.map((st, i) => (
                     <li key={i} className="relative">
                       <span className="absolute -left-10 w-6 text-right text-sm text-muted tabular-nums">{i + 1}</span>
-                      {tx(st)}
+                      <RichText html={mathToHtml(tx(st))} />
                     </li>
                   ))}
                 </ol>
                 <p className="mt-4 flex flex-wrap items-center gap-2 font-semibold">
-                  {t(lang, "lessonAnswer")}: <span className="font-serif">{tx(lesson.example.answer)}</span>
+                  {t(lang, "lessonAnswer")}: <RichText html={mathToHtml(tx(lesson.example.answer))} className="font-serif" />
                   <svg viewBox="0 0 40 28" className="h-6 w-9 text-pen" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M3 15 L14 25 L37 3" />
                   </svg>
@@ -93,7 +95,9 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
                     <span className="pen-note mt-[-2px] shrink-0 text-2xl leading-none" aria-hidden>
                       ✗
                     </span>
-                    <span>{tx(m)}</span>
+                    <span>
+                      <RichText html={mathToHtml(tx(m))} />
+                    </span>
                   </li>
                 ))}
               </ul>

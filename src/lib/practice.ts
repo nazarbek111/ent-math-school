@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNull, lte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { visibleStatuses } from "@/lib/content-status";
 import { pick, type Lang } from "@/lib/i18n";
+import { mathToHtml } from "@/lib/math";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
@@ -237,7 +238,10 @@ export async function createAttempt(
 
 export interface OptionView {
   id: string;
+  /** Простой текст без разметки: для <option> и подписей */
   text: string;
+  /** Готовая HTML-разметка (формулы отрендерены на сервере) */
+  textHtml: string;
 }
 
 export interface FeedbackView {
@@ -249,7 +253,7 @@ export interface FeedbackView {
   /** Только matching: что выбрал ученик и какие пары верные (left id → right id) */
   selectedPairs: Record<string, string>;
   correctPairs: Record<string, string>;
-  explanation: string;
+  explanationHtml: string;
   explanationFallback: boolean;
   source: {
     title: string;
@@ -267,9 +271,11 @@ export interface QuestionView {
   topicId: string;
   topicName: string;
   /** Условие группы «по контексту» (таблица, текст); null для обычных заданий */
-  stimulus: string | null;
+  /** HTML: условие группы «по контексту» */
+  stimulusHtml: string | null;
   contextId: string | null;
-  prompt: string;
+  /** HTML: текст задания */
+  promptHtml: string;
   promptFallback: boolean;
   options: OptionView[];
   /** Только matching: левая колонка (строки) и перемешанная правая (варианты). Без верных пар. */
@@ -336,7 +342,7 @@ function buildFeedback(
     selectedPairs: sel.pairs,
     correctPairs: q.type === "matching" ? correctPairsOf(opts) : {},
     correctIds: q.type === "matching" ? [] : opts.filter((o) => o.isCorrect).map((o) => o.id),
-    explanation: expl.text,
+    explanationHtml: mathToHtml(expl.text),
     explanationFallback: expl.fallback,
     source: {
       title: q.sourceTitle,
@@ -369,18 +375,18 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
     const ans = aRows.find((r) => r.questionId === qid);
     const topic = tRows.find((tp) => tp.id === q.topicId);
     const prompt = pick(lang, q.promptRu, q.promptKz);
-    const stimulus = q.stimulusRu ? pick(lang, q.stimulusRu, q.stimulusKz).text : null;
+    const stimulus = q.stimulusRu ? mathToHtml(pick(lang, q.stimulusRu, q.stimulusKz).text) : null;
     // Правые варианты matching перемешиваем; верные пары в представление не попадают
     const isMatching = q.type === "matching";
-    const toView = (o: (typeof opts)[number]) => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text });
+    const toView = (o: (typeof opts)[number]): OptionView => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text.replace(/\$/g, ""), textHtml: mathToHtml(pick(lang, o.textRu, o.textKz).text) });
     views.push({
       id: q.id,
       type: q.type,
       topicId: q.topicId,
       topicName: topic ? (lang === "kz" ? topic.nameKz : topic.nameRu) : "",
-      stimulus,
+      stimulusHtml: stimulus,
       contextId: q.contextId,
-      prompt: prompt.text,
+      promptHtml: mathToHtml(prompt.text),
       promptFallback: prompt.fallback,
       options: isMatching ? [] : seededShuffle(opts, a.id + qid).map(toView),
       left: isMatching ? opts.filter((o) => o.pairRole === "left").map(toView) : [],

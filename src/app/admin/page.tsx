@@ -13,6 +13,8 @@ import { examCompositionReport } from "@/lib/practice";
 import { isAdmin } from "@/lib/request-context";
 import { endingSoon } from "@/lib/subscriptions";
 import { PLAN_IDS } from "@/lib/plans";
+import { RichText } from "@/components/rich-text";
+import { mathToHtml } from "@/lib/math";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -107,7 +109,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             {health.hot.map((h) => (
               <li key={h.questionId} className="flex justify-between gap-3 px-4 py-2">
                 <span>
-                  <code className="text-muted">{h.questionId}</code> {h.prompt}
+                  <code className="text-muted">{h.questionId}</code> <RichText html={mathToHtml(h.prompt)} />
                 </span>
                 <b className="tabular-nums">{h.n}</b>
               </li>
@@ -265,7 +267,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
                     {r.subject}, {r.createdAt.toLocaleString("ru-RU", { timeZone: "Asia/Almaty" })}
                   </span>
                 </div>
-                <p className="mt-2 font-medium">{r.prompt}</p>
+                <RichText as="p" html={mathToHtml(r.prompt)} className="mt-2 block font-medium" />
                 <p className="mt-1 text-muted">
                   <code>{r.questionId}</code>
                 </p>

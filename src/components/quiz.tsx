@@ -8,6 +8,7 @@ import { AiExplain } from "./ai-explain";
 import { MatchingInput } from "./matching-input";
 import { ReportButton } from "./report-button";
 import { SourceNote } from "./source-note";
+import { RichText } from "./rich-text";
 
 type SubmitResponse = { ok: true; feedback: FeedbackView; finished: boolean } | { error: string };
 
@@ -91,13 +92,13 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
         <span className="truncate text-right">{q.topicName}</span>
       </div>
 
-      {q.stimulus && (
+      {q.stimulusHtml && (
         <div className="card mt-4 p-4">
           <p className="text-sm text-muted">{t(lang, "stimulusLabel")}</p>
-          <p className="mt-1 leading-relaxed whitespace-pre-line">{q.stimulus}</p>
+          <RichText as="p" html={q.stimulusHtml} className="mt-1 leading-relaxed whitespace-pre-line" />
         </div>
       )}
-      <h1 className="mt-4 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl">{q.prompt}</h1>
+      <RichText as="h1" html={q.promptHtml} className="mt-4 block font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl" />
       {q.promptFallback && <p className="mt-2 text-sm text-pending">{t(lang, "translationMissing")}</p>}
       <p className="mt-2 text-sm text-muted">{t(lang, isMatching ? "chooseMatch" : q.type === "single" ? "chooseOne" : "chooseMany")}</p>
 
@@ -142,7 +143,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
                 >
                   {isSel && <span className={`bg-sheet ${q.type === "single" ? "h-2 w-2 rounded-full" : "h-2.5 w-2.5 rounded-[2px]"}`} />}
                 </span>
-                <span className="flex-1">{o.text}</span>
+                <RichText html={o.textHtml} className="flex-1" />
                 {fb && isRight && <span className="text-sm font-semibold text-good">✓</span>}
                 {fb && isSel && !isRight && <span className="text-sm font-semibold text-bad">✕</span>}
               </button>
@@ -164,7 +165,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
               {fb.points} / {fb.maxPoints} {t(lang, "points")}
             </span>
           </div>
-          <p className="mt-3 max-w-[65ch] leading-relaxed">{fb.explanation}</p>
+          <RichText as="p" html={fb.explanationHtml} className="mt-3 block max-w-[65ch] leading-relaxed" />
           {fb.explanationFallback && <p className="mt-2 text-sm text-pending">{t(lang, "translationMissing")}</p>}
           {verdict !== "correct" && !isMatching && (
             <AiExplain key={`ai-${q.id}`} attemptId={view.id} questionId={q.id} topicId={q.topicId} lang={lang} />
