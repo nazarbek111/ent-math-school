@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import type { AttemptView, FeedbackView, QuestionView } from "@/lib/practice";
 import { t, type Lang } from "@/lib/i18n";
 import { AiExplain } from "./ai-explain";
+import { MatchingInput } from "./matching-input";
 import { ReportButton } from "./report-button";
 import { SourceNote } from "./source-note";
 
@@ -23,6 +24,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
   const firstOpen = questions.findIndex((q) => !q.feedback);
   const [index, setIndex] = useState(firstOpen === -1 ? questions.length - 1 : firstOpen);
   const [selected, setSelected] = useState<string[]>([]);
+  const [pairs, setPairs] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
@@ -30,6 +32,9 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
   const q = questions[index];
   const fb = q.feedback;
   const allDone = useMemo(() => questions.every((x) => x.feedback), [questions]);
+  const isMatching = q.type === "matching";
+  // Соответствие: все строки должны быть заполнены, иначе не проверяем
+  const hasAnswer = isMatching ? q.left.length > 0 && Object.keys(pairs).length === q.left.length : selected.length > 0;
 
   function toggle(id: string) {
     if (fb) return;
@@ -38,14 +43,14 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
   }
 
   async function check() {
-    if (!selected.length || pending) return;
+    if (!hasAnswer || pending) return;
     setPending(true);
     setError(null);
     try {
       const res = await fetch(`/api/attempts/${view.id}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questionId: q.id, optionIds: selected }),
+        body: JSON.stringify(isMatching ? { questionId: q.id, pairs } : { questionId: q.id, optionIds: selected }),
       });
       const data = (await res.json()) as SubmitResponse;
       if (res.status === 429) return setError(t(lang, "errorRate"));
@@ -65,6 +70,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
 
   function next() {
     setSelected([]);
+    setPairs({});
     setError(null);
     setIndex((i) => Math.min(i + 1, questions.length - 1));
     window.scrollTo({ top: 0 });
@@ -84,11 +90,29 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
         <span className="truncate text-right">{q.topicName}</span>
       </div>
 
+      {q.stimulus && (
+        <div className="card mt-4 p-4">
+          <p className="text-sm text-muted">{t(lang, "stimulusLabel")}</p>
+          <p className="mt-1 leading-relaxed whitespace-pre-line">{q.stimulus}</p>
+        </div>
+      )}
       <h1 className="mt-4 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl">{q.prompt}</h1>
       {q.promptFallback && <p className="mt-2 text-sm text-pending">{t(lang, "translationMissing")}</p>}
-      <p className="mt-2 text-sm text-muted">{t(lang, q.type === "single" ? "chooseOne" : "chooseMany")}</p>
+      <p className="mt-2 text-sm text-muted">{t(lang, isMatching ? "chooseMatch" : q.type === "single" ? "chooseOne" : "chooseMany")}</p>
 
-      <ul className="mt-4 space-y-2.5" role={q.type === "single" ? "radiogroup" : "group"}>
+      {isMatching && (
+        <MatchingInput
+          left={q.left}
+          right={q.right}
+          value={fb ? fb.selectedPairs : pairs}
+          onChange={setPairs}
+          disabled={!!fb}
+          feedback={fb ? { selectedPairs: fb.selectedPairs, correctPairs: fb.correctPairs } : null}
+          lang={lang}
+        />
+      )}
+
+      <ul className={`mt-4 space-y-2.5 ${isMatching ? "hidden" : ""}`} role={q.type === "single" ? "radiogroup" : "group"}>
         {q.options.map((o) => {
           const isSel = fb ? fb.selectedIds.includes(o.id) : selected.includes(o.id);
           const isRight = fb?.correctIds.includes(o.id);
@@ -138,7 +162,9 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
           </div>
           <p className="mt-3 max-w-[65ch] leading-relaxed">{fb.explanation}</p>
           {fb.explanationFallback && <p className="mt-2 text-sm text-pending">{t(lang, "translationMissing")}</p>}
-          {verdict !== "correct" && <AiExplain key={`ai-${q.id}`} attemptId={view.id} questionId={q.id} topicId={q.topicId} lang={lang} />}
+          {verdict !== "correct" && !isMatching && (
+            <AiExplain key={`ai-${q.id}`} attemptId={view.id} questionId={q.id} topicId={q.topicId} lang={lang} />
+          )}
           <SourceNote source={fb.source} lang={lang} />
           <ReportButton key={q.id} questionId={q.id} lang={lang} />
         </div>
@@ -153,7 +179,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
       <div className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper/95 px-4 py-3 backdrop-blur sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
         <div className="mx-auto max-w-2xl">
           {!fb ? (
-            <button className="btn btn-primary w-full" onClick={check} disabled={!selected.length || pending}>
+            <button className="btn btn-primary w-full" onClick={check} disabled={!hasAnswer || pending}>
               {t(lang, "check")}
             </button>
           ) : allDone ? (

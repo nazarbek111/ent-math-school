@@ -31,9 +31,13 @@ export const questions = sqliteTable(
     topicId: text("topic_id")
       .notNull()
       .references(() => topics.id),
-    /** single — один ответ, multiple — один или несколько (как на ЕНТ) */
-    type: text("type", { enum: ["single", "multiple"] }).notNull(),
+    /** single — один ответ, multiple — один или несколько, matching — соответствие пар (как на ЕНТ) */
+    type: text("type", { enum: ["single", "multiple", "matching"] }).notNull(),
     difficulty: integer("difficulty").notNull().default(2),
+    /** Группа «по контексту»: общий id и текст условия (копируется в каждое задание группы) */
+    contextId: text("context_id"),
+    stimulusRu: text("stimulus_ru"),
+    stimulusKz: text("stimulus_kz"),
     promptRu: text("prompt_ru").notNull(),
     promptKz: text("prompt_kz"),
     explanationRu: text("explanation_ru").notNull(),
@@ -63,6 +67,10 @@ export const options = sqliteTable(
     textKz: text("text_kz"),
     isCorrect: integer("is_correct", { mode: "boolean" }).notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** Для matching: left — строка с вопросом, right — вариант справа */
+    pairRole: text("pair_role", { enum: ["left", "right"] }),
+    /** Для matching у строки left: id правого варианта, который для неё верный */
+    matchOf: text("match_of"),
   },
   (t) => [index("options_question_idx").on(t.questionId)],
 );

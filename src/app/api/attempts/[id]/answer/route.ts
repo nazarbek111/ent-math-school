@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { submitAnswer } from "@/lib/practice";
+import { submitAnswer, type Answer } from "@/lib/practice";
 import { rateLimit } from "@/lib/rate-limit";
 import { getUserId, getLang } from "@/lib/request-context";
 
-const bodySchema = z.object({
-  questionId: z.string().min(1).max(64),
-  optionIds: z.array(z.uuid()).min(1).max(8),
-});
+/** Либо optionIds (single/multiple), либо pairs (matching: левая строка → правый вариант) */
+const bodySchema = z
+  .object({
+    questionId: z.string().min(1).max(64),
+    optionIds: z.array(z.uuid()).max(8).optional(),
+    pairs: z.record(z.uuid(), z.uuid()).optional(),
+  })
+  .refine((b) => (b.optionIds?.length ?? 0) > 0 || (b.pairs !== undefined && Object.keys(b.pairs).length > 0), "empty");
 
 const STATUS: Record<string, number> = { not_found: 404, not_in_attempt: 400, bad_options: 400, already_answered: 409 };
 
@@ -22,7 +26,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/attempts/[i
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
-  const result = await submitAnswer(id, userId, parsed.data.questionId, parsed.data.optionIds, await getLang());
+  const answer: Answer = parsed.data.pairs ? { pairs: parsed.data.pairs } : { optionIds: parsed.data.optionIds ?? [] };
+  const result = await submitAnswer(id, userId, parsed.data.questionId, answer, await getLang());
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: STATUS[result.error] ?? 400 });
   return NextResponse.json(result);
 }
