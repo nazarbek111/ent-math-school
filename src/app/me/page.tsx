@@ -5,16 +5,18 @@ import { deleteMyData, linkCurator, logout, logoutAll, resendVerification, unlin
 import { Header } from "@/components/header";
 import { db, schema } from "@/lib/db";
 import { mailEnabled } from "@/lib/mail";
-import { formatDateTime, t } from "@/lib/i18n";
+import { formatDateTime, t, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { ChatThread } from "@/components/chat-thread";
+import { connectTelegramAction, disconnectTelegramAction } from "@/app/telegram-actions";
+import { linkFor, telegramEnabled } from "@/lib/telegram";
 import { chatMessages, markChatRead } from "@/lib/school";
 
 export default async function MePage(props: PageProps<"/me">) {
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/register");
-  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError } = await props.searchParams;
+  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError, tg } = await props.searchParams;
   const mail = mailEnabled();
   const needVerify = mail && !me.emailVerified;
 
@@ -86,6 +88,10 @@ export default async function MePage(props: PageProps<"/me">) {
           </section>
         )}
 
+        {me.role === "student" && telegramEnabled() && (
+          <TelegramCard lang={lang} linked={Boolean(await linkFor(me.id))} tg={tg} />
+        )}
+
         {me.role === "student" && (
           <div className="mt-5">
             {me.curatorId ? (
@@ -123,5 +129,29 @@ export default async function MePage(props: PageProps<"/me">) {
         </section>
       </main>
     </>
+  );
+}
+
+function TelegramCard({ lang, linked, tg }: { lang: Lang; linked: boolean; tg?: string | string[] }) {
+  const flag = Array.isArray(tg) ? tg[0] : tg;
+  return (
+    <section className="card mt-5 p-4">
+      <h2 className="font-serif text-xl font-semibold">{t(lang, "tgTitle")}</h2>
+      <p className="mt-2 text-sm font-medium">{t(lang, linked ? "tgOn" : "tgOff")}</p>
+      <p className="mt-1 text-sm text-ink-soft">{t(lang, "tgScope")}</p>
+      {flag === "error" && <p className="mt-2 text-sm text-bad">{t(lang, "tgBadCode")}</p>}
+      {linked ? (
+        <form action={disconnectTelegramAction} className="mt-3">
+          <button className="btn btn-quiet w-full sm:w-auto">{t(lang, "tgDisconnect")}</button>
+        </form>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-ink-soft">{t(lang, "tgHint")}</p>
+          <form action={connectTelegramAction} className="mt-3">
+            <button className="btn btn-primary w-full sm:w-auto">{t(lang, "tgConnect")}</button>
+          </form>
+        </>
+      )}
+    </section>
   );
 }

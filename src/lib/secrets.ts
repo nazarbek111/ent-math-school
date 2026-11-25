@@ -1,8 +1,9 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 /** Сроки жизни одноразовых секретов. */
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // инвайт куратора — 7 дней
 export const RESET_TTL_MS = 30 * 60 * 1000; // сброс пароля — 30 минут
+export const TELEGRAM_CODE_TTL_MS = 15 * 60 * 1000; // код привязки Telegram — 15 минут
 export const VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // подтверждение email — 24 часа (в брифе не задано, выбрано по умолчанию)
 
 /** Случайный токен для ссылки. В базе хранится только SHA-256 от него. */
@@ -31,4 +32,11 @@ export function normalizeInviteCode(raw: string): string {
 /** Одноразовый секрет можно использовать: не использован и не истёк. */
 export function isUsable(row: { expiresAt: number; usedAt: number | null }, now: number): boolean {
   return row.usedAt === null && row.expiresAt > now;
+}
+
+/** Сравнение секретов без утечки времени (длина разная — сразу false). */
+export function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
 }

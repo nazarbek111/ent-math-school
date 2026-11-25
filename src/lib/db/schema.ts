@@ -388,3 +388,55 @@ export const rateLimits = sqliteTable("rate_limits", {
   /** Конец окна, мс от эпохи */
   resetAt: integer("reset_at").notNull(),
 });
+
+// ---------- Telegram: только исходящие уведомления ученику ----------
+
+/** Привязка ученика к чату Telegram. Храним только chat_id и язык уведомлений. */
+export const telegramLinks = sqliteTable(
+  "telegram_links",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    chatId: text("chat_id").notNull(),
+    lang: text("lang", { enum: ["ru", "kz"] }).notNull(),
+    linkedAt: integer("linked_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [uniqueIndex("telegram_links_chat_uq").on(t.chatId)],
+);
+
+/** Одноразовый код привязки (15 минут). В базе — только SHA-256 от кода. */
+export const telegramCodes = sqliteTable(
+  "telegram_codes",
+  {
+    codeHash: text("code_hash").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lang: text("lang", { enum: ["ru", "kz"] }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("telegram_codes_user_idx").on(t.userId)],
+);
+
+/** Уже отправленное уведомление: не слать второй раз (kind + refId + ученик). */
+export const telegramNotices = sqliteTable(
+  "telegram_notices",
+  {
+    kind: text("kind").notNull(),
+    refId: text("ref_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sentAt: integer("sent_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.refId, t.userId] })],
+);
+
+/** Служебное состояние, например offset для getUpdates. */
+export const telegramState = sqliteTable("telegram_state", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});

@@ -2,14 +2,17 @@ import "server-only";
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { Role } from "@/lib/db/schema";
-import { type DictKey, type Lang, t } from "@/lib/i18n";
+import { type DictKey, formatDate, formatDateTime, type Lang, t } from "@/lib/i18n";
 import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { createAttempt, getSubjects, getTopicsOverview } from "@/lib/practice";
 import { getLesson } from "@/lib/reference-data";
+import { getEnv } from "@/lib/env";
+import { sendToChat, telegramEnabled, unlinkChat } from "@/lib/telegram";
 import {
   clampTaskCount,
   forecastScore,
+  HOMEWORK_NEW_MS,
   isNewHomework,
   lessonStatus,
   REMINDER_HOMEWORK_WINDOW,
@@ -20,7 +23,8 @@ import {
 
 export type { LessonStatus };
 
-const { users, topics, questions, attempts, answers, lessonProgress, homework, homeworkStudents, lives, notes, leads, reminders, REMINDER_KINDS } = schema;
+const { users, topics, questions, attempts, answers, lessonProgress, homework, homeworkStudents, lives, notes, leads, reminders, REMINDER_KINDS, telegramLinks, telegramNotices } =
+  schema;
 
 
 // ---------- курс ----------
@@ -564,6 +568,111 @@ async function emailPending(now: number): Promise<number> {
     }
   }
   return sent;
+}
+
+// ---------- Telegram: исходящие уведомления ученику ----------
+
+const TG_BATCH = 200;
+const TG_MESSAGE_BUCKET_MS = 30 * 60 * 1000;
+
+/** Ученики с привязанным Telegram: id → чат, язык, куратор. */
+async function telegramStudents() {
+  const rows = await db
+    .select({ id: users.id, chatId: telegramLinks.chatId, lang: telegramLinks.lang, curatorId: users.curatorId })
+    .from(telegramLinks)
+    .innerJoin(users, eq(telegramLinks.userId, users.id))
+    .where(and(eq(users.role, "student"), isNull(users.disabledAt)));
+  return new Map(rows.map((r) => [r.id, { chatId: r.chatId, lang: r.lang as Lang, curatorId: r.curatorId }]));
+}
+
+/**
+ * Рассылка уведомлений в Telegram. Каждое уведомление — один раз (telegram_notices).
+ * Сообщение куратора — не чаще раза в 30 минут на ученика. Текст сообщения не передаём: только «напиши на сайте».
+ * Бот заблокирован или чата нет — привязку снимаем. Вызывается из cron после напоминаний.
+ */
+export async function dispatchTelegram(now = Date.now()): Promise<{ sent: number }> {
+  if (!telegramEnabled()) return { sent: 0 };
+  const students = await telegramStudents();
+  if (!students.size) return { sent: 0 };
+  const env = getEnv();
+  const siteLine = env.APP_URL ? `\n${env.APP_URL}` : "";
+  let sent = 0;
+
+  const send = async (kind: string, refId: string, userId: string, text: (lang: Lang) => string) => {
+    const st = students.get(userId);
+    if (!st || sent >= TG_BATCH) return;
+    const [seen] = await db
+      .select({ k: telegramNotices.kind })
+      .from(telegramNotices)
+      .where(and(eq(telegramNotices.kind, kind), eq(telegramNotices.refId, refId), eq(telegramNotices.userId, userId)))
+      .limit(1);
+    if (seen) return;
+    const r = await sendToChat(st.chatId, text(st.lang) + siteLine);
+    if (r.status === "blocked") {
+      await unlinkChat(st.chatId);
+      students.delete(userId);
+      return;
+    }
+    if (r.status !== "ok") return; // временная ошибка — попробуем в следующий запуск
+    await db.insert(telegramNotices).values({ kind, refId, userId, sentAt: new Date(now) }).onConflictDoNothing();
+    sent++;
+  };
+
+  const ids = [...students.keys()];
+  const names = { ru: await topicNames("ru"), kz: await topicNames("kz") };
+  const titleOf = (topicId: string | null, lang: Lang) => (topicId ? (names[lang].get(topicId) ?? topicId) : t(lang, "hwMixed"));
+
+  // 1. Новые домашки: выданы за последние 3 дня, срок ещё не прошёл
+  const fresh = await db
+    .select()
+    .from(homework)
+    .where(and(gte(homework.createdAt, new Date(now - HOMEWORK_NEW_MS)), gt(homework.dueAt, new Date(now))));
+  for (const h of fresh) {
+    const assignees = h.allStudents ? null : (await assigneesOf([h.id])).get(h.id);
+    const targets = ids.filter((id) => students.get(id)!.curatorId === h.curatorId && (!assignees || assignees.has(id)));
+    const open = await openHomeworkFor(h.id, targets);
+    for (const id of targets) {
+      if (!open.has(id)) continue;
+      await send("homework_new", h.id, id, (lang) => t(lang, "tgNewHw", { title: titleOf(h.topicId, lang), date: formatDate(h.dueAt.getTime(), lang) }));
+    }
+  }
+
+  // 2. Напоминания, которые создал cron: срок домашки через сутки и эфир через час
+  const rem = await db
+    .select()
+    .from(reminders)
+    .where(and(gt(reminders.eventAt, new Date(now)), inArray(reminders.userId, ids)));
+  for (const r of rem) {
+    if (r.kind === "homework_24h") {
+      const open = await openHomeworkFor(r.refId, [r.userId]);
+      if (!open.has(r.userId)) continue;
+      await send("homework_24h", r.refId, r.userId, (lang) => t(lang, "tgHw24", { title: titleOf(r.topicId, lang) }));
+    } else {
+      await send("live_1h", r.refId, r.userId, (lang) =>
+        t(lang, "tgLive", { title: r.title ?? "", date: formatDateTime(r.eventAt.getTime(), lang) }),
+      );
+    }
+  }
+
+  // 3. Непрочитанные сообщения куратора за сутки: одно уведомление на ученика в каждые 30 минут
+  const msgs = await db
+    .select({ studentId: notes.studentId })
+    .from(notes)
+    .where(and(eq(notes.sender, "curator"), isNull(notes.readAt), gt(notes.createdAt, new Date(now - 24 * 3600_000)), inArray(notes.studentId, ids)))
+    .groupBy(notes.studentId);
+  const bucket = String(Math.floor(now / TG_MESSAGE_BUCKET_MS));
+  for (const m of msgs) await send("message", bucket, m.studentId, (lang) => t(lang, "tgMessage"));
+
+  return { sent };
+}
+
+/** Из списка учеников — кто ещё не сдал домашку (todo или started). */
+async function openHomeworkFor(homeworkId: string, studentIds: string[]): Promise<Set<string>> {
+  const st = await homeworkStatuses([homeworkId], studentIds);
+  return new Set(studentIds.filter((id) => {
+    const s = st.get(`${homeworkId}:${id}`)?.state;
+    return s === "todo" || s === "started";
+  }));
 }
 
 // ---------- рейтинг недели ----------

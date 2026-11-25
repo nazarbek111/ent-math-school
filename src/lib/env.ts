@@ -30,12 +30,23 @@ const envSchema = z
     ),
     /** Секрет для /api/cron/reminders (Authorization: Bearer). Пусто — маршрут закрыт. Минимум 24 символа. */
     CRON_SECRET: z.preprocess(empty, z.string().min(24, "минимум 24 символа").optional()),
+    /** Telegram-бот (необязательно). Токен берётся у @BotFather; без него всё Telegram скрыто. Никогда не логируем. */
+    TELEGRAM_BOT_TOKEN: z.preprocess(empty, z.string().regex(/^\d{5,}:[A-Za-z0-9_-]{30,}$/, "формат токена BotFather").optional()),
+    /** 1 — входящие обновления приходят вебхуком (нужен публичный HTTPS). 0/пусто — опрос getUpdates из cron. */
+    TELEGRAM_WEBHOOK: z.preprocess(empty, z.enum(["0", "1"]).optional()),
+    TELEGRAM_WEBHOOK_SECRET: z.preprocess(empty, z.string().regex(/^[A-Za-z0-9_-]{16,256}$/, "A-Z, a-z, 0-9, _ и -, 16–256 символов").optional()),
     /** Публичный адрес сайта, для ссылок в письмах и в админке. */
     APP_URL: z.preprocess(empty, z.url("нужен полный URL, например https://ent.example.kz").optional()),
   })
   .superRefine((e, ctx) => {
     if (e.RESEND_API_KEY && !e.RESEND_FROM) {
       ctx.addIssue({ code: "custom", path: ["RESEND_FROM"], message: "обязателен, если задан RESEND_API_KEY" });
+    }
+    if (e.TELEGRAM_WEBHOOK === "1" && !e.TELEGRAM_WEBHOOK_SECRET) {
+      ctx.addIssue({ code: "custom", path: ["TELEGRAM_WEBHOOK_SECRET"], message: "обязателен, если TELEGRAM_WEBHOOK=1" });
+    }
+    if (e.TELEGRAM_WEBHOOK === "1" && !e.TELEGRAM_BOT_TOKEN) {
+      ctx.addIssue({ code: "custom", path: ["TELEGRAM_BOT_TOKEN"], message: "обязателен, если TELEGRAM_WEBHOOK=1" });
     }
     if (e.RESEND_API_KEY && !e.APP_URL) {
       ctx.addIssue({ code: "custom", path: ["APP_URL"], message: "обязателен, если задан RESEND_API_KEY (нужен для ссылок в письмах)" });

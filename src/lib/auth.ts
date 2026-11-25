@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
 const scrypt = promisify(scryptCb) as (password: string, salt: string, keylen: number) => Promise<Buffer>;
-const { users, sessions, attempts, answers, reviewItems, reports, lessonProgress, notes, homework, homeworkStudents, lives, reminders } = schema;
+const { users, sessions, attempts, answers, reviewItems, reports, lessonProgress, notes, homework, homeworkStudents, lives, reminders, telegramLinks, telegramCodes, telegramNotices } = schema;
 
 export const SESSION_DAYS = 30;
 
@@ -108,6 +108,10 @@ export async function deleteUserData(userId: string): Promise<void> {
   await db.delete(homework).where(eq(homework.curatorId, userId));
   await db.delete(lives).where(eq(lives.curatorId, userId));
   await db.delete(reminders).where(eq(reminders.userId, userId));
+  // Telegram: снимаем привязку к чату и все следы уведомлений
+  await db.delete(telegramLinks).where(eq(telegramLinks.userId, userId));
+  await db.delete(telegramCodes).where(eq(telegramCodes.userId, userId));
+  await db.delete(telegramNotices).where(eq(telegramNotices.userId, userId));
   await db.delete(lessonProgress).where(eq(lessonProgress.userId, userId));
   await db.delete(reports).where(eq(reports.userId, userId));
   await db.delete(reviewItems).where(eq(reviewItems.userId, userId));
