@@ -42,6 +42,10 @@ export const questions = sqliteTable(
     promptKz: text("prompt_kz"),
     explanationRu: text("explanation_ru").notNull(),
     explanationKz: text("explanation_kz"),
+    /** Пошаговый разбор — JSON: [{ ru, kz, mistake }] */
+    stepsJson: text("steps_json"),
+    /** Рисунок — JSON: { ru, kz } (SVG) */
+    figureJson: text("figure_json"),
     sourceTitle: text("source_title").notNull(),
     sourceUrl: text("source_url"),
     /** Для права: точная норма, например «ГК РК (Общая часть), ст. 17» */

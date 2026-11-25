@@ -164,6 +164,7 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
       </div>
 
       <RichText as="h1" html={q.promptHtml} className="mt-2 block font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl" />
+      {q.figureSvg && <RichText as="div" html={q.figureSvg} className="fig mt-3 max-w-xs" />}
       {q.stimulusHtml && (
         <div className="card mt-3 p-4">
           <p className="text-sm text-muted">{t(lang, "stimulusLabel")}</p>

@@ -4,21 +4,34 @@ import { db, schema } from "@/lib/db";
 const { attempts, topics, questions, lessonProgress, homework } = schema;
 
 /**
- * Старый id темы → новый id (docs/ent-format.md, раздел 6).
- * Профиль: 10 разделов спецификации. prob переезжает в «Математическую грамотность».
- * Попытки, прогресс по урокам и домашки сохраняются: переносится только id темы.
+ * Старый id темы → новый id (docs/ent-format.md, раздел 6 и этап 7: 18 тем профиля по спецификации).
+ * Тема, которая не меняет id (vectors-space), сюда не входит: иначе миграция удалила бы её саму.
+ * Задачи, попытки, домашки и прогресс сохраняются; при переезде из 10 тем в 18 старая тема переходит
+ * в одну из новых (основная по смыслу), а отдельные задания перераспределяются в банке (content/questions).
+ * Профиль: prob переезжает в «Математическую грамотность».
  */
 export const TOPIC_MIGRATION: Record<string, string> = {
-  "alg-equations": "equations",
-  "alg-inequalities": "inequalities",
-  "alg-progressions": "sequences",
-  "alg-exp-log": "num",
-  trig: "num",
-  "calc-derivative": "modeling-analysis",
-  "calc-integral": "modeling-analysis",
-  "geo-plane": "planimetry",
-  "geo-solid": "stereometry",
+  // этап 3 (ранние id)
+  "alg-equations": "eq-basic",
+  "alg-inequalities": "ineq-basic",
+  "alg-progressions": "progressions",
+  "alg-exp-log": "eq-exp-log",
+  trig: "trig-basics",
+  "calc-derivative": "analysis-modeling",
+  "calc-integral": "analysis-modeling",
+  "geo-plane": "planimetry-metric",
+  "geo-solid": "stereo-metric",
   prob: "lit-tables-probability",
+  // этап 7: 10 тем → 18 тем спецификации
+  num: "radicals",
+  equations: "eq-basic",
+  "systems-eq": "sys-linear",
+  inequalities: "ineq-basic",
+  "systems-ineq": "sys-ineq",
+  sequences: "progressions",
+  "modeling-analysis": "analysis-modeling",
+  planimetry: "planimetry-metric",
+  stereometry: "stereo-metric",
 };
 
 export interface MigrationReport {

@@ -44,6 +44,10 @@ describe("формулы (KaTeX, рендер на сервере)", () => {
         }
         for (const p of q.pairs ?? []) for (const s of [p.left, p.right]) check(q.id, s.ru);
         for (const d of q.distractors) check(q.id, d.ru);
+        for (const s of q.steps ?? []) {
+          check(q.id, s.ru);
+          check(q.id, s.kz);
+        }
       }
       for (const c of f.contexts) check(c.id, c.stimulusRu);
     }
@@ -54,11 +58,16 @@ describe("формулы (KaTeX, рендер на сервере)", () => {
     }
     const lessons = lessonsSchema.parse(lessonsJson);
     for (const l of lessons.lessons) {
-      for (const t of l.theory) check(l.topic, t.ru), check(l.topic, t.kz);
-      for (const s of l.example.steps) check(l.topic, s.ru), check(l.topic, s.kz);
-      check(l.topic, l.example.answer.ru);
-      check(l.topic, l.example.answer.kz);
-      for (const m of l.mistakes) check(l.topic, m.ru), check(l.topic, m.kz);
+      for (const b of [...l.theory, ...l.mistakes]) {
+        check(l.topic, b.ru);
+        check(l.topic, b.kz);
+      }
+      for (const ex of l.examples) {
+        for (const b of [ex.problem, ex.answer, ...ex.steps]) {
+          check(l.topic, b.ru);
+          check(l.topic, b.kz);
+        }
+      }
     }
     expect(failures).toEqual([]);
   });

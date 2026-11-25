@@ -10,21 +10,37 @@ const math = files.find((f) => f.subject.id === "math")!;
 const literacy = files.find((f) => f.subject.id === "literacy")!;
 
 const PROFILE_TOPICS = [
-  "num",
-  "equations",
-  "systems-eq",
-  "inequalities",
-  "systems-ineq",
-  "sequences",
-  "modeling-analysis",
-  "planimetry",
-  "stereometry",
+  "radicals",
+  "powers",
+  "trig-basics",
+  "alg-transform",
+  "eq-basic",
+  "eq-trig-irr",
+  "eq-exp-log",
+  "sys-linear",
+  "sys-other",
+  "ineq-basic",
+  "sys-ineq",
+  "progressions",
+  "analysis-modeling",
+  "planimetry-basic",
+  "planimetry-metric",
+  "stereo-basic",
+  "stereo-metric",
   "vectors-space",
 ];
 
 describe("профиль по спецификации НЦТ", () => {
-  it("10 тем — по 10 разделам спецификации, в том же порядке", () => {
+  it("18 тем спецификации (01–18) по 10 разделам, в порядке спецификации", () => {
     expect(math.topics.map((t) => t.id)).toEqual(PROFILE_TOPICS);
+    expect(new Set(math.topics.map((t) => t.sectionRu)).size).toBe(10);
+  });
+
+  it("каждая тема профиля содержит не меньше 4 задач (для «проверь себя» нужно 3)", () => {
+    for (const id of PROFILE_TOPICS) {
+      const n = math.questions.filter((q) => q.topic === id).length;
+      expect([id, n >= 4]).toEqual([id, true]);
+    }
   });
 
   it("вероятности в профиле нет: тема переехала в грамотность", () => {
@@ -97,29 +113,31 @@ describe("математическая грамотность", () => {
   });
 });
 
-describe("уроки после переноса тем", () => {
+describe("микроуроки: одна тема спецификации — один урок", () => {
   const lessons = lessonsSchema.parse(lessonsJson).lessons;
   const topicIds = new Set([...PROFILE_TOPICS, ...literacy.topics.map((t) => t.id)]);
+  const byId = new Map([...math.questions, ...literacy.questions].map((q) => [q.id, q] as const));
 
-  it("каждый урок привязан к существующей теме", () => {
-    for (const l of lessons) expect(topicIds).toContain(l.topic);
+  it("28 уроков: по одному на каждую тему профиля (18) и грамотности (10)", () => {
+    expect(lessons.map((l) => l.topic).sort()).toEqual([...topicIds].sort());
   });
 
-  it("два урока одной темы слиты: в теории есть пример второго урока", () => {
-    const num = lessons.find((l) => l.topic === "num")!;
-    // alg-exp-log (3 абзаца) + trig (3) + пример trig как абзац
-    expect(num.theory).toHaveLength(7);
-    expect(num.theory[6].ru.startsWith("Пример.")).toBe(true);
-    expect(num.formulas).toEqual(expect.arrayContaining(["f-pow", "f-log", "f-trig-main"]));
-    expect(num.minutes).toBe(19);
-
-    const mod = lessons.find((l) => l.topic === "modeling-analysis")!;
-    expect(mod.theory).toHaveLength(7);
-    expect(mod.minutes).toBe(16);
+  it("структура: теория, 2–3 примера с шагами, типичная ошибка, «проверь себя» из 3 задач этой темы", () => {
+    for (const l of lessons) {
+      expect(topicIds).toContain(l.topic);
+      expect(l.examples.length).toBeGreaterThanOrEqual(2);
+      expect(l.examples.length).toBeLessThanOrEqual(3);
+      expect(l.mistakes.length).toBeGreaterThanOrEqual(1);
+      expect(l.selfCheck).toHaveLength(3);
+      for (const id of l.selfCheck) expect(byId.get(id)?.topic).toBe(l.topic);
+    }
   });
 
-  it("каждая тема профиля имеет урок (пустые разделы — с уроками)", () => {
-    const withLesson = new Set(lessons.map((l) => l.topic));
-    for (const t of PROFILE_TOPICS) expect(withLesson.has(t)).toBe(true);
+  it("в каждом примере есть шаг с типичной ошибкой (красная ручка)", () => {
+    for (const l of lessons) for (const ex of l.examples) expect(ex.steps.some((s) => s.mistake)).toBe(true);
+  });
+
+  it("порядок курса: профиль по спецификации, затем грамотность", () => {
+    expect(lessons.slice(0, 18).map((l) => l.topic)).toEqual(PROFILE_TOPICS);
   });
 });

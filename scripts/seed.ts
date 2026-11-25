@@ -37,6 +37,8 @@ async function main() {
         promptKz: q.prompt.kz ?? null,
         explanationRu: q.explanation.ru,
         explanationKz: q.explanation.kz ?? null,
+        stepsJson: q.steps ? JSON.stringify(q.steps) : null,
+        figureJson: q.figure ? JSON.stringify(q.figure) : null,
         sourceTitle: q.source.title,
         sourceUrl: q.source.url ?? null,
         legalRef: q.source.legalRef ?? null,

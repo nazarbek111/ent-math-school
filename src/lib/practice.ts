@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { visibleStatuses } from "@/lib/content-status";
 import { pick, type Lang } from "@/lib/i18n";
 import { mathToHtml } from "@/lib/math";
+import { latexToPlain } from "@/lib/math-plain";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
@@ -255,6 +256,8 @@ export interface FeedbackView {
   correctPairs: Record<string, string>;
   explanationHtml: string;
   explanationFallback: boolean;
+  /** Пошаговый разбор (если есть): HTML шага и отметка типичной ошибки */
+  steps: { html: string; mistake: boolean }[];
   source: {
     title: string;
     url: string | null;
@@ -274,6 +277,8 @@ export interface QuestionView {
   /** HTML: условие группы «по контексту» */
   stimulusHtml: string | null;
   contextId: string | null;
+  /** SVG-рисунок к условию на нужном языке (разметка из контента) */
+  figureSvg: string | null;
   /** HTML: текст задания */
   promptHtml: string;
   promptFallback: boolean;
@@ -326,6 +331,19 @@ function parseSelected(type: "single" | "multiple" | "matching", raw: string): {
   return { ids: Array.isArray(v) ? (v as string[]) : [], pairs: {} };
 }
 
+/** Разбор из JSON банка → HTML шагов (формулы уже отрендерены). */
+export function parseSteps(json: string | null, lang: Lang): { html: string; mistake: boolean }[] {
+  if (!json) return [];
+  const steps = JSON.parse(json) as { ru: string; kz?: string; mistake?: boolean }[];
+  return steps.map((s) => ({ html: mathToHtml(pick(lang, s.ru, s.kz).text), mistake: s.mistake === true }));
+}
+
+export function parseFigure(json: string | null, lang: Lang): string | null {
+  if (!json) return null;
+  const f = JSON.parse(json) as { ru: string; kz: string };
+  return lang === "kz" ? f.kz || f.ru : f.ru;
+}
+
 function buildFeedback(
   q: typeof questions.$inferSelect,
   opts: (typeof options.$inferSelect)[],
@@ -343,6 +361,7 @@ function buildFeedback(
     correctPairs: q.type === "matching" ? correctPairsOf(opts) : {},
     correctIds: q.type === "matching" ? [] : opts.filter((o) => o.isCorrect).map((o) => o.id),
     explanationHtml: mathToHtml(expl.text),
+    steps: parseSteps(q.stepsJson, lang),
     explanationFallback: expl.fallback,
     source: {
       title: q.sourceTitle,
@@ -353,6 +372,44 @@ function buildFeedback(
       status: q.status,
     },
   };
+}
+
+/**
+ * «Проверь себя» в уроке: попытка из 3 задач темы (id из content/lessons.json).
+ * Одна и та же попытка, пока состав задач не меняется; ответы проверяются на сервере, как в практике.
+ */
+export async function getSelfCheckAttempt(userId: string, topicId: string, questionIds: string[]): Promise<string | null> {
+  if (!questionIds.length) return null;
+  const rows = await db
+    .select({ id: questions.id, topicId: questions.topicId, status: questions.status })
+    .from(questions)
+    .where(inArray(questions.id, questionIds));
+  const statuses = visibleStatuses();
+  const ok = questionIds.every((id) => rows.some((r) => r.id === id && r.topicId === topicId && statuses.includes(r.status)));
+  if (!ok) return null;
+
+  const [topic] = await db.select().from(topics).where(eq(topics.id, topicId)).limit(1);
+  if (!topic) return null;
+  const mine = await db
+    .select()
+    .from(attempts)
+    .where(and(eq(attempts.userId, userId), eq(attempts.mode, "topic"), eq(attempts.topicId, topicId)))
+    .orderBy(desc(attempts.startedAt));
+  const same = mine.find((a) => a.questionIds === JSON.stringify(questionIds));
+  if (same) return same.id;
+
+  const id = crypto.randomUUID();
+  await db.insert(attempts).values({
+    id,
+    userId,
+    subjectId: topic.subjectId,
+    topicId,
+    mode: "topic",
+    questionIds: JSON.stringify(questionIds),
+    startedAt: new Date(),
+    deadlineAt: null,
+  });
+  return id;
 }
 
 export async function getAttemptView(attemptId: string, userId: string, lang: Lang): Promise<AttemptView | null> {
@@ -375,16 +432,18 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
     const ans = aRows.find((r) => r.questionId === qid);
     const topic = tRows.find((tp) => tp.id === q.topicId);
     const prompt = pick(lang, q.promptRu, q.promptKz);
+    const figureSvg = parseFigure(q.figureJson, lang);
     const stimulus = q.stimulusRu ? mathToHtml(pick(lang, q.stimulusRu, q.stimulusKz).text) : null;
     // Правые варианты matching перемешиваем; верные пары в представление не попадают
     const isMatching = q.type === "matching";
-    const toView = (o: (typeof opts)[number]): OptionView => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text.replace(/\$/g, ""), textHtml: mathToHtml(pick(lang, o.textRu, o.textKz).text) });
+    const toView = (o: (typeof opts)[number]): OptionView => ({ id: o.id, text: latexToPlain(pick(lang, o.textRu, o.textKz).text), textHtml: mathToHtml(pick(lang, o.textRu, o.textKz).text) });
     views.push({
       id: q.id,
       type: q.type,
       topicId: q.topicId,
       topicName: topic ? (lang === "kz" ? topic.nameKz : topic.nameRu) : "",
       stimulusHtml: stimulus,
+      figureSvg,
       contextId: q.contextId,
       promptHtml: mathToHtml(prompt.text),
       promptFallback: prompt.fallback,
