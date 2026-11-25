@@ -46,3 +46,17 @@ describe("verifyNumericAnswer", () => {
     expect(verifyNumericAnswer("1+1", "два").ok).toBe(false);
   });
 });
+
+describe("isBareNumber: голое число в verify.expr — ошибка", () => {
+  it("числа ловятся", async () => {
+    const { isBareNumber } = await import("../scripts/verify-lib");
+    expect(isBareNumber("6")).toBe(true);
+    expect(isBareNumber(" -2,5 ")).toBe(true);
+  });
+  it("выражения — нет", async () => {
+    const { isBareNumber } = await import("../scripts/verify-lib");
+    expect(isBareNumber("(30/2-3)/2")).toBe(false);
+    expect(isBareNumber("6^2+1")).toBe(false);
+    expect(isBareNumber("3/6")).toBe(false);
+  });
+});

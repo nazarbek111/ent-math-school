@@ -1,5 +1,5 @@
 import { loadContent } from "./load-content";
-import { verifyNumericAnswer, verifyPairs, verifyZeroPredicate } from "./verify-lib";
+import { isBareNumber, verifyNumericAnswer, verifyPairs, verifyZeroPredicate } from "./verify-lib";
 
 /**
  * Пересчитывает ответы вычислением по полю verify и падает при расхождении:
@@ -22,6 +22,10 @@ try {
       }
       const v = q.verify;
       if (v.expr !== undefined) {
+        if (isBareNumber(v.expr)) {
+          failures.push(`${q.id}: verify.expr — голое число «${v.expr}»; ответ нужно вычислить из условия`);
+          continue;
+        }
         if (q.type !== "single") {
           failures.push(`${q.id}: verify.expr только для single`);
           continue;

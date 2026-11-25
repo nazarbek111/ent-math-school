@@ -226,3 +226,11 @@ export function verifyPairs(
   }
   return { ok: true, checked: checks.length };
 }
+
+/**
+ * verify.expr, который является голым числом, — не вычисление: ответ просто переписан в поле.
+ * Такие задания должны вычисляться из условия, например «(30/2-3)/2» вместо «6».
+ */
+export function isBareNumber(expr: string): boolean {
+  return /^\s*[-+]?\d+([.,]\d+)?\s*$/.test(expr);
+}
