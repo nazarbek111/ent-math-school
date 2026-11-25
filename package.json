@@ -17,7 +17,8 @@
     "setup": "npm run db:push && npm run db:seed",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
-    "format": "prettier --write --print-width 140 src scripts tests"
+    "format": "prettier --write --print-width 140 src scripts tests",
+    "report": "tsx --env-file-if-exists=.env scripts/report.ts"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "5.2.6",

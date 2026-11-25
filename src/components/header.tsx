@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { recordVisit } from "@/lib/analytics";
 import { setLang, setTheme } from "@/app/actions";
 import { t, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getTheme, type Theme } from "@/lib/request-context";
@@ -11,6 +12,8 @@ const THEME_LABEL = { system: "themeSystem", dark: "themeDark", light: "themeLig
 export async function Header({ lang, back, path, title, wide }: { lang: Lang; back?: string; path: string; title?: string; wide?: boolean }) {
   const [theme, me] = await Promise.all([getTheme(), getCurrentUser()]);
   const account = !me?.registered ? "guest" : me.role;
+  // Аналитика пилота: страница и заход за день (только для аккаунтов)
+  if (me?.registered) await recordVisit(me.id, path);
   const ThemeIcon = theme === "dark" ? IconMoon : theme === "light" ? IconSun : IconAuto;
   return (
     <>

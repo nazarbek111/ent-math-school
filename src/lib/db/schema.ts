@@ -469,3 +469,29 @@ export const subscriptions = sqliteTable(
   },
   (t) => [index("subscriptions_user_idx").on(t.userId, t.endsAt)],
 );
+
+/**
+ * Аналитика пилота (этап 6). Белый список имён и props — в src/lib/analytics.ts; сюда пишется только через track().
+ * user_id — ссылка на аккаунт: удаление аккаунта удаляет и его события. Гостей не пишем.
+ * props — короткий JSON без персональных данных (ограничение размера — в коде).
+ */
+export const events = sqliteTable(
+  "events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    props: text("props").notNull().default("{}"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("events_name_time_idx").on(t.name, t.createdAt), index("events_user_time_idx").on(t.userId, t.createdAt)],
+);
+
+/** Ошибки JavaScript в браузере ученика: что сломалось и на каком экране. Без привязки к пользователю. */
+export const clientErrors = sqliteTable("client_errors", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  message: text("message").notNull(),
+  stack: text("stack"),
+  path: text("path").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});

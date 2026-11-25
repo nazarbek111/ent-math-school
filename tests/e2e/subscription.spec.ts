@@ -72,7 +72,8 @@ test.describe("тариф: пробная неделя → истечение �
     await expect(student).toHaveURL(/\/plans\?feature=limit/);
 
     // ИИ закрыт (402), чат закрыт; админ выдаёт тариф — всё открывается
-    const q0 = (await attemptQuestions(attemptId))[0];
+    // Разбор ИИ — для одиночного выбора (соответствие пока не объясняется)
+    const q0 = (await attemptQuestions(attemptId)).find((q) => q.type === "single")!;
     const aiBlocked = await student.request.post(`/api/attempts/${attemptId}/explain`, { data: { questionId: q0.id } });
     expect(aiBlocked.status()).toBe(402);
 

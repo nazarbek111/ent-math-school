@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { sha256 } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { pick, type Lang } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { can } from "@/lib/plans";
 import { getTier } from "@/lib/subscriptions";
 
@@ -20,7 +21,7 @@ export function aiEnabled(): boolean {
   return Boolean(process.env.AI_API_KEY && process.env.AI_MODEL);
 }
 
-type ExplainResult = { ok: true; text: string; cached: boolean } | { ok: false; error: "disabled" | "not_found" | "not_answered" | "upstream" | "plan_required" };
+type ExplainResult = { ok: true; text: string; cached: boolean } | { ok: false; error: "disabled" | "not_found" | "not_answered" | "upstream" | "plan_required" | "unsupported" };
 
 export async function explainMistake(attemptId: string, userId: string, questionId: string, lang: Lang): Promise<ExplainResult> {
   // ИИ — платная функция (starter и выше). Проверка в библиотеке, а не только в UI.
@@ -47,10 +48,16 @@ export async function explainMistake(attemptId: string, userId: string, question
   if (!q) return { ok: false, error: "not_found" };
   const opts = await db.select().from(options).where(eq(options.questionId, questionId));
 
-  const selected = (JSON.parse(ans.selected) as string[]).sort();
+  // Разбор ИИ — только для одиночного и множественного выбора. Соответствие хранится парами (объект) и пока не объясняется.
+  const parsed: unknown = JSON.parse(ans.selected);
+  if (!Array.isArray(parsed)) return { ok: false, error: "unsupported" };
+  const selected = (parsed as string[]).sort();
   const key = sha256([questionId, selected.join(","), lang].join("|"));
   const [hit] = await db.select().from(aiExplanations).where(eq(aiExplanations.key, key)).limit(1);
-  if (hit) return { ok: true, text: hit.text, cached: true };
+  if (hit) {
+    await track(userId, "ai_explain_used", { cached: true });
+    return { ok: true, text: hit.text, cached: true };
+  }
 
   const txt = (ru: string, kz: string | null) => pick(lang, ru, kz).text;
   const correct = opts.filter((o) => o.isCorrect).map((o) => txt(o.textRu, o.textKz));
@@ -97,6 +104,7 @@ export async function explainMistake(attemptId: string, userId: string, question
     const text = data.choices?.[0]?.message?.content?.trim();
     if (!text) return { ok: false, error: "upstream" };
     await db.insert(aiExplanations).values({ key, text, model, createdAt: new Date() }).onConflictDoNothing();
+    await track(userId, "ai_explain_used", { cached: false });
     return { ok: true, text, cached: false };
   } catch (e) {
     console.error("AI request failed", e);

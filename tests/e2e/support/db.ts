@@ -52,3 +52,9 @@ export async function curatorCodeByEmail(email: string): Promise<string> {
   const r = await client.execute({ sql: "SELECT curator_code FROM users WHERE email = ?", args: [email] });
   return String(r.rows[0].curator_code);
 }
+
+/** Последние записи лога клиентских ошибок (без пользователя — только текст и адрес экрана). */
+export async function clientErrorsContaining(text: string): Promise<{ message: string; path: string }[]> {
+  const r = await client.execute({ sql: "SELECT message, path FROM client_errors WHERE message LIKE ? ORDER BY id DESC", args: [`%${text}%`] });
+  return r.rows.map((x) => ({ message: String(x.message), path: String(x.path) }));
+}

@@ -8,6 +8,7 @@ import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } fro
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
 import { nextReviewState } from "@/lib/srs";
+import { track } from "@/lib/analytics";
 import { examAvailability, tasksLeftToday } from "@/lib/subscriptions";
 
 const { subjects, topics, questions, options, attempts, answers, reviewItems } = schema;
@@ -228,6 +229,7 @@ export async function createAttempt(
     startedAt: now,
     deadlineAt: input.mode === "exam" ? new Date(now.getTime() + questionIds.length * EXAM_SECONDS_PER_QUESTION * 1000) : null,
   });
+  if (input.mode === "exam") await track(userId, "exam_started", { subject: subjectId ?? "" });
   return id;
 }
 
@@ -533,6 +535,7 @@ export async function submitAnswer(
   const finished = answeredCount >= total;
   if (finished && !a.finishedAt) await db.update(attempts).set({ finishedAt: now }).where(eq(attempts.id, a.id));
 
+  await track(userId, "task_answered", { source: a.mode, correct: r.row.isCorrect });
   return { ok: true, feedback: buildFeedback(r.q, r.opts, r.row, lang), finished };
 }
 
@@ -569,6 +572,7 @@ export async function finishExam(
     .update(attempts)
     .set({ finishedAt: now })
     .where(and(eq(attempts.id, a.id), isNull(attempts.finishedAt)));
+  await track(userId, "exam_finished");
   return { ok: true, late };
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { DEFAULT_LANG, LANGS, t, type Lang } from "@/lib/i18n";
+import { reportClientError } from "@/lib/client-report";
 
 /** Имя cookie языка — то же, что LANG_COOKIE в request-context (тот модуль серверный). */
 const LANG_COOKIE_NAME = "lang";
@@ -10,7 +11,7 @@ const LANG_COOKIE_NAME = "lang";
 /** Ошибка при отрисовке страницы. Язык — из cookie lang (клиент не знает его иначе). */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error("[ui] страница упала", error.digest ?? "");
+    reportClientError(error);
   }, [error]);
   const match = typeof document !== "undefined" ? document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE_NAME}=([^;]+)`)) : null;
   const lang: Lang = match && (LANGS as string[]).includes(match[1]) ? (match[1] as Lang) : DEFAULT_LANG;

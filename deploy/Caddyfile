@@ -1,0 +1,9 @@
+# SITE_ADDRESS: домен пилота (например ent.example.kz) — Caddy получит сертификат сам.
+# localhost — локальная проверка: Caddy выпустит сертификат своего центра (нужно доверить его или пользоваться curl -k).
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	reverse_proxy app:3000
+	header {
+		-Server
+	}
+}

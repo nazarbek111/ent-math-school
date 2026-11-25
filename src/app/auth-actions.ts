@@ -28,6 +28,7 @@ import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
 import { rateLimit } from "@/lib/rate-limit";
 import { getCurrentUser, getLang, GUEST_COOKIE, SESSION_COOKIE } from "@/lib/request-context";
 import { t } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { can } from "@/lib/plans";
 import { getTier, startTrial } from "@/lib/subscriptions";
 
@@ -157,6 +158,7 @@ export async function register(formData: FormData) {
 
   // Пробная неделя: ученику при регистрации Pro на TRIAL_DAYS дней
   if (d.role === "student") await startTrial(userId, now.getTime());
+  await track(userId, "signup", { role: d.role });
 
   if (mailEnabled()) await sendVerifyMail(userId, d.email);
 
@@ -186,6 +188,7 @@ export async function login(formData: FormData) {
 
   const { token } = await createSession(u.id);
   await setAuthCookies(token, u.id);
+  await track(u.id, "login");
   redirect(u.role === "curator" ? "/curator" : "/");
 }
 
@@ -278,6 +281,7 @@ export async function linkCurator(formData: FormData) {
   const c = await findCurator(String(formData.get("curatorCode") ?? ""));
   if (!c) redirect("/me?error=bad_code");
   await db.update(users).set({ curatorId: c.id }).where(eq(users.id, me.id));
+  await track(me.id, "curator_linked");
   fresh();
   redirect("/me?linked=1");
 }

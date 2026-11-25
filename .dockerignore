@@ -1,0 +1,14 @@
+node_modules
+.next
+test-results
+playwright-report
+local.db*
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+.git
+.github
+.DS_Store
+*.tgz

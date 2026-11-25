@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ClientErrorReporter } from "@/components/client-error-reporter";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 import { Footer } from "@/components/footer";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang === "kz" ? "kk" : "ru"} data-theme={theme === "system" ? undefined : theme}>
       <body className="min-h-dvh">
+        <ClientErrorReporter />
         {children}
         <Footer text={t(lang, "footer")} />
         <BottomNav lang={lang} account={account} attention={attention} />
