@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { visibleStatuses } from "@/lib/content-status";
 import { pick, type Lang } from "@/lib/i18n";
@@ -7,13 +7,23 @@ import { mathToHtml } from "@/lib/math";
 import { latexToPlain } from "@/lib/math-plain";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
+import { getLesson } from "@/lib/reference-data";
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
 import { nextReviewState } from "@/lib/srs";
 import { track } from "@/lib/analytics";
 import { examAvailability, tasksLeftToday } from "@/lib/subscriptions";
 
-const { subjects, topics, questions, options, attempts, answers, reviewItems } = schema;
+const { subjects, topics, questions, options, attempts, answers, reviewItems, users } = schema;
+
+/**
+ * Попытка ссылается на users.id по внешнему ключу. Гость получает строку users только при первом
+ * действии через startAttempt; другие пути (страница урока с самопроверкой) создают попытку сами —
+ * без строки здесь падало с FOREIGN KEY, и весь экран урока отдавал 500.
+ */
+async function ensureUserRow(userId: string): Promise<void> {
+  await db.insert(users).values({ id: userId, createdAt: new Date() }).onConflictDoNothing();
+}
 
 export const SESSION_SIZE = 10;
 export const REVIEW_SIZE = 15;
@@ -146,6 +156,38 @@ export function blocksForExam(ids: string[], pool: PoolItem[], seed: string): st
   return seededShuffle(blocks, seed).flat();
 }
 
+/**
+ * Незаконченная тренировка того же вида. Её открываем, а не создаём новую: иначе возврат на страницу
+ * или повторное «Решить» бросает уже решённые задания. Домашку и самопроверку урока не трогаем —
+ * у них свои экраны (startHomework и getSelfCheckAttempt).
+ */
+export async function openAttemptId(
+  userId: string,
+  input: { mode: AttemptMode; subjectId?: string; topicId?: string },
+  now = Date.now(),
+): Promise<string | null> {
+  const conds = [eq(attempts.userId, userId), eq(attempts.mode, input.mode), isNull(attempts.finishedAt), isNull(attempts.homeworkId)];
+  if (input.mode === "exam") {
+    conds.push(eq(attempts.subjectId, input.subjectId ?? PROFILE_SUBJECT), gt(attempts.deadlineAt, new Date(now)));
+  } else if (input.mode === "topic") {
+    if (!input.topicId) return null;
+    conds.push(eq(attempts.topicId, input.topicId));
+  } else if (input.mode === "mixed") {
+    conds.push(input.subjectId ? eq(attempts.subjectId, input.subjectId) : isNull(attempts.subjectId));
+  } else {
+    conds.push(isNull(attempts.subjectId)); // review: без предмета
+  }
+  const rows = await db
+    .select({ id: attempts.id, questionIds: attempts.questionIds })
+    .from(attempts)
+    .where(and(...conds))
+    .orderBy(desc(attempts.startedAt))
+    .limit(20);
+  // Самопроверка урока — тоже mode topic; её состав совпадает с selfCheck урока
+  const selfCheck = input.mode === "topic" && input.topicId ? JSON.stringify(getLesson(input.topicId)?.selfCheck ?? []) : null;
+  return rows.find((r) => r.questionIds !== selfCheck)?.id ?? null;
+}
+
 export async function createAttempt(
   userId: string,
   input: { mode: AttemptMode; subjectId?: string; topicId?: string; size?: number },
@@ -221,6 +263,7 @@ export async function createAttempt(
   if (!questionIds.length) return null;
 
   const now = new Date();
+  await ensureUserRow(userId);
   await db.insert(attempts).values({
     id,
     userId,
@@ -399,6 +442,7 @@ export async function getSelfCheckAttempt(userId: string, topicId: string, quest
   if (same) return same.id;
 
   const id = crypto.randomUUID();
+  await ensureUserRow(userId);
   await db.insert(attempts).values({
     id,
     userId,

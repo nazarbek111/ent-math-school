@@ -8,7 +8,7 @@ import { z } from "zod";
 import { getEnv, ADMIN_TOKEN_MIN } from "@/lib/env";
 import { clientKey } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
-import { createAttempt, PROFILE_SUBJECT } from "@/lib/practice";
+import { createAttempt, openAttemptId, PROFILE_SUBJECT } from "@/lib/practice";
 import { resolveReport } from "@/lib/reports";
 import { ADMIN_COOKIE, ensureUser, getUserId, isAdmin, LANG_COOKIE, THEME_COOKIE } from "@/lib/request-context";
 import { dailyTaskLimit } from "@/lib/plans";
@@ -57,6 +57,10 @@ export async function startAttempt(formData: FormData) {
   // Нет cookie (первый заход) или аккаунт без активной сессии — просим войти
   if (!userId) redirect("/login?next=practice");
   await ensureUser(userId);
+
+  // Незаконченная тренировка того же вида — продолжаем её: без нового лимита и без повторной проверки пробника
+  const open = await openAttemptId(userId, parsed.data);
+  if (open) redirect(parsed.data.mode === "exam" ? `/exam/${open}` : `/practice/${open}`);
 
   // Платное — на экран тарифов, а не в тихий редирект на главную
   if (parsed.data.mode === "exam") {
