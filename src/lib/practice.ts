@@ -11,7 +11,7 @@ import { nextReviewState } from "@/lib/srs";
 import { track } from "@/lib/analytics";
 import { examAvailability, tasksLeftToday } from "@/lib/subscriptions";
 
-const { subjects, topics, questions, options, attempts, answers, reviewItems, users } = schema;
+const { subjects, topics, questions, options, attempts, answers, reviewItems, users, examDrafts } = schema;
 
 /**
  * Попытка ссылается на users.id по внешнему ключу. Гость получает строку users только при первом
@@ -329,6 +329,8 @@ export interface AttemptView {
   finishedAt: number | null;
   /** Только у пробника */
   deadlineAt: number | null;
+  /** Только у незаконченного пробника: выбор ученика по заданиям (без проверки) */
+  drafts: Record<string, string[] | Record<string, string>>;
   questions: QuestionView[];
 }
 
@@ -434,6 +436,10 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
     });
   }
 
+  // Черновики пробника восстанавливаем, пока пробник не сдан: они нигде не проверяются
+  const draftRows = a.mode === "exam" && !a.finishedAt ? await db.select().from(examDrafts).where(eq(examDrafts.attemptId, a.id)) : [];
+  const drafts = Object.fromEntries(draftRows.map((d) => [d.questionId, JSON.parse(d.selected) as string[] | Record<string, string>]));
+
   return {
     id: a.id,
     mode: a.mode,
@@ -443,6 +449,7 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
     startedAt: a.startedAt.getTime(),
     finishedAt: a.finishedAt?.getTime() ?? null,
     deadlineAt: a.deadlineAt?.getTime() ?? null,
+    drafts,
     questions: views,
   };
 }
@@ -583,6 +590,53 @@ export async function submitAnswer(
  * Сдача пробника целиком. Ответы после дедлайна (с запасом на сеть) не засчитываются —
  * пробник всё равно закрывается, неотвеченные вопросы = 0 баллов.
  */
+/**
+ * Черновик пробника: сохраняет выбор ученика по одному заданию. Ответ не проверяется:
+ * в результате нет ни верно/неверно, ни баллов. null — ученик снял все отметки.
+ */
+export async function saveExamDraft(
+  attemptId: string,
+  userId: string,
+  questionId: string,
+  selected: Answer | null,
+): Promise<{ ok: true } | { ok: false; error: AnswerError }> {
+  const a = await loadAttempt(attemptId, userId);
+  if (!a) return { ok: false, error: "not_found" };
+  if (a.mode !== "exam") return { ok: false, error: "not_exam" };
+  if (a.finishedAt) return { ok: false, error: "finished" };
+  const now = new Date();
+  if (a.deadlineAt && now.getTime() > a.deadlineAt.getTime() + EXAM_GRACE_MS) return { ok: false, error: "finished" };
+  if (!(JSON.parse(a.questionIds) as string[]).includes(questionId)) return { ok: false, error: "not_in_attempt" };
+
+  const where = and(eq(examDrafts.attemptId, a.id), eq(examDrafts.questionId, questionId));
+  if (!selected || ("optionIds" in selected && !selected.optionIds.length) || ("pairs" in selected && !Object.keys(selected.pairs).length)) {
+    await db.delete(examDrafts).where(where);
+    return { ok: true };
+  }
+
+  // Проверяем только, что выбраны варианты этого задания и формат подходит; верность не смотрим
+  const [q] = await db.select({ type: questions.type }).from(questions).where(eq(questions.id, questionId)).limit(1);
+  if (!q) return { ok: false, error: "not_in_attempt" };
+  const opts = await db.select().from(options).where(eq(options.questionId, questionId));
+  if ("pairs" in selected) {
+    if (q.type !== "matching" || !validatePairs(selected.pairs, opts).ok) return { ok: false, error: "bad_options" };
+  } else {
+    const valid = new Set(opts.filter((o) => !o.pairRole).map((o) => o.id));
+    const ids = selected.optionIds;
+    const unique = new Set(ids).size === ids.length;
+    if (q.type === "matching" || !unique || !ids.every((id) => valid.has(id)) || (q.type === "single" && ids.length > 1)) {
+      return { ok: false, error: "bad_options" };
+    }
+  }
+
+  const payload = JSON.stringify("pairs" in selected ? selected.pairs : selected.optionIds);
+  await db
+    .insert(examDrafts)
+    .values({ attemptId: a.id, questionId, selected: payload, updatedAt: now })
+    .onConflictDoUpdate({ target: [examDrafts.attemptId, examDrafts.questionId], set: { selected: payload, updatedAt: now } });
+  return { ok: true };
+}
+
 export async function finishExam(
   attemptId: string,
   userId: string,
@@ -612,6 +666,8 @@ export async function finishExam(
     .update(attempts)
     .set({ finishedAt: now })
     .where(and(eq(attempts.id, a.id), isNull(attempts.finishedAt)));
+  // Черновики больше не нужны: итог уже в answers
+  await db.delete(examDrafts).where(eq(examDrafts.attemptId, a.id));
   await track(userId, "exam_finished");
   return { ok: true, late };
 }

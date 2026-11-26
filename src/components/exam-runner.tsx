@@ -16,25 +16,6 @@ function hasAns(a: Ans | undefined): boolean {
   return Array.isArray(a) ? a.length > 0 : Object.keys(a).length > 0;
 }
 
-function storageKey(id: string) {
-  return `exam:${id}`;
-}
-function loadDraft(id: string): Answers {
-  try {
-    const raw = sessionStorage.getItem(storageKey(id));
-    return raw ? (JSON.parse(raw) as Answers) : {};
-  } catch {
-    return {};
-  }
-}
-function saveDraft(id: string, a: Answers) {
-  try {
-    sessionStorage.setItem(storageKey(id), JSON.stringify(a));
-  } catch {
-    // приватный режим — черновик живёт только в памяти
-  }
-}
-
 function fmt(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(s / 60);
@@ -45,7 +26,8 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
   const router = useRouter();
   const qs = view.questions;
   const deadline = view.deadlineAt!;
-  const [answers, setAnswers] = useState<Answers>({});
+  // Черновик с сервера: переживает закрытие браузера; проверки здесь нет
+  const [answers, setAnswers] = useState<Answers>(view.drafts);
   const [flags, setFlags] = useState<Set<string>>(new Set());
   const [index, setIndex] = useState(0);
   const [left, setLeft] = useState(deadline - serverNow);
@@ -55,11 +37,29 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
   const sentRef = useRef(false);
   const answersRef = useRef(answers);
   answersRef.current = answers;
+  // Черновики уходят на сервер по одному в порядке выбора, чтобы поздний запрос не перетёр новый выбор
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
 
-  // Восстановить черновик после перезагрузки страницы
-  useEffect(() => {
-    setAnswers(loadDraft(view.id));
-  }, [view.id]);
+  function persistDraft(questionId: string, next: Ans) {
+    const body = hasAns(next)
+      ? Array.isArray(next)
+        ? { questionId, optionIds: next }
+        : { questionId, pairs: next }
+      : { questionId };
+    saveQueue.current = saveQueue.current.then(async () => {
+      try {
+        const res = await fetch(`/api/attempts/${view.id}/draft`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        // 409 — пробник уже сдан (вторая вкладка или таймер): черновик не нужен
+        if (!res.ok && res.status !== 409) setError(t(lang, "errorGeneric"));
+      } catch {
+        setError(t(lang, "errorGeneric"));
+      }
+    });
+  }
 
   const submit = useCallback(async () => {
     if (sentRef.current) return;
@@ -78,9 +78,6 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
       });
       if (!res.ok && res.status !== 409) throw new Error(String(res.status));
       const data = (await res.json().catch(() => ({}))) as { late?: boolean };
-      try {
-        sessionStorage.removeItem(storageKey(view.id));
-      } catch {}
       router.replace(`/result/${view.id}${data.late ? "?late=1" : ""}`);
     } catch {
       sentRef.current = false;
@@ -112,9 +109,8 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
   const timeUp = left <= 0;
 
   function setAnswer(next: Ans) {
-    const all = { ...answers, [q.id]: next };
-    setAnswers(all);
-    saveDraft(view.id, all);
+    setAnswers({ ...answers, [q.id]: next });
+    persistDraft(q.id, next);
   }
 
   function toggle(id: string) {

@@ -182,6 +182,26 @@ export const answers = sqliteTable(
   ],
 );
 
+/**
+ * Черновик пробника: выбор ученика до сдачи. Без проверки и без «верно/неверно» —
+ * проверка только при finish, после него черновики удаляются.
+ */
+export const examDrafts = sqliteTable(
+  "exam_drafts",
+  {
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => attempts.id, { onDelete: "cascade" }),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    /** JSON: массив option id (single/multiple) или объект left → right (matching) */
+    selected: text("selected").notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.attemptId, t.questionId] })],
+);
+
 /** Очередь повторения (система Лейтнера). */
 export const reviewItems = sqliteTable(
   "review_items",
