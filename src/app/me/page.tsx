@@ -5,7 +5,9 @@ import { deleteMyData, linkCurator, logout, logoutAll, resendVerification, unlin
 import { Header } from "@/components/header";
 import { db, schema } from "@/lib/db";
 import { mailEnabled } from "@/lib/mail";
-import { formatDateTime, t, type Lang } from "@/lib/i18n";
+import { formatDateTime, t, type DictKey, type Lang } from "@/lib/i18n";
+import { myMistakeTraps } from "@/lib/traps";
+import { startTrapAction } from "@/app/plan-actions";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { ChatThread } from "@/components/chat-thread";
 import { connectTelegramAction, disconnectTelegramAction } from "@/app/telegram-actions";
@@ -18,7 +20,7 @@ export default async function MePage(props: PageProps<"/me">) {
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/register");
-  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError, tg } = await props.searchParams;
+  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError, tg, trap: trapFlag } = await props.searchParams;
   const mail = mailEnabled();
   const needVerify = mail && !me.emailVerified;
 
@@ -39,6 +41,7 @@ export default async function MePage(props: PageProps<"/me">) {
           {me.email} · {t(lang, me.role === "curator" ? "roleCurator" : "roleStudent")}
         </p>
         {me.role === "student" && <PlanLine lang={lang} userId={me.id} />}
+        {me.role === "student" && <MistakesCard lang={lang} userId={me.id} empty={trapFlag === "empty"} />}
         {welcome && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "welcome")}</p>}
         {verified && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "verifyDone")}</p>}
         {pending && needVerify && <p className="mt-3 rounded-xl bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "welcomeVerify")}</p>}
@@ -179,3 +182,44 @@ async function PlanLine({ lang, userId }: { lang: Lang; userId: string }) {
 }
 
 const PLAN_KEY = { starter: "planStarterName", pro: "planProName", vip: "planVipName" } as const;
+
+/** Подписи типов ловушек: что ученик сделал не так. Ключи в i18n, на двух языках. */
+const TRAP_LABEL: Record<string, DictKey> = { sign: "trapSign", odz: "trapOdz", formula: "trapFormula", calc: "trapCalc", condition: "trapCondition" };
+const TRAP_HINT: Record<string, DictKey> = {
+  sign: "trapSignHint",
+  odz: "trapOdzHint",
+  formula: "trapFormulaHint",
+  calc: "trapCalcHint",
+  condition: "trapConditionHint",
+};
+
+/** «Твои частые ошибки»: по типу ловушки, которую ученик выбирал в неверных ответах. Тренировка — по типу. */
+async function MistakesCard({ lang, userId, empty }: { lang: Lang; userId: string; empty: boolean }) {
+  const rows = (await myMistakeTraps(userId)).filter((r) => r.trap in TRAP_LABEL);
+  return (
+    <section className="card mt-5 p-4" aria-labelledby="mistakes-title">
+      <h2 id="mistakes-title" className="font-serif text-xl font-semibold">{t(lang, "mistakesTitle")}</h2>
+      {empty && <p className="mt-2 rounded-lg bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "mistakesTrainEmpty")}</p>}
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">{t(lang, "mistakesEmpty")}</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-rule">
+          {rows.map((r) => (
+            <li key={r.trap} className="flex items-start justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <div className="font-semibold">
+                  {t(lang, TRAP_LABEL[r.trap])} <span className="text-sm font-normal text-muted">· {t(lang, "trapTimes", { n: r.count })}</span>
+                </div>
+                <div className="mt-0.5 text-sm leading-snug text-muted">{t(lang, TRAP_HINT[r.trap])}</div>
+              </div>
+              <form action={startTrapAction} className="shrink-0">
+                <input type="hidden" name="trap" value={r.trap} />
+                <button className="btn px-3 py-1 text-sm">{t(lang, "mistakesTrain")}</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

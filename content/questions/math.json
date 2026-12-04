@@ -90,7 +90,8 @@
       "options": [
         {
           "ru": "−12",
-          "kz": "−12"
+          "kz": "−12",
+          "trap": "sign"
         },
         {
           "ru": "12",
@@ -99,11 +100,13 @@
         },
         {
           "ru": "−2",
-          "kz": "−2"
+          "kz": "−2",
+          "trap": "sign"
         },
         {
           "ru": "2",
-          "kz": "2"
+          "kz": "2",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -136,15 +139,18 @@
         },
         {
           "ru": "1 и 6",
-          "kz": "1 және 6"
+          "kz": "1 және 6",
+          "trap": "calc"
         },
         {
           "ru": "−1 и 6",
-          "kz": "−1 және 6"
+          "kz": "−1 және 6",
+          "trap": "sign"
         },
         {
           "ru": "−2 и −3",
-          "kz": "−2 және −3"
+          "kz": "−2 және −3",
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -169,7 +175,8 @@
       "options": [
         {
           "ru": "(4; −3)",
-          "kz": "(4; −3)"
+          "kz": "(4; −3)",
+          "trap": "sign"
         },
         {
           "ru": "(4; 3)",
@@ -178,11 +185,13 @@
         },
         {
           "ru": "(3; 4)",
-          "kz": "(3; 4)"
+          "kz": "(3; 4)",
+          "trap": "condition"
         },
         {
           "ru": "(5; 2)",
-          "kz": "(5; 2)"
+          "kz": "(5; 2)",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -207,11 +216,13 @@
       "options": [
         {
           "ru": "1",
-          "kz": "1"
+          "kz": "1",
+          "trap": "formula"
         },
         {
           "ru": "19",
-          "kz": "19"
+          "kz": "19",
+          "trap": "formula"
         },
         {
           "ru": "13",
@@ -220,7 +231,8 @@
         },
         {
           "ru": "7",
-          "kz": "7"
+          "kz": "7",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -253,7 +265,8 @@
         },
         {
           "ru": "3",
-          "kz": "3"
+          "kz": "3",
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -262,15 +275,18 @@
         },
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "calc"
         },
         {
           "ru": "1",
-          "kz": "1"
+          "kz": "1",
+          "trap": "formula"
         },
         {
           "ru": "−4",
-          "kz": "−4"
+          "kz": "−4",
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -298,11 +314,13 @@
       "options": [
         {
           "ru": "x > 1",
-          "kz": "x > 1"
+          "kz": "x > 1",
+          "trap": "calc"
         },
         {
           "ru": "x < 4",
-          "kz": "x < 4"
+          "kz": "x < 4",
+          "trap": "sign"
         },
         {
           "ru": "x > 4",
@@ -311,7 +329,8 @@
         },
         {
           "ru": "x > −4",
-          "kz": "x > −4"
+          "kz": "x > −4",
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -336,15 +355,18 @@
       "options": [
         {
           "ru": "(−∞; −3) ∪ (3; +∞)",
-          "kz": "(−∞; −3) ∪ (3; +∞)"
+          "kz": "(−∞; −3) ∪ (3; +∞)",
+          "trap": "sign"
         },
         {
           "ru": "(−9; 9)",
-          "kz": "(−9; 9)"
+          "kz": "(−9; 9)",
+          "trap": "formula"
         },
         {
           "ru": "[−3; 3]",
-          "kz": "[−3; 3]"
+          "kz": "[−3; 3]",
+          "trap": "condition"
         },
         {
           "ru": "(−3; 3)",
@@ -374,15 +396,18 @@
       "options": [
         {
           "ru": "6",
-          "kz": "6"
+          "kz": "6",
+          "trap": "calc"
         },
         {
           "ru": "10",
-          "kz": "10"
+          "kz": "10",
+          "trap": "calc"
         },
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "condition"
         },
         {
           "ru": "5",
@@ -415,7 +440,8 @@
       "options": [
         {
           "ru": "(−2; 1)",
-          "kz": "(−2; 1)"
+          "kz": "(−2; 1)",
+          "trap": "odz"
         },
         {
           "ru": "(−2; 1]",
@@ -424,11 +450,13 @@
         },
         {
           "ru": "[−2; 1]",
-          "kz": "[−2; 1]"
+          "kz": "[−2; 1]",
+          "trap": "odz"
         },
         {
           "ru": "(−∞; −2) ∪ [1; +∞)",
-          "kz": "(−∞; −2) ∪ [1; +∞)"
+          "kz": "(−∞; −2) ∪ [1; +∞)",
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -453,15 +481,18 @@
       "options": [
         {
           "ru": "43",
-          "kz": "43"
+          "kz": "43",
+          "trap": "formula"
         },
         {
           "ru": "40",
-          "kz": "40"
+          "kz": "40",
+          "trap": "formula"
         },
         {
           "ru": "36",
-          "kz": "36"
+          "kz": "36",
+          "trap": "calc"
         },
         {
           "ru": "39",
@@ -494,11 +525,13 @@
       "options": [
         {
           "ru": "145",
-          "kz": "145"
+          "kz": "145",
+          "trap": "formula"
         },
         {
           "ru": "290",
-          "kz": "290"
+          "kz": "290",
+          "trap": "formula"
         },
         {
           "ru": "155",
@@ -507,7 +540,8 @@
         },
         {
           "ru": "165",
-          "kz": "165"
+          "kz": "165",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -535,7 +569,8 @@
       "options": [
         {
           "ru": "54",
-          "kz": "54"
+          "kz": "54",
+          "trap": "formula"
         },
         {
           "ru": "162",
@@ -544,11 +579,13 @@
         },
         {
           "ru": "486",
-          "kz": "486"
+          "kz": "486",
+          "trap": "formula"
         },
         {
           "ru": "30",
-          "kz": "30"
+          "kz": "30",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -576,11 +613,13 @@
       "options": [
         {
           "ru": "15",
-          "kz": "15"
+          "kz": "15",
+          "trap": "calc"
         },
         {
           "ru": "32",
-          "kz": "32"
+          "kz": "32",
+          "trap": "formula"
         },
         {
           "ru": "16",
@@ -589,7 +628,8 @@
         },
         {
           "ru": "14",
-          "kz": "14"
+          "kz": "14",
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -617,11 +657,13 @@
       "options": [
         {
           "ru": "6",
-          "kz": "6"
+          "kz": "6",
+          "trap": "formula"
         },
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "calc"
         },
         {
           "ru": "5",
@@ -630,7 +672,8 @@
         },
         {
           "ru": "16",
-          "kz": "16"
+          "kz": "16",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -658,7 +701,8 @@
       "options": [
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "formula"
         },
         {
           "ru": "3",
@@ -667,11 +711,13 @@
         },
         {
           "ru": "7",
-          "kz": "7"
+          "kz": "7",
+          "trap": "calc"
         },
         {
           "ru": "8",
-          "kz": "8"
+          "kz": "8",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -699,15 +745,18 @@
       "options": [
         {
           "ru": "29",
-          "kz": "29"
+          "kz": "29",
+          "trap": "calc"
         },
         {
           "ru": "100",
-          "kz": "100"
+          "kz": "100",
+          "trap": "condition"
         },
         {
           "ru": "lg 29",
-          "kz": "lg 29"
+          "kz": "lg 29",
+          "trap": "formula"
         },
         {
           "ru": "2",
@@ -740,7 +789,8 @@
       "options": [
         {
           "ru": "a¹⁰",
-          "kz": "a¹⁰"
+          "kz": "a¹⁰",
+          "trap": "formula"
         },
         {
           "ru": "a²",
@@ -749,11 +799,13 @@
         },
         {
           "ru": "a⁵",
-          "kz": "a⁵"
+          "kz": "a⁵",
+          "trap": "formula"
         },
         {
           "ru": "a⁻²",
-          "kz": "a⁻²"
+          "kz": "a⁻²",
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -783,15 +835,18 @@
         },
         {
           "ru": "9",
-          "kz": "9"
+          "kz": "9",
+          "trap": "formula"
         },
         {
           "ru": "7",
-          "kz": "7"
+          "kz": "7",
+          "trap": "calc"
         },
         {
           "ru": "8",
-          "kz": "8"
+          "kz": "8",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -819,15 +874,18 @@
       "options": [
         {
           "ru": "√2/2",
-          "kz": "√2/2"
+          "kz": "√2/2",
+          "trap": "formula"
         },
         {
           "ru": "1",
-          "kz": "1"
+          "kz": "1",
+          "trap": "formula"
         },
         {
           "ru": "√3/2",
-          "kz": "√3/2"
+          "kz": "√3/2",
+          "trap": "formula"
         },
         {
           "ru": "1/2",
@@ -860,11 +918,13 @@
       "options": [
         {
           "ru": "−0,8",
-          "kz": "−0,8"
+          "kz": "−0,8",
+          "trap": "sign"
         },
         {
           "ru": "0,64",
-          "kz": "0,64"
+          "kz": "0,64",
+          "trap": "formula"
         },
         {
           "ru": "0,8",
@@ -873,7 +933,8 @@
         },
         {
           "ru": "0,4",
-          "kz": "0,4"
+          "kz": "0,4",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -901,7 +962,8 @@
       "options": [
         {
           "ru": "0",
-          "kz": "0"
+          "kz": "0",
+          "trap": "sign"
         },
         {
           "ru": "1",
@@ -910,11 +972,13 @@
         },
         {
           "ru": "sin 2x",
-          "kz": "sin 2x"
+          "kz": "sin 2x",
+          "trap": "formula"
         },
         {
           "ru": "cos 2x",
-          "kz": "cos 2x"
+          "kz": "cos 2x",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -942,15 +1006,18 @@
       "options": [
         {
           "ru": "x = πn, n ∈ Z",
-          "kz": "x = πn, n ∈ Z"
+          "kz": "x = πn, n ∈ Z",
+          "trap": "formula"
         },
         {
           "ru": "x = 2πn, n ∈ Z",
-          "kz": "x = 2πn, n ∈ Z"
+          "kz": "x = 2πn, n ∈ Z",
+          "trap": "formula"
         },
         {
           "ru": "x = π/2 + 2πn, n ∈ Z",
-          "kz": "x = π/2 + 2πn, n ∈ Z"
+          "kz": "x = π/2 + 2πn, n ∈ Z",
+          "trap": "condition"
         },
         {
           "ru": "x = π/2 + πn, n ∈ Z",
@@ -980,11 +1047,13 @@
       "options": [
         {
           "ru": "√3",
-          "kz": "√3"
+          "kz": "√3",
+          "trap": "formula"
         },
         {
           "ru": "√3/3",
-          "kz": "√3/3"
+          "kz": "√3/3",
+          "trap": "formula"
         },
         {
           "ru": "1",
@@ -993,7 +1062,8 @@
         },
         {
           "ru": "не существует",
-          "kz": "анықталмаған"
+          "kz": "анықталмаған",
+          "trap": "odz"
         }
       ],
       "explanation": {
@@ -1026,15 +1096,18 @@
         },
         {
           "ru": "x²",
-          "kz": "x²"
+          "kz": "x²",
+          "trap": "formula"
         },
         {
           "ru": "x⁴/4",
-          "kz": "x⁴/4"
+          "kz": "x⁴/4",
+          "trap": "condition"
         },
         {
           "ru": "3x",
-          "kz": "3x"
+          "kz": "3x",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1064,15 +1137,18 @@
         },
         {
           "ru": "3",
-          "kz": "3"
+          "kz": "3",
+          "trap": "condition"
         },
         {
           "ru": "8",
-          "kz": "8"
+          "kz": "8",
+          "trap": "calc"
         },
         {
           "ru": "11",
-          "kz": "11"
+          "kz": "11",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -1105,15 +1181,18 @@
         },
         {
           "ru": "2",
-          "kz": "2"
+          "kz": "2",
+          "trap": "formula"
         },
         {
           "ru": "3",
-          "kz": "3"
+          "kz": "3",
+          "trap": "condition"
         },
         {
           "ru": "9",
-          "kz": "9"
+          "kz": "9",
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -1141,7 +1220,8 @@
       "options": [
         {
           "ru": "−2",
-          "kz": "−2"
+          "kz": "−2",
+          "trap": "sign"
         },
         {
           "ru": "2",
@@ -1150,11 +1230,13 @@
         },
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "calc"
         },
         {
           "ru": "−3",
-          "kz": "−3"
+          "kz": "−3",
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -1182,15 +1264,18 @@
       "options": [
         {
           "ru": "−cos x",
-          "kz": "−cos x"
+          "kz": "−cos x",
+          "trap": "sign"
         },
         {
           "ru": "sin x",
-          "kz": "sin x"
+          "kz": "sin x",
+          "trap": "formula"
         },
         {
           "ru": "−sin x",
-          "kz": "−sin x"
+          "kz": "−sin x",
+          "trap": "formula"
         },
         {
           "ru": "cos x",
@@ -1220,7 +1305,8 @@
       "options": [
         {
           "ru": "x²/2 + C",
-          "kz": "x²/2 + C"
+          "kz": "x²/2 + C",
+          "trap": "formula"
         },
         {
           "ru": "x² + C",
@@ -1229,11 +1315,13 @@
         },
         {
           "ru": "x + C",
-          "kz": "x + C"
+          "kz": "x + C",
+          "trap": "formula"
         },
         {
           "ru": "2x² + C",
-          "kz": "2x² + C"
+          "kz": "2x² + C",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -1258,15 +1346,18 @@
       "options": [
         {
           "ru": "12",
-          "kz": "12"
+          "kz": "12",
+          "trap": "formula"
         },
         {
           "ru": "6",
-          "kz": "6"
+          "kz": "6",
+          "trap": "calc"
         },
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "calc"
         },
         {
           "ru": "8",
@@ -1304,15 +1395,18 @@
         },
         {
           "ru": "2",
-          "kz": "2"
+          "kz": "2",
+          "trap": "calc"
         },
         {
           "ru": "4",
-          "kz": "4"
+          "kz": "4",
+          "trap": "formula"
         },
         {
           "ru": "16",
-          "kz": "16"
+          "kz": "16",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1345,15 +1439,18 @@
         },
         {
           "ru": "−sin x + C",
-          "kz": "−sin x + C"
+          "kz": "−sin x + C",
+          "trap": "sign"
         },
         {
           "ru": "cos x + C",
-          "kz": "cos x + C"
+          "kz": "cos x + C",
+          "trap": "formula"
         },
         {
           "ru": "−cos x + C",
-          "kz": "−cos x + C"
+          "kz": "−cos x + C",
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -1378,7 +1475,8 @@
       "options": [
         {
           "ru": "14",
-          "kz": "14"
+          "kz": "14",
+          "trap": "formula"
         },
         {
           "ru": "10",
@@ -1387,11 +1485,13 @@
         },
         {
           "ru": "12",
-          "kz": "12"
+          "kz": "12",
+          "trap": "calc"
         },
         {
           "ru": "100",
-          "kz": "100"
+          "kz": "100",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -1424,15 +1524,18 @@
         },
         {
           "ru": "20",
-          "kz": "20"
+          "kz": "20",
+          "trap": "formula"
         },
         {
           "ru": "15",
-          "kz": "15"
+          "kz": "15",
+          "trap": "calc"
         },
         {
           "ru": "60",
-          "kz": "60"
+          "kz": "60",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1460,7 +1563,8 @@
       "options": [
         {
           "ru": "540°",
-          "kz": "540°"
+          "kz": "540°",
+          "trap": "formula"
         },
         {
           "ru": "720°",
@@ -1469,11 +1573,13 @@
         },
         {
           "ru": "1080°",
-          "kz": "1080°"
+          "kz": "1080°",
+          "trap": "formula"
         },
         {
           "ru": "360°",
-          "kz": "360°"
+          "kz": "360°",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1501,15 +1607,18 @@
       "options": [
         {
           "ru": "6π",
-          "kz": "6π"
+          "kz": "6π",
+          "trap": "formula"
         },
         {
           "ru": "18π",
-          "kz": "18π"
+          "kz": "18π",
+          "trap": "calc"
         },
         {
           "ru": "36π",
-          "kz": "36π"
+          "kz": "36π",
+          "trap": "formula"
         },
         {
           "ru": "9π",
@@ -1542,15 +1651,18 @@
       "options": [
         {
           "ru": "80°",
-          "kz": "80°"
+          "kz": "80°",
+          "trap": "calc"
         },
         {
           "ru": "110°",
-          "kz": "110°"
+          "kz": "110°",
+          "trap": "condition"
         },
         {
           "ru": "90°",
-          "kz": "90°"
+          "kz": "90°",
+          "trap": "calc"
         },
         {
           "ru": "70°",
@@ -1588,15 +1700,18 @@
         },
         {
           "ru": "9",
-          "kz": "9"
+          "kz": "9",
+          "trap": "condition"
         },
         {
           "ru": "54",
-          "kz": "54"
+          "kz": "54",
+          "trap": "condition"
         },
         {
           "ru": "81",
-          "kz": "81"
+          "kz": "81",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1624,15 +1739,18 @@
       "options": [
         {
           "ru": "10π",
-          "kz": "10π"
+          "kz": "10π",
+          "trap": "formula"
         },
         {
           "ru": "100π",
-          "kz": "100π"
+          "kz": "100π",
+          "trap": "calc"
         },
         {
           "ru": "40π",
-          "kz": "40π"
+          "kz": "40π",
+          "trap": "formula"
         },
         {
           "ru": "20π",
@@ -1670,15 +1788,18 @@
         },
         {
           "ru": "108π",
-          "kz": "108π"
+          "kz": "108π",
+          "trap": "formula"
         },
         {
           "ru": "27π",
-          "kz": "27π"
+          "kz": "27π",
+          "trap": "formula"
         },
         {
           "ru": "12π",
-          "kz": "12π"
+          "kz": "12π",
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -1706,11 +1827,13 @@
       "options": [
         {
           "ru": "36π",
-          "kz": "36π"
+          "kz": "36π",
+          "trap": "formula"
         },
         {
           "ru": "15π",
-          "kz": "15π"
+          "kz": "15π",
+          "trap": "calc"
         },
         {
           "ru": "12π",
@@ -1719,7 +1842,8 @@
         },
         {
           "ru": "9π",
-          "kz": "9π"
+          "kz": "9π",
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1748,17 +1872,20 @@
         {
           "ru": "19",
           "kz": "19",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "13",
           "kz": "13",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "17",
@@ -1792,17 +1919,20 @@
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "32",
           "kz": "32",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "1/4",
           "kz": "1/4",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "4",
@@ -1836,12 +1966,14 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "27",
           "kz": "27",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "9",
@@ -1851,7 +1983,8 @@
         {
           "ru": "81",
           "kz": "81",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1880,17 +2013,20 @@
         {
           "ru": "13",
           "kz": "13",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "7",
@@ -1924,7 +2060,8 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
@@ -1934,12 +2071,14 @@
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "16",
           "kz": "16",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -1973,17 +2112,20 @@
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "√3/2",
           "kz": "√3/2",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -2012,17 +2154,20 @@
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "−2",
           "kz": "−2",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -2061,17 +2206,20 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "11",
           "kz": "11",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -2100,12 +2248,14 @@
         {
           "ru": "−10",
           "kz": "−10",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "14",
@@ -2115,7 +2265,8 @@
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -2149,17 +2300,20 @@
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2x² − 9",
           "kz": "2x² − 9",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -2188,12 +2342,14 @@
         {
           "ru": "14",
           "kz": "14",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "−4",
           "kz": "−4",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "0",
@@ -2203,7 +2359,8 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -2237,17 +2394,20 @@
         {
           "ru": "−0,75",
           "kz": "−0,75",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -2276,17 +2436,20 @@
         {
           "ru": "20",
           "kz": "20",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "24",
           "kz": "24",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "−20",
           "kz": "−20",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "−24",
@@ -2325,17 +2488,20 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "72",
           "kz": "72",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "144",
           "kz": "144",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -2365,7 +2531,8 @@
         {
           "ru": "100",
           "kz": "100",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "90",
@@ -2375,12 +2542,14 @@
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "30",
           "kz": "30",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -2410,17 +2579,20 @@
         {
           "ru": "20%",
           "kz": "20%",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "75%",
           "kz": "75%",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "30%",
           "kz": "30%",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "25%",
@@ -2455,17 +2627,20 @@
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "7",
           "kz": "7",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "10",
@@ -2505,17 +2680,20 @@
         {
           "ru": "360",
           "kz": "360",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "420",
           "kz": "420",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "540",
           "kz": "540",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -2550,17 +2728,20 @@
         {
           "ru": "120",
           "kz": "120",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "90",
           "kz": "90",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -2730,7 +2911,8 @@
         {
           "ru": "75",
           "kz": "75",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "0,75",
@@ -2740,17 +2922,20 @@
         {
           "ru": "7/5",
           "kz": "7/5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4/3",
           "kz": "4/3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "0,075",
           "kz": "0,075",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -2779,12 +2964,14 @@
         {
           "ru": "2 + 12",
           "kz": "2 + 12",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3²",
           "kz": "3²",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4²",
@@ -2794,7 +2981,8 @@
         {
           "ru": "2⁵",
           "kz": "2⁵",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2 · 8",
@@ -2804,7 +2992,8 @@
         {
           "ru": "2⁴ + 1",
           "kz": "2⁴ + 1",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -2833,7 +3022,8 @@
         {
           "ru": "−4",
           "kz": "−4",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "4",
@@ -2843,12 +3033,14 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -2882,17 +3074,20 @@
         {
           "ru": "−3",
           "kz": "−3",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -2921,17 +3116,20 @@
         {
           "ru": "14",
           "kz": "14",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "−4",
           "kz": "−4",
-          "correct": false
+          "correct": false,
+          "trap": "odz"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
@@ -2965,7 +3163,8 @@
         {
           "ru": "26",
           "kz": "26",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2",
@@ -2975,12 +3174,14 @@
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -3014,17 +3215,20 @@
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "25",
           "kz": "25",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "20",
           "kz": "20",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -3053,12 +3257,14 @@
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "7",
           "kz": "7",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
@@ -3068,7 +3274,8 @@
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -3097,17 +3304,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "0",
@@ -3138,17 +3348,20 @@
         {
           "ru": "36",
           "kz": "36",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "9",
@@ -3182,7 +3395,8 @@
         {
           "ru": "1000",
           "kz": "1000",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "100",
@@ -3192,12 +3406,14 @@
         {
           "ru": "20",
           "kz": "20",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -3226,17 +3442,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "5",
@@ -3270,12 +3489,14 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "odz"
         },
         {
           "ru": "−2",
@@ -3285,7 +3506,8 @@
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -3311,17 +3533,20 @@
         {
           "ru": "0,48",
           "kz": "0,48",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "0,3",
           "kz": "0,3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "30",
           "kz": "30",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3",
@@ -3360,17 +3585,20 @@
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -3572,7 +3800,8 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "−2",
@@ -3582,17 +3811,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "−5",
           "kz": "−5",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "5",
@@ -3631,17 +3863,20 @@
         {
           "ru": "x² = 0",
           "kz": "x² = 0",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2x = 5",
           "kz": "2x = 5",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "x² − 1 = 0",
           "kz": "x² − 1 = 0",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "x² + 1 = 0",
@@ -3651,7 +3886,8 @@
         {
           "ru": "x² − 4x + 4 = 0",
           "kz": "x² − 4x + 4 = 0",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -3677,12 +3913,14 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "14",
           "kz": "14",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "7",
@@ -3692,7 +3930,8 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -3721,17 +3960,20 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
@@ -3765,17 +4007,20 @@
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2,5",
           "kz": "2,5",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
@@ -3814,17 +4059,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -3858,17 +4106,20 @@
         {
           "ru": "20",
           "kz": "20",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "140",
           "kz": "140",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "60",
           "kz": "60",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -3902,17 +4153,20 @@
         {
           "ru": "18",
           "kz": "18",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -3946,17 +4200,20 @@
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -3987,17 +4244,20 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "18",
           "kz": "18",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -4031,17 +4291,20 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -4070,7 +4333,8 @@
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2",
@@ -4080,12 +4344,14 @@
         {
           "ru": "0,5",
           "kz": "0,5",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -4114,12 +4380,14 @@
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "1",
@@ -4129,7 +4397,8 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -4323,17 +4592,20 @@
         {
           "ru": "(5; 2)",
           "kz": "(5; 2)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(1; 4)",
           "kz": "(1; 4)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(2; 3)",
           "kz": "(2; 3)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(6; 0)",
@@ -4343,7 +4615,8 @@
         {
           "ru": "(3; 2)",
           "kz": "(3; 2)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(4; 2)",
@@ -4379,7 +4652,8 @@
         {
           "ru": "2x − y = 1, 4x − 2y = 3",
           "kz": "2x − y = 1, 4x − 2y = 3",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "x + 2y = 4, 2x + y = 5",
@@ -4389,7 +4663,8 @@
         {
           "ru": "x + y = 1, x + y = 2",
           "kz": "x + y = 1, x + y = 2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "x = 2, y = 3",
@@ -4399,7 +4674,8 @@
         {
           "ru": "x + y = 1, 2x + 2y = 2",
           "kz": "x + y = 1, 2x + 2y = 2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -4425,7 +4701,8 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -4435,12 +4712,14 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -4466,12 +4745,14 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "5",
@@ -4481,7 +4762,8 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -4507,7 +4789,8 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -4517,12 +4800,14 @@
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -4548,17 +4833,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3",
@@ -4592,12 +4880,14 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -4607,7 +4897,8 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -4638,17 +4929,20 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -4674,17 +4968,20 @@
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
@@ -4715,17 +5012,20 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -4817,17 +5117,20 @@
         {
           "ru": "−1",
           "kz": "−1",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "1,5",
           "kz": "1,5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "0",
           "kz": "0",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "2,5",
@@ -4837,7 +5140,8 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -4868,7 +5172,8 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
@@ -4878,7 +5183,8 @@
         {
           "ru": "−1",
           "kz": "−1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "1",
@@ -4888,7 +5194,8 @@
         {
           "ru": "−2",
           "kz": "−2",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -4975,17 +5282,20 @@
         {
           "ru": "18",
           "kz": "18",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "21",
           "kz": "21",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "23",
           "kz": "23",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5014,17 +5324,20 @@
         {
           "ru": "15",
           "kz": "15",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "16",
           "kz": "16",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "32",
           "kz": "32",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "31",
@@ -5063,7 +5376,8 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "23",
@@ -5073,17 +5387,20 @@
         {
           "ru": "30",
           "kz": "30",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "16",
           "kz": "16",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "20",
           "kz": "20",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5181,7 +5498,8 @@
         {
           "ru": "264",
           "kz": "264",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "240",
@@ -5191,12 +5509,14 @@
         {
           "ru": "32",
           "kz": "32",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "64",
           "kz": "64",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -5226,7 +5546,8 @@
         {
           "ru": "240",
           "kz": "240",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "64",
@@ -5236,12 +5557,14 @@
         {
           "ru": "32",
           "kz": "32",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "80",
           "kz": "80",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5271,7 +5594,8 @@
         {
           "ru": "240",
           "kz": "240",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "68",
@@ -5281,12 +5605,14 @@
         {
           "ru": "88",
           "kz": "88",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "64",
           "kz": "64",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -5316,7 +5642,8 @@
         {
           "ru": "68",
           "kz": "68",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "72",
@@ -5326,12 +5653,14 @@
         {
           "ru": "76",
           "kz": "76",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "64",
           "kz": "64",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -5361,7 +5690,8 @@
         {
           "ru": "120",
           "kz": "120",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "144",
@@ -5371,12 +5701,14 @@
         {
           "ru": "136",
           "kz": "136",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -5478,7 +5810,8 @@
         {
           "ru": "Диагонали перпендикулярны",
           "kz": "Диагонали перпендикулярны",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "Противоположные стороны равны",
@@ -5488,7 +5821,8 @@
         {
           "ru": "Сумма углов 300°",
           "kz": "Сумма углов 300°",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "Диагонали равны",
@@ -5498,7 +5832,8 @@
         {
           "ru": "Все стороны равны",
           "kz": "Все стороны равны",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -5529,7 +5864,8 @@
         {
           "ru": "0,5",
           "kz": "0,5",
-          "correct": false
+          "correct": false,
+          "trap": "odz"
         },
         {
           "ru": "6",
@@ -5539,17 +5875,20 @@
         {
           "ru": "7",
           "kz": "7",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "odz"
         }
       ],
       "explanation": {
@@ -5575,12 +5914,14 @@
         {
           "ru": "17",
           "kz": "17",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "13",
@@ -5590,7 +5931,8 @@
         {
           "ru": "7",
           "kz": "7",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5619,17 +5961,20 @@
         {
           "ru": "450",
           "kz": "450",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "720",
           "kz": "720",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "360",
           "kz": "360",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "540",
@@ -5664,12 +6009,14 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3",
@@ -5679,7 +6026,8 @@
         {
           "ru": "7",
           "kz": "7",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5709,12 +6057,14 @@
         {
           "ru": "15",
           "kz": "15",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "19",
           "kz": "19",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "16",
@@ -5724,7 +6074,8 @@
         {
           "ru": "13",
           "kz": "13",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -5754,7 +6105,8 @@
         {
           "ru": "h(n) = n + 3",
           "kz": "h(n) = n + 3",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "h(n) = 3n + 1",
@@ -5764,12 +6116,14 @@
         {
           "ru": "h(n) = 4n",
           "kz": "h(n) = 4n",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "h(n) = 3n",
           "kz": "h(n) = 3n",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -5801,17 +6155,20 @@
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "11",
           "kz": "11",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -5838,7 +6195,8 @@
         {
           "ru": "30",
           "kz": "30",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "27",
@@ -5848,12 +6206,14 @@
         {
           "ru": "31",
           "kz": "31",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "28",
           "kz": "28",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5882,17 +6242,20 @@
         {
           "ru": "48",
           "kz": "48",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "16",
           "kz": "16",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "64",
@@ -5926,12 +6289,14 @@
         {
           "ru": "27",
           "kz": "27",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "54",
@@ -5941,7 +6306,8 @@
         {
           "ru": "18",
           "kz": "18",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -5970,17 +6336,20 @@
         {
           "ru": "15",
           "kz": "15",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "31",
           "kz": "31",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "30",
@@ -6019,17 +6388,20 @@
         {
           "ru": "12π",
           "kz": "12π",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "π",
           "kz": "π",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "3π",
           "kz": "3π",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -6063,17 +6435,20 @@
         {
           "ru": "√6",
           "kz": "√6",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "2√2",
           "kz": "2√2",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6102,12 +6477,14 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "5",
@@ -6117,7 +6494,8 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -6148,17 +6526,20 @@
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "60",
           "kz": "60",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "30",
           "kz": "30",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -6192,17 +6573,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "π",
           "kz": "π",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -6231,12 +6615,14 @@
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "6",
@@ -6246,7 +6632,8 @@
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6392,7 +6779,8 @@
         {
           "ru": "У куба 10 вершин",
           "kz": "У куба 10 вершин",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "У куба 12 рёбер",
@@ -6402,7 +6790,8 @@
         {
           "ru": "У куба 4 грани",
           "kz": "У куба 4 грани",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "У куба 8 вершин",
@@ -6412,7 +6801,8 @@
         {
           "ru": "Все рёбра разной длины",
           "kz": "Все рёбра разной длины",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -6438,7 +6828,8 @@
         {
           "ru": "V = πr²",
           "kz": "V = πr²",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "V = S · h (призма)",
@@ -6448,7 +6839,8 @@
         {
           "ru": "V = 4πr²",
           "kz": "V = 4πr²",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "V = (1/3) · S · h (пирамида)",
@@ -6458,12 +6850,14 @@
         {
           "ru": "V = S + h",
           "kz": "V = S + h",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "V = 2πr",
           "kz": "V = 2πr",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -6489,17 +6883,20 @@
         {
           "ru": "(2; 4; 6)",
           "kz": "(2; 4; 6)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(−1; 2; 2)",
           "kz": "(−1; 2; 2)",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "(3; 2; 3)",
           "kz": "(3; 2; 3)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(3; 2; 4)",
@@ -6530,17 +6927,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "5",
@@ -6579,17 +6979,20 @@
         {
           "ru": "49",
           "kz": "49",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "11",
           "kz": "11",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6618,12 +7021,14 @@
         {
           "ru": "7",
           "kz": "7",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "169",
           "kz": "169",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "13",
@@ -6633,7 +7038,8 @@
         {
           "ru": "19",
           "kz": "19",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6662,7 +7068,8 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "3",
@@ -6672,12 +7079,14 @@
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6711,17 +7120,20 @@
         {
           "ru": "(3; 3; 1)",
           "kz": "(3; 3; 1)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(1; 1; 5)",
           "kz": "(1; 1; 5)",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "(2; 0; 0)",
           "kz": "(2; 0; 0)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6815,17 +7227,20 @@
         {
           "ru": "(0; 0; 1)",
           "kz": "(0; 0; 1)",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "(2; −4; 5)",
           "kz": "(2; −4; 5)",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "(1; 2; 3)",
           "kz": "(1; 2; 3)",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "(1; −2; 3)",
@@ -6835,7 +7250,8 @@
         {
           "ru": "(2; 4; 6)",
           "kz": "(2; 4; 6)",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "(−3; 6; −9)",
@@ -6871,17 +7287,20 @@
         {
           "ru": "467",
           "kz": "467",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "266",
           "kz": "266",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "334",
           "kz": "334",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -6915,17 +7334,20 @@
         {
           "ru": "0%",
           "kz": "0%",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "−2%",
           "kz": "−2%",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "+4%",
           "kz": "+4%",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         }
       ],
       "explanation": {
@@ -6959,17 +7381,20 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7003,17 +7428,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "8",
           "kz": "8",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7044,17 +7472,20 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "sign"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "16",
           "kz": "16",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7085,17 +7516,20 @@
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -7129,17 +7563,20 @@
         {
           "ru": "54",
           "kz": "54",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "36",
           "kz": "36",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "27",
           "kz": "27",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7173,17 +7610,20 @@
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "2",
           "kz": "2",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7214,17 +7654,20 @@
         {
           "ru": "15",
           "kz": "15",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "10",
           "kz": "10",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7258,17 +7701,20 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "5",
           "kz": "5",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7299,17 +7745,20 @@
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "6",
           "kz": "6",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         },
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7340,17 +7789,20 @@
         {
           "ru": "9",
           "kz": "9",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "4",
           "kz": "4",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7384,17 +7836,20 @@
         {
           "ru": "12",
           "kz": "12",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "14",
           "kz": "14",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "26",
           "kz": "26",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {
@@ -7428,17 +7883,20 @@
         {
           "ru": "100",
           "kz": "100",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "25",
           "kz": "25",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "40",
           "kz": "40",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7472,17 +7930,20 @@
         {
           "ru": "78",
           "kz": "78",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "90",
           "kz": "90",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "96",
           "kz": "96",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         }
       ],
       "explanation": {
@@ -7516,17 +7977,20 @@
         {
           "ru": "3",
           "kz": "3",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "1",
           "kz": "1",
-          "correct": false
+          "correct": false,
+          "trap": "calc"
         },
         {
           "ru": "√3",
           "kz": "√3",
-          "correct": false
+          "correct": false,
+          "trap": "condition"
         }
       ],
       "explanation": {
@@ -7560,17 +8024,20 @@
         {
           "ru": "2/3",
           "kz": "2/3",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "1/3",
           "kz": "1/3",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         },
         {
           "ru": "8/9",
           "kz": "8/9",
-          "correct": false
+          "correct": false,
+          "trap": "formula"
         }
       ],
       "explanation": {

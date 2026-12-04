@@ -44,7 +44,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         <h1 className="mt-6 font-serif text-2xl font-medium">{t(lang, "planTitle")}</h1>
         <p className="mt-1 text-sm text-muted">{t(lang, "planSubtitle")}</p>
 
-        <nav className="mt-4 flex gap-2" aria-label="Предмет">
+        <nav className="mt-4 flex gap-2" aria-label={t(lang, "planSubjectNav")}>
           {subjects.map((s) => (
             <Link
               key={s.id}
