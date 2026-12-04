@@ -58,8 +58,22 @@ test.describe("практика, ИИ и пробники", () => {
     await expect(page).toHaveURL(/\/practice\//);
     const attemptId = page.url().split("/practice/")[1].split(/[?#]/)[0];
 
-    // Первый вопрос: выбираем неверный вариант и проверяем
-    const [q] = await attemptQuestions(attemptId);
+    // Порядок вопросов случайный: вопрос на соответствие или несколько вариантов может оказаться первым.
+    // Заранее верно отвечаем на все, что идут раньше первого одиночного (через API), и открываем страницу заново:
+    // она откроет первый неотвеченный вопрос — одиночный, с неверным вариантом.
+    const qs = await attemptQuestions(attemptId);
+    const idx = qs.findIndex((x) => x.type === "single");
+    expect(idx).toBeGreaterThanOrEqual(0);
+    for (const prev of qs.slice(0, idx)) {
+      const body =
+        prev.type === "matching" ? { questionId: prev.id, pairs: await correctPairs(prev.id) } : { questionId: prev.id, optionIds: await correctOptionIds(prev.id) };
+      const res = await page.request.post(`/api/attempts/${attemptId}/answer`, { data: body });
+      expect(res.ok()).toBe(true);
+    }
+    await page.reload();
+
+    // Выбираем неверный вариант на первом открытом (одиночном) вопросе и проверяем
+    const q = qs[idx]!;
     const wrongId = await wrongOptionId(q.id);
     const wrongText = await optionText(wrongId);
     await page.locator("button").filter({ hasText: wrongText }).first().click();

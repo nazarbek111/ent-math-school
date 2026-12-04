@@ -32,6 +32,8 @@ test.describe("куратор и ученик", () => {
     await expect(curator.getByText("Не понимаю задачи на проценты")).toBeVisible();
     await curator.locator('textarea[name="text"]').fill("Разберём на эфире");
     await curator.getByRole("button", { name: "Отправить" }).click();
+    // Ждём, пока сообщение сохранится: иначе ученик откроет /me раньше записи (гонка, а не данные)
+    await expect(curator.getByText("Разберём на эфире")).toBeVisible();
 
     await student.goto("/me");
     await expect(student.getByText("Разберём на эфире")).toBeVisible();
