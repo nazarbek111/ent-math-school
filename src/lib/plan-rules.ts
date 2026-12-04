@@ -96,7 +96,8 @@ export function streakDays(completedDays: string[], today: string): number {
 export function validatePlanInput(input: { examDate: string; targetScore: number; max: number; today: string }): "date" | "target" | null {
   if (!DATE_RE.test(input.examDate)) return "date";
   const diff = dayDiff(input.today, input.examDate);
-  if (diff < 1 || diff > 365) return "date";
+  // NaN (несуществующая дата вроде 2026-13-01) не проходит ни одно сравнение — отсекаем явно
+  if (!Number.isFinite(diff) || diff < 1 || diff > 365) return "date";
   if (!Number.isInteger(input.targetScore) || input.targetScore < 0 || input.targetScore > input.max) return "target";
   return null;
 }

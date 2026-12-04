@@ -35,12 +35,16 @@ export async function hasFeature(userId: string | null, feature: Feature, now = 
   return can(await getTier(userId, now), feature);
 }
 
-/** Сколько задач уже решено сегодня (по Алматы) — для лимита бесплатного уровня. */
+/**
+ * Сколько задач уже решено сегодня (по Алматы) — для лимита бесплатного уровня.
+ * Входной тест (диагностика) в лимит не входит: он один раз, и без него плана не будет.
+ */
 export async function tasksToday(userId: string, now = Date.now()): Promise<number> {
   const [r] = await db
     .select({ n: sql<number>`count(*)` })
     .from(answers)
-    .where(and(eq(answers.userId, userId), gte(answers.answeredAt, new Date(almatyDayStart(now)))));
+    .innerJoin(attempts, eq(answers.attemptId, attempts.id))
+    .where(and(eq(answers.userId, userId), gte(answers.answeredAt, new Date(almatyDayStart(now))), sql`${attempts.mode} <> 'diagnostic'`));
   return Number(r?.n ?? 0);
 }
 
