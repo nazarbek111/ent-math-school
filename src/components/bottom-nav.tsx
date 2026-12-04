@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { t, type DictKey, type Lang } from "@/lib/i18n";
-import { IconBook, IconChart, IconHome, IconInfo, IconUser, IconUsers } from "./icons";
+import { IconBook, IconChart, IconFormula, IconHome, IconInfo, IconUser, IconUsers } from "./icons";
 
 export type Account = "guest" | "student" | "curator";
 
@@ -12,7 +12,8 @@ type Item = { href: string; key: DictKey; Icon: (p: { className?: string }) => R
 function items(account: Account): Item[] {
   return [
     { href: "/", key: "navHome", Icon: IconHome, match: (p: string) => p === "/" || p.startsWith("/s/") || p.startsWith("/review") },
-    { href: "/course", key: "navCourse", Icon: IconBook, match: (p: string) => p.startsWith("/course") || p.startsWith("/formulas") },
+    { href: "/course", key: "navCourse", Icon: IconBook, match: (p: string) => p.startsWith("/course") },
+    { href: "/formulas", key: "navFormulas", Icon: IconFormula, match: (p: string) => p.startsWith("/formulas") },
     account === "curator"
       ? { href: "/curator", key: "navCurator", Icon: IconUsers, match: (p: string) => p.startsWith("/curator") || p.startsWith("/rating") }
       : account === "guest"
@@ -33,7 +34,7 @@ export function BottomNav({ lang, account, attention }: { lang: Lang; account: A
   if (path.startsWith("/practice") || path.startsWith("/exam/") || path.startsWith("/admin")) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-sheet/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {items(account).map(({ href, key, Icon, match }) => {
           const active = match(path);
           // Точка: у ученика — на «Главной» (там уведомления), у куратора — на «Учениках» (там сообщения)

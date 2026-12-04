@@ -5,6 +5,7 @@ const TABS = [
   { href: "/curator", key: "navCurator" },
   { href: "/curator/homework", key: "tabHomework" },
   { href: "/curator/live", key: "tabLive" },
+  { href: "/curator/sprint", key: "tabSprint" },
   { href: "/rating", key: "tabRating" },
 ] as const;
 

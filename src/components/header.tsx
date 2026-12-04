@@ -3,7 +3,11 @@ import { recordVisit } from "@/lib/analytics";
 import { setLang, setTheme } from "@/app/actions";
 import { t, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getTheme, type Theme } from "@/lib/request-context";
+import { can } from "@/lib/plans";
+import { activeSprintForStudent } from "@/lib/sprint";
+import { getTier } from "@/lib/subscriptions";
 import { TopNav } from "./bottom-nav";
+import { SprintBanner } from "./sprint-banner";
 import { IconAuto, IconMoon, IconSun } from "./icons";
 
 const NEXT_THEME: Record<Theme, Theme> = { system: "dark", dark: "light", light: "system" };
@@ -14,6 +18,12 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
   const account = !me?.registered ? "guest" : me.role;
   // Аналитика пилота: страница и заход за день (только для аккаунтов)
   if (me?.registered) await recordVisit(me.id, path);
+  // Баннер пятиминутки — ученику своей группы, кроме самой пятиминутки
+  const sprint =
+    me?.registered && me.role === "student" && !path.startsWith("/sprint")
+      ? await activeSprintForStudent({ id: me.id, role: me.role, curatorId: me.curatorId })
+      : null;
+  const sprintPro = sprint ? can(await getTier(me!.id), "pro") : false;
   const ThemeIcon = theme === "dark" ? IconMoon : theme === "light" ? IconSun : IconAuto;
   return (
     <>
@@ -51,6 +61,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
           </form>
         </div>
       </header>
+      {sprint && <SprintBanner lang={lang} id={sprint.id} pro={sprintPro} />}
       <TopNav lang={lang} account={account} wide={wide} />
     </>
   );

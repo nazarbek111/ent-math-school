@@ -18,6 +18,11 @@ export const EVENT_PROPS = {
   exam_finished: [],
   ai_explain_used: ["cached"],
   curator_linked: [],
+  /** Тренажёр формул: карточка открыта, знает ли ученик (без содержания) */
+  formula_reviewed: ["known"],
+  /** Мини-тест формул и пятиминутка: kind = formula | sprint */
+  quiz_started: ["kind"],
+  quiz_answered: ["kind", "correct"],
 } as const;
 
 export type EventName = keyof typeof EVENT_PROPS;

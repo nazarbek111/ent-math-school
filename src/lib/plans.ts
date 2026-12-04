@@ -31,6 +31,9 @@ export const FREE_TASKS_PER_DAY = 10;
 export const FREE_EXAMS_PER_SUBJECT = 1;
 export const FREE_EXAM_PERIOD_DAYS = 30;
 
+/** Бесплатный уровень: карточек тренажёра формул в день (по Алматы). С тарифом — без лимита. */
+export const FREE_FORMULA_CARDS_PER_DAY = 10;
+
 /** Пробная неделя при регистрации ученика: Pro на столько дней. */
 export const TRIAL_DAYS = 7;
 export const TRIAL_PLAN: PlanId = "pro";
@@ -80,6 +83,11 @@ export function can(tier: Tier, feature: Feature): boolean {
   if (tier === "staff") return true;
   if (tier === "free") return false;
   return FEATURES_BY_PLAN[tier].includes(feature);
+}
+
+/** Лимит карточек тренажёра формул в день: null — без лимита. */
+export function formulaCardLimit(tier: Tier): number | null {
+  return tier === "free" ? FREE_FORMULA_CARDS_PER_DAY : null;
 }
 
 /** Лимит тренировки в день: null — без лимита. */

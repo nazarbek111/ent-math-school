@@ -35,6 +35,8 @@
       "termKz": "Виет теоремасы",
       "defRu": "x₁ + x₂ = −b/a,  x₁ · x₂ = c/a",
       "defKz": "x₁ + x₂ = −b/a,  x₁ · x₂ = c/a",
+      "exampleRu": "x² − 5x + 6 = 0 → x₁ + x₂ = 5, x₁ · x₂ = 6, корни 2 и 3.",
+      "exampleKz": "x² − 5x + 6 = 0 → x₁ + x₂ = 5, x₁ · x₂ = 6, түбірлері 2 және 3.",
       "confuse": [
         "f-discriminant"
       ]
@@ -46,6 +48,8 @@
       "termKz": "Дискриминант және түбірлер",
       "defRu": "D = b² − 4ac,  x = (−b ± √D) / 2a",
       "defKz": "D = b² − 4ac,  x = (−b ± √D) / 2a",
+      "exampleRu": "2x² − 4x − 6 = 0 → D = 16 + 48 = 64, x = (4 ± 8) / 4, корни 3 и −1.",
+      "exampleKz": "2x² − 4x − 6 = 0 → D = 16 + 48 = 64, x = (4 ± 8) / 4, түбірлері 3 және −1.",
       "confuse": [
         "f-vieta"
       ]
@@ -57,6 +61,8 @@
       "termKz": "Квадраттар айырымы",
       "defRu": "a² − b² = (a − b)(a + b)",
       "defKz": "a² − b² = (a − b)(a + b)",
+      "exampleRu": "98² − 2² = (98 − 2)(98 + 2) = 96 · 100 = 9600.",
+      "exampleKz": "98² − 2² = (98 − 2)(98 + 2) = 96 · 100 = 9600.",
       "confuse": [
         "f-sq-sum"
       ]
@@ -68,6 +74,8 @@
       "termKz": "Қосынды мен айырымның квадраты",
       "defRu": "(a ± b)² = a² ± 2ab + b²",
       "defKz": "(a ± b)² = a² ± 2ab + b²",
+      "exampleRu": "41² = (40 + 1)² = 1600 + 80 + 1 = 1681.",
+      "exampleKz": "41² = (40 + 1)² = 1600 + 80 + 1 = 1681.",
       "confuse": [
         "f-sq-diff"
       ]
@@ -79,6 +87,8 @@
       "termKz": "Арифметикалық прогрессия",
       "defRu": "aₙ = a₁ + (n − 1)d,  Sₙ = (a₁ + aₙ) · n / 2",
       "defKz": "aₙ = a₁ + (n − 1)d,  Sₙ = (a₁ + aₙ) · n / 2",
+      "exampleRu": "a₁ = 3, d = 4 → a₁₀ = 3 + 9 · 4 = 39, S₁₀ = (3 + 39) · 10 / 2 = 210.",
+      "exampleKz": "a₁ = 3, d = 4 → a₁₀ = 3 + 9 · 4 = 39, S₁₀ = (3 + 39) · 10 / 2 = 210.",
       "confuse": [
         "f-geom"
       ]
@@ -90,6 +100,8 @@
       "termKz": "Геометриялық прогрессия",
       "defRu": "bₙ = b₁ · qⁿ⁻¹,  S = b₁ / (1 − q) при |q| < 1",
       "defKz": "bₙ = b₁ · qⁿ⁻¹,  |q| < 1 болғанда S = b₁ / (1 − q)",
+      "exampleRu": "b₁ = 1, q = ½ → S = 1 / (1 − ½) = 2.",
+      "exampleKz": "b₁ = 1, q = ½ → S = 1 / (1 − ½) = 2.",
       "confuse": [
         "f-arith"
       ]
@@ -101,6 +113,8 @@
       "termKz": "Дәреже қасиеттері",
       "defRu": "aᵐ · aⁿ = aᵐ⁺ⁿ,  (aᵐ)ⁿ = aᵐⁿ,  a⁻ⁿ = 1/aⁿ",
       "defKz": "aᵐ · aⁿ = aᵐ⁺ⁿ,  (aᵐ)ⁿ = aᵐⁿ,  a⁻ⁿ = 1/aⁿ",
+      "exampleRu": "2³ · 2⁴ = 2⁷ = 128;  (3²)³ = 3⁶ = 729.",
+      "exampleKz": "2³ · 2⁴ = 2⁷ = 128;  (3²)³ = 3⁶ = 729.",
       "confuse": [
         "f-log"
       ]
@@ -112,6 +126,8 @@
       "termKz": "Логарифм қасиеттері",
       "defRu": "logₐ(xy) = logₐx + logₐy,  logₐ(x/y) = logₐx − logₐy,  logₐxⁿ = n·logₐx",
       "defKz": "logₐ(xy) = logₐx + logₐy,  logₐ(x/y) = logₐx − logₐy,  logₐxⁿ = n·logₐx",
+      "exampleRu": "log₂ 8 + log₂ 4 = 3 + 2 = 5 = log₂ 32.",
+      "exampleKz": "log₂ 8 + log₂ 4 = 3 + 2 = 5 = log₂ 32.",
       "confuse": [
         "f-pow"
       ]
@@ -123,6 +139,8 @@
       "termKz": "Негізгі тепе-теңдік",
       "defRu": "sin²x + cos²x = 1,  tg x = sin x / cos x",
       "defKz": "sin²x + cos²x = 1,  tg x = sin x / cos x",
+      "exampleRu": "sin x = 3/5, cos x = 4/5 → sin²x + cos²x = 9/25 + 16/25 = 1, tg x = 3/4.",
+      "exampleKz": "sin x = 3/5, cos x = 4/5 → sin²x + cos²x = 9/25 + 16/25 = 1, tg x = 3/4.",
       "confuse": [
         "f-trig-double"
       ]
@@ -134,6 +152,8 @@
       "termKz": "Қос бұрыш",
       "defRu": "sin 2x = 2 sin x cos x,  cos 2x = cos²x − sin²x",
       "defKz": "sin 2x = 2 sin x cos x,  cos 2x = cos²x − sin²x",
+      "exampleRu": "при sin x = 3/5, cos x = 4/5: sin 2x = 24/25, cos 2x = 16/25 − 9/25 = 7/25.",
+      "exampleKz": "sin x = 3/5, cos x = 4/5 болғанда: sin 2x = 24/25, cos 2x = 16/25 − 9/25 = 7/25.",
       "confuse": [
         "f-trig-main"
       ]
@@ -145,6 +165,8 @@
       "termKz": "Кестелік мәндер",
       "defRu": "sin 30° = 1/2,  sin 45° = √2/2,  sin 60° = √3/2;  cos — в обратном порядке",
       "defKz": "sin 30° = 1/2,  sin 45° = √2/2,  sin 60° = √3/2;  cos — керісінше ретпен",
+      "exampleRu": "cos 30° = sin 60° = √3/2.",
+      "exampleKz": "cos 30° = sin 60° = √3/2.",
       "confuse": []
     },
     {
@@ -154,6 +176,8 @@
       "termKz": "Қарапайым теңдеулер",
       "defRu": "sin x = 0 → x = πn;  cos x = 0 → x = π/2 + πn;  tg x = a → x = arctg a + πn",
       "defKz": "sin x = 0 → x = πn;  cos x = 0 → x = π/2 + πn;  tg x = a → x = arctg a + πn",
+      "exampleRu": "cos x = 0 → x = π/2 + πn; при n = 0 получаем x = π/2.",
+      "exampleKz": "cos x = 0 → x = π/2 + πn; n = 0 болғанда x = π/2.",
       "confuse": []
     },
     {
@@ -163,6 +187,8 @@
       "termKz": "Туындылар кестесі",
       "defRu": "(xⁿ)' = n·xⁿ⁻¹,  (sin x)' = cos x,  (cos x)' = −sin x,  (eˣ)' = eˣ,  (ln x)' = 1/x",
       "defKz": "(xⁿ)' = n·xⁿ⁻¹,  (sin x)' = cos x,  (cos x)' = −sin x,  (eˣ)' = eˣ,  (ln x)' = 1/x",
+      "exampleRu": "(x³)' = 3x²; при x = 2 производная равна 12.",
+      "exampleKz": "(x³)' = 3x²; x = 2 болғанда туынды 12-ге тең.",
       "confuse": [
         "f-prim"
       ]
@@ -174,6 +200,8 @@
       "termKz": "Дифференциалдау ережелері",
       "defRu": "(uv)' = u'v + uv',  (u/v)' = (u'v − uv') / v²",
       "defKz": "(uv)' = u'v + uv',  (u/v)' = (u'v − uv') / v²",
+      "exampleRu": "f = x²(x + 1) → f' = 2x(x + 1) + x² · 1 = 3x² + 2x.",
+      "exampleKz": "f = x²(x + 1) → f' = 2x(x + 1) + x² · 1 = 3x² + 2x.",
       "confuse": []
     },
     {
@@ -183,6 +211,8 @@
       "termKz": "Жанама",
       "defRu": "y = f(x₀) + f′(x₀)(x − x₀);  угловой коэффициент k = f′(x₀)",
       "defKz": "y = f(x₀) + f′(x₀)(x − x₀);  бұрыштық коэффициент k = f′(x₀)",
+      "exampleRu": "f(x) = x², x₀ = 1 → f(1) = 1, f'(1) = 2, касательная y = 2x − 1.",
+      "exampleKz": "f(x) = x², x₀ = 1 → f(1) = 1, f'(1) = 2, жанама y = 2x − 1.",
       "confuse": [
         "f-der-table"
       ]
@@ -194,6 +224,8 @@
       "termKz": "Алғашқы функциялар",
       "defRu": "∫xⁿdx = xⁿ⁺¹/(n + 1) + C,  ∫cos x dx = sin x + C,  ∫sin x dx = −cos x + C",
       "defKz": "∫xⁿdx = xⁿ⁺¹/(n + 1) + C,  ∫cos x dx = sin x + C,  ∫sin x dx = −cos x + C",
+      "exampleRu": "∫2x dx = x² + C;  ∫cos x dx = sin x + C.",
+      "exampleKz": "∫2x dx = x² + C;  ∫cos x dx = sin x + C.",
       "confuse": [
         "f-der-table"
       ]
@@ -205,6 +237,8 @@
       "termKz": "Ньютон–Лейбниц формуласы",
       "defRu": "∫ₐᵇ f(x)dx = F(b) − F(a)",
       "defKz": "∫ₐᵇ f(x)dx = F(b) − F(a)",
+      "exampleRu": "∫₀² x dx = F(2) − F(0), где F = x²/2: 2 − 0 = 2.",
+      "exampleKz": "∫₀² x dx = F(2) − F(0), мұндағы F = x²/2: 2 − 0 = 2.",
       "confuse": [
         "f-prim"
       ]
@@ -216,6 +250,8 @@
       "termKz": "Пифагор теоремасы",
       "defRu": "c² = a² + b²",
       "defKz": "c² = a² + b²",
+      "exampleRu": "катеты 3 и 4 → c² = 9 + 16 = 25, гипотенуза c = 5.",
+      "exampleKz": "катеттер 3 және 4 → c² = 9 + 16 = 25, гипотенуза c = 5.",
       "confuse": []
     },
     {
@@ -225,6 +261,8 @@
       "termKz": "Фигуралардың аудандары",
       "defRu": "треугольник S = ah/2,  круг S = πr²,  трапеция S = (a + b)h/2",
       "defKz": "үшбұрыш S = ah/2,  дөңгелек S = πr²,  трапеция S = (a + b)h/2",
+      "exampleRu": "треугольник с основанием 10 и высотой 6: S = 10 · 6 / 2 = 30.",
+      "exampleKz": "табаны 10, биіктігі 6 үшбұрыш: S = 10 · 6 / 2 = 30.",
       "confuse": [
         "f-circle-len"
       ]
@@ -236,6 +274,8 @@
       "termKz": "Шеңбер ұзындығы",
       "defRu": "C = 2πr",
       "defKz": "C = 2πr",
+      "exampleRu": "r = 5 → C = 2π · 5 = 10π ≈ 31,4.",
+      "exampleKz": "r = 5 → C = 2π · 5 = 10π ≈ 31,4.",
       "confuse": [
         "f-areas"
       ]
@@ -247,6 +287,8 @@
       "termKz": "Көпбұрыш бұрыштарының қосындысы",
       "defRu": "180° · (n − 2)",
       "defKz": "180° · (n − 2)",
+      "exampleRu": "пятиугольник, n = 5 → 180° · (5 − 2) = 540°.",
+      "exampleKz": "бесбұрыш, n = 5 → 180° · (5 − 2) = 540°.",
       "confuse": []
     },
     {
@@ -256,6 +298,8 @@
       "termKz": "Денелердің көлемдері",
       "defRu": "куб V = a³,  цилиндр V = πr²h,  конус V = πr²h/3,  шар V = 4πr³/3",
       "defKz": "куб V = a³,  цилиндр V = πr²h,  конус V = πr²h/3,  шар V = 4πr³/3",
+      "exampleRu": "шар с r = 3 → V = 4π · 3³ / 3 = 36π.",
+      "exampleKz": "r = 3 шар → V = 4π · 3³ / 3 = 36π.",
       "confuse": []
     },
     {
@@ -265,6 +309,8 @@
       "termKz": "Классикалық ықтималдық",
       "defRu": "P(A) = m / n (благоприятные / все исходы)",
       "defKz": "P(A) = m / n (қолайлы / барлық нәтижелер)",
+      "exampleRu": "в урне 3 красных и 7 синих шаров, P(красный) = 3 / 10 = 0,3.",
+      "exampleKz": "урнада 3 қызыл және 7 көк шар бар, P(қызыл) = 3 / 10 = 0,3.",
       "confuse": [
         "f-comb"
       ]
@@ -276,6 +322,8 @@
       "termKz": "Комбинаторика",
       "defRu": "Pₙ = n!,  Aₙᵏ = n!/(n − k)!,  Cₙᵏ = n!/(k!(n − k)!)",
       "defKz": "Pₙ = n!,  Aₙᵏ = n!/(n − k)!,  Cₙᵏ = n!/(k!(n − k)!)",
+      "exampleRu": "C₅² = 5! / (2! · 3!) = 10;  A₅² = 5! / 3! = 20.",
+      "exampleKz": "C₅² = 5! / (2! · 3!) = 10;  A₅² = 5! / 3! = 20.",
       "confuse": [
         "f-prob"
       ]

@@ -33,6 +33,13 @@ export interface PilotReport {
   retention: { d1: Share; d7: Share };
   perStudent: { students: number; medianActiveDays: number | null; medianTasks: number | null; medianMinutesPerDay: number | null };
   topPages: { path: string; views: number; users: number }[];
+  /** Тренажёр формул, мини-тест и пятиминутка: считаются по всем пользователям за период */
+  features: FeatureStats;
+}
+
+export interface FeatureStats {
+  formulaCards: { reviews: number; users: number; known: Share };
+  quizzes: { kind: "formula" | "sprint"; started: number; answered: number; correct: number }[];
 }
 
 type Row = Record<string, unknown>;
@@ -98,6 +105,7 @@ export async function buildReport(client: Client, days: number, now = Date.now()
     retention: { d1: { base: 0, count: 0 }, d7: { base: 0, count: 0 } },
     perStudent: { students: 0, medianActiveDays: null, medianTasks: null, medianMinutesPerDay: null },
     topPages: await topPages(client, period),
+    features: await featureStats(client, period),
   };
   if (!ids.length) return empty;
 
@@ -152,6 +160,38 @@ export async function buildReport(client: Client, days: number, now = Date.now()
   };
 }
 
+/** Тренажёр формул (formula_reviewed) и мини-тест / пятиминутка (quiz_started, quiz_answered). Только счётчики. */
+async function featureStats(client: Client, period: number[]): Promise<FeatureStats> {
+  const [card] = (await client.execute({
+    sql: `SELECT count(*) AS n, count(DISTINCT user_id) AS u, sum(json_extract(props, '$.known') = 1) AS k FROM events
+          WHERE name = 'formula_reviewed' AND created_at > ? AND created_at <= ?`,
+    args: period,
+  })).rows as Row[];
+  const started = (await client.execute({
+    sql: `SELECT json_extract(props, '$.kind') AS kind, count(*) AS n FROM events
+          WHERE name = 'quiz_started' AND created_at > ? AND created_at <= ? GROUP BY kind`,
+    args: period,
+  })).rows as Row[];
+  const answered = (await client.execute({
+    sql: `SELECT json_extract(props, '$.kind') AS kind, count(*) AS n, sum(json_extract(props, '$.correct') = 1) AS c FROM events
+          WHERE name = 'quiz_answered' AND created_at > ? AND created_at <= ? GROUP BY kind`,
+    args: period,
+  })).rows as Row[];
+  const kinds = ["formula", "sprint"] as const;
+  return {
+    formulaCards: {
+      reviews: Number(card?.n ?? 0),
+      users: Number(card?.u ?? 0),
+      known: { base: Number(card?.n ?? 0), count: Number(card?.k ?? 0) },
+    },
+    quizzes: kinds.map((kind) => {
+      const st = started.find((r) => r.kind === kind);
+      const an = answered.find((r) => r.kind === kind);
+      return { kind, started: Number(st?.n ?? 0), answered: Number(an?.n ?? 0), correct: Number(an?.c ?? 0) };
+    }),
+  };
+}
+
 async function topPages(client: Client, period: number[]) {
   const rows = (await client.execute({
     sql: `SELECT json_extract(props, '$.path') AS path, count(*) AS views, count(DISTINCT user_id) AS users FROM events
@@ -201,5 +241,14 @@ export function formatReport(r: PilotReport): string {
     "Минуты — оценка: сумма пауз между действиями за день, паузы длиннее 5 минут не считаются.",
     "",
     table("Топ-10 экранов", ["Экран", "Просмотров", "Пользователей"], r.topPages.map((p) => [p.path, p.views, p.users])),
+    "",
+    table("Новые функции (только счётчики)", ["Показатель", "Значение"], [
+      ["Карточек тренажёра формул", `${r.features.formulaCards.reviews} (людей: ${r.features.formulaCards.users})`],
+      ["Из них «знаю»", shareText(r.features.formulaCards.known.count, r.features.formulaCards.known.base)],
+      ...r.features.quizzes.map((q) => [
+        q.kind === "formula" ? "Мини-тест формул: начато" : "Пятиминутка: начато",
+        `${q.started} (ответов ${q.answered}, верных ${shareText(q.correct, q.answered)})`,
+      ]),
+    ]),
   ].join("\n");
 }

@@ -1,11 +1,17 @@
+import Link from "next/link";
+import { startFormulaQuizAction } from "@/app/formula-actions";
 import { GlossaryView, type GTerm } from "@/components/glossary-view";
 import { Header } from "@/components/header";
-import { t } from "@/lib/i18n";
+import { IconFormula, IconRepeat } from "@/components/icons";
+import { trainerSession } from "@/lib/formula-trainer";
+import { P_FORMULAS, plural, t } from "@/lib/i18n";
 import { formulas } from "@/lib/reference-data";
-import { getLang } from "@/lib/request-context";
+import { getCurrentUser, getLang } from "@/lib/request-context";
 
 export default async function FormulasPage() {
   const lang = await getLang();
+  const me = await getCurrentUser();
+  const session = me ? await trainerSession({ id: me.id, registered: me.registered }, lang) : null;
   const kz = lang === "kz";
   const branches = formulas.branches.map((b) => ({ id: b.id, name: kz ? b.nameKz : b.nameRu }));
   const terms: GTerm[] = formulas.terms.map((g) => ({
@@ -23,6 +29,42 @@ export default async function FormulasPage() {
       <Header lang={lang} path="/formulas" />
       <main className="mx-auto max-w-3xl px-4">
         <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{t(lang, "glossaryTitle")}</h1>
+
+        <section className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="card flex flex-col gap-3 p-4">
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-on-ink">
+                <IconRepeat className="h-6 w-6" />
+              </span>
+              <span className="font-serif text-xl font-semibold">{t(lang, "formulaHubTrainTitle")}</span>
+            </div>
+            <p className="text-sm leading-snug text-ink-soft">{t(lang, "formulaHubTrainDesc")}</p>
+            {session && session.queueLength > 0 ? (
+              <Link href="/formulas/train" className="btn btn-primary w-full">
+                {t(lang, "formulaTrainCta", { n: session.queueLength, w: plural(lang, session.queueLength, P_FORMULAS) })}
+              </Link>
+            ) : (
+              <p className="text-sm text-muted">
+                {session && session.limit !== null && session.left === 0 ? t(lang, "formulaTrainLimit", { n: session.limit }) : t(lang, "formulaTrainNone")}
+              </p>
+            )}
+          </div>
+
+          <div className="card flex flex-col gap-3 p-4">
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-law-tint text-law">
+                <IconFormula className="h-6 w-6" />
+              </span>
+              <span className="font-serif text-xl font-semibold">{t(lang, "formulaHubQuizTitle")}</span>
+            </div>
+            <p className="text-sm leading-snug text-ink-soft">{t(lang, "formulaHubQuizDesc")}</p>
+            <form action={startFormulaQuizAction}>
+              <button className="btn btn-quiet w-full">{t(lang, "formulaQuizStart")}</button>
+            </form>
+          </div>
+        </section>
+
+        <h2 className="mt-8 font-serif text-xl font-semibold">{t(lang, "glossaryLabel")}</h2>
         <GlossaryView terms={terms} branches={branches} lang={lang} />
         <p className="mt-6 text-sm text-muted">{t(lang, "glossaryNote")}</p>
       </main>

@@ -515,3 +515,88 @@ export const clientErrors = sqliteTable("client_errors", {
   path: text("path").notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+// ---------- тренажёр формул и пятиминутка (запросы учителей) ----------
+
+/**
+ * Карточка формулы в тренажёре: та же лестница, что у повтора ошибок (1 → 3 → 7 → 16 → 35 дней).
+ * Новая карточка стартует с box 0; первый ответ переводит её в box 1. Логика — в src/lib/formula-srs.ts.
+ */
+export const formulaReviewItems = sqliteTable(
+  "formula_review_items",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** id термина из content/formulas.json */
+    termId: text("term_id").notNull(),
+    box: integer("box").notNull(),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }).notNull(),
+    /** Время последнего ответа: по нему считаем карточки за сегодня (лимит бесплатного уровня) */
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.termId] }), index("formula_review_due_idx").on(t.userId, t.dueAt)],
+);
+
+/**
+ * Мини-тест «выбери верную формулу». items — JSON: [{ termId, options, chosen }].
+ * termId (правильный ответ) наружу не отдаётся до ответа на это задание; проверка — только на сервере.
+ */
+export const formulaQuizzes = sqliteTable(
+  "formula_quizzes",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    items: text("items").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("formula_quizzes_user_idx").on(t.userId)],
+);
+
+/**
+ * Пятиминутка: куратор запускает 5 заданий одной темы на 5 минут для своей группы.
+ * endedAt — если куратор завершил раньше; действующий конец = min(endsAt, endedAt).
+ */
+export const sprints = sqliteTable(
+  "sprints",
+  {
+    id: text("id").primaryKey(),
+    curatorId: text("curator_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id),
+    /** JSON-массив id заданий в порядке показа */
+    questionIds: text("question_ids").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("sprints_curator_idx").on(t.curatorId, t.startedAt)],
+);
+
+/** Ответ ученика в пятиминутке. Проверяется на сервере при отправке; наружу до конца не отдаётся. */
+export const sprintAnswers = sqliteTable(
+  "sprint_answers",
+  {
+    sprintId: text("sprint_id")
+      .notNull()
+      .references(() => sprints.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id),
+    /** JSON: массив option id или объект пар (matching) */
+    selected: text("selected").notNull(),
+    isCorrect: integer("is_correct", { mode: "boolean" }).notNull(),
+    points: integer("points").notNull(),
+    maxPoints: integer("max_points").notNull(),
+    answeredAt: integer("answered_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sprintId, t.userId, t.questionId] }), index("sprint_answers_sprint_idx").on(t.sprintId)],
+);

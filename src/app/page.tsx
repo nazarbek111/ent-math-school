@@ -6,9 +6,10 @@ import { Header } from "@/components/header";
 import { Heatmap } from "@/components/heatmap";
 import { parseTabSubject, SubjectSwitch } from "@/components/subject-switch";
 import { HomeworkBadge } from "@/components/homework-badge";
-import { IconFlame, IconRepeat, IconUsers } from "@/components/icons";
+import { IconFlame, IconFormula, IconRepeat, IconUsers } from "@/components/icons";
 import { SchoolLanding } from "@/components/school-landing";
-import { formatDate, formatDateTime, P_DAYS_STREAK, P_QUESTIONS, P_TASKS, plural, t } from "@/lib/i18n";
+import { formatDate, formatDateTime, P_DAYS_STREAK, P_FORMULAS, P_QUESTIONS, P_TASKS, plural, t } from "@/lib/i18n";
+import { trainerSession } from "@/lib/formula-trainer";
 import { getDueReviewCount, getSubjects, getTopicsOverview } from "@/lib/practice";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { getCourse, latestCuratorNote, listHomeworkForStudent, listNotifications, scoreForecast, upcomingLives } from "@/lib/school";
@@ -59,6 +60,7 @@ export default async function HomePage(props: PageProps<"/">) {
     me?.registered ? listNotifications(me, lang) : [],
   ]);
   const overviews = await Promise.all(subjects.map((s) => getTopicsOverview(userId, s.id, lang)));
+  const formula = me ? await trainerSession({ id: me.id, registered: me.registered }, lang) : null;
   const weak = overviews.flat().filter((tp) => tp.mastery.level === "weak");
   const left = Math.max(DAILY_GOAL - stats.today, 0);
   const openHomework = homework.filter((h) => h.status.state === "todo" || h.status.state === "started").filter((h) => h.dueAt > Date.now() - 7 * 86400_000);
@@ -205,6 +207,18 @@ export default async function HomePage(props: PageProps<"/">) {
               <span className="text-sm font-semibold">{t(lang, "reviewStart")}</span>
             </button>
           </form>
+        )}
+
+        {formula && formula.queueLength > 0 && (
+          <Link href="/formulas/train" className="card mt-4 flex items-center gap-3 p-4 hover:border-ink-soft">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-law-tint text-law">
+              <IconFormula className="h-6 w-6" />
+            </span>
+            <span className="flex-1 font-semibold">
+              {t(lang, "formulaTrainCta", { n: formula.queueLength, w: plural(lang, formula.queueLength, P_FORMULAS) })}
+            </span>
+            <span aria-hidden>›</span>
+          </Link>
         )}
 
         <SubjectSwitch lang={lang} active={subj} basePath="/" />

@@ -43,6 +43,16 @@ export async function attemptQuestions(attemptId: string): Promise<{ id: string;
   return out;
 }
 
+/** Тема, где заданий не меньше min (для пятиминутки). */
+export async function topicWithQuestions(min: number): Promise<string> {
+  const r = await client.execute({
+    sql: "SELECT topic_id, count(*) AS n FROM questions GROUP BY topic_id HAVING n >= ? ORDER BY n DESC LIMIT 1",
+    args: [min],
+  });
+  if (!r.rows.length) throw new Error(`нет темы с ${min} заданиями`);
+  return String(r.rows[0].topic_id);
+}
+
 export async function close(): Promise<void> {
   client.close();
 }

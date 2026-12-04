@@ -137,6 +137,9 @@ export const glossarySchema = z
         termKz: z.string(),
         defRu: z.string(),
         defKz: z.string(),
+        /** Пример применения: число по формуле, проверенное вычислением */
+        exampleRu: z.string().min(1),
+        exampleKz: z.string().min(1),
         /** id терминов, с которыми часто путают */
         confuse: z.array(id).default([]),
       }),
