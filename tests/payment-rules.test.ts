@@ -115,3 +115,21 @@ describe("месяц по календарю Алматы", () => {
     expect(addMonthAlmaty(almaty(2026, 12, 31, 23, 30))).toBe(almaty(2027, 1, 31, 23, 30));
   });
 });
+
+describe("срок возврата по оферте (только показ, не блокировка)", () => {
+  const ALMATY_NOON = (key: string) => Date.parse(`${key}T12:00:00+05:00`);
+
+  it("отсчёт от загрузки чека по календарю Алматы", async () => {
+    const { daysSincePayment, REFUND_OFFER_DAYS } = await import("../src/lib/payment-rules");
+    expect(REFUND_OFFER_DAYS).toBe(7);
+    // чек поздно вечером 4 декабря, админ смотрит в 00:30 5 декабря по Алматы — прошёл один день
+    expect(daysSincePayment(Date.parse("2026-12-04T23:00:00+05:00"), Date.parse("2026-12-05T00:30:00+05:00"))).toBe(1);
+    expect(daysSincePayment(ALMATY_NOON("2026-12-01"), ALMATY_NOON("2026-12-08"))).toBe(7);
+    expect(daysSincePayment(ALMATY_NOON("2026-12-01"), ALMATY_NOON("2026-12-09"))).toBe(8);
+  });
+
+  it("не отрицательно: чек «из будущего» даёт 0", async () => {
+    const { daysSincePayment } = await import("../src/lib/payment-rules");
+    expect(daysSincePayment(ALMATY_NOON("2026-12-05"), ALMATY_NOON("2026-12-04"))).toBe(0);
+  });
+});

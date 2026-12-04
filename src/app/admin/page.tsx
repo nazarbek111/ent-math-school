@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { adminLogin, adminResolveReport } from "@/app/actions";
 import { approvePaymentAction, disableCuratorAction, grantPlanAction, refundPaymentAction, rejectPaymentAction } from "@/app/admin-actions";
 import { listPaymentsForAdmin } from "@/lib/payments";
+import { daysSincePayment, REFUND_OFFER_DAYS } from "@/lib/payment-rules";
 import { formatPriceKzt } from "@/lib/plans";
 import { InviteForm, ResetForm } from "@/components/admin-forms";
 import { listCurators, listInvites } from "@/lib/accounts";
@@ -10,7 +11,7 @@ import { ADMIN_TOKEN_MIN } from "@/lib/env";
 import { contentHealth, listOpenReports } from "@/lib/reports";
 import { adminHandleLead } from "@/app/school-actions";
 import { listLeads } from "@/lib/school";
-import { formatDateTime, t } from "@/lib/i18n";
+import { formatDateTime, P_DAYS, plural, t } from "@/lib/i18n";
 import { examCompositionReport } from "@/lib/practice";
 import { isAdmin } from "@/lib/request-context";
 import { endingSoon } from "@/lib/subscriptions";
@@ -381,10 +382,13 @@ async function AdminPayments({ payMsg }: { payMsg?: string }) {
                   {p.code} · {PLAN_LABEL[p.plan]} · {p.name ?? "без имени"} · {PAY_STATUS[p.status]}
                 </span>
                 {p.status === "paid" && (
-                  <form action={refundPaymentAction}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <button className="btn btn-quiet min-h-9 text-sm">Оформить возврат</button>
-                  </form>
+                  <span className="flex flex-wrap items-center gap-3">
+                    <RefundAge from={p.receiptAt?.getTime() ?? p.createdAt.getTime()} />
+                    <form action={refundPaymentAction}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button className="btn btn-quiet min-h-9 text-sm">Оформить возврат</button>
+                    </form>
+                  </span>
                 )}
               </li>
             ))}
@@ -392,5 +396,20 @@ async function AdminPayments({ payMsg }: { payMsg?: string }) {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Сколько прошло с оплаты (от загрузки чека) и срок оферты. Кнопку возврата не блокируем:
+ * после 7 дней решение остаётся за администратором, просто видно, что срок вышел.
+ */
+function RefundAge({ from }: { from: number }) {
+  const days = daysSincePayment(from, Date.now());
+  const late = days > REFUND_OFFER_DAYS;
+  return (
+    <span className={`text-sm tabular-nums ${late ? "text-pending" : "text-muted"}`}>
+      С оплаты прошло {days} {plural("ru", days, P_DAYS)} (по оферте — до {REFUND_OFFER_DAYS})
+      {late && " · срок оферты прошёл"}
+    </span>
   );
 }

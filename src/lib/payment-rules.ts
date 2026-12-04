@@ -4,6 +4,7 @@
  * → «на проверке» → админ подтверждает или отклоняет → тариф включается. Возврат закрывает тариф.
  */
 import type { PaymentStatus } from "@/lib/db/schema";
+import { almatyDateKey, dayDiff } from "@/lib/plan-rules";
 
 /** Алфавит без похожих символов (0/O, 1/I): код диктуют и пишут вручную. 32 символа — ровно 256/8, без смещения. */
 export const PAYMENT_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -71,4 +72,15 @@ export function addMonthAlmaty(ms: number): number {
   const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
   target.setUTCDate(Math.min(day, lastDay));
   return target.getTime() - ALMATY_OFFSET;
+}
+
+/** Срок возврата по публичной оферте: 7 дней с даты оплаты (см. /terms, пункт 7; черновик, юрист не согласовал). */
+export const REFUND_OFFER_DAYS = 7;
+
+/**
+ * Сколько дней прошло с оплаты, по календарю Алматы. Отсчёт — от загрузки чека (receiptAt),
+ * без чека — от создания заявки. Только показывает админу; возврат этим не блокируется.
+ */
+export function daysSincePayment(from: number, now: number): number {
+  return Math.max(0, dayDiff(almatyDateKey(from), almatyDateKey(now)));
 }
