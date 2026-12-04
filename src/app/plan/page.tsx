@@ -213,7 +213,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
 }
 
 const BAND_STYLE = {
-  unknown: "bg-rule text-muted",
+  unknown: "bg-rule text-ink-soft",
   weak: "bg-bad-tint text-bad",
   mid: "bg-pending-tint text-pending",
   strong: "bg-good-tint text-good",

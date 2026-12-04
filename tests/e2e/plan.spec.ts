@@ -7,8 +7,11 @@ function attemptIdOf(url: string, marker: "/practice/" | "/plan/diagnostic/") {
 }
 
 /** Дата ЕНТ через 40 дней: далеко от границ «от завтра» и «не дальше года». */
+/** Дни считаются по Алматы (UTC+5), как в приложении: иначе около полуночи по Алматы дата сдвигается на день. */
 function examDateInDays(days: number): string {
-  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const almatyToday = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const [y, m, d] = almatyToday.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
 /** Правильные ответы на все задания попытки — через API, как делает интерфейс при нажатии «Проверить». */

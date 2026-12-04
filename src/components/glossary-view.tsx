@@ -82,7 +82,9 @@ export function GlossaryView({ terms, branches, lang }: { terms: GTerm[]; branch
                 <span className="font-serif text-lg font-semibold">{x.term}</span>
                 {x.alt !== x.term && <span className="text-sm text-muted">{x.alt}</span>}
               </dt>
-              <RichText as="div" html={x.defHtml} className="mt-1.5 block leading-relaxed text-ink-soft" />
+              <dd>
+                <RichText as="div" html={x.defHtml} className="mt-1.5 block leading-relaxed text-ink-soft" />
+              </dd>
               {x.confuse.length > 0 && (
                 <dd className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium text-bad">{t(lang, "confuseWith")}:</span>
