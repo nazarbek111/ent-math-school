@@ -68,3 +68,9 @@ export async function clientErrorsContaining(text: string): Promise<{ message: s
   const r = await client.execute({ sql: "SELECT message, path FROM client_errors WHERE message LIKE ? ORDER BY id DESC", args: [`%${text}%`] });
   return r.rows.map((x) => ({ message: String(x.message), path: String(x.path) }));
 }
+
+/** Неверные варианты одиночного/множественного задания (для ответов, которые должны не пройти проверку). */
+export async function wrongOptionIds(questionId: string): Promise<string[]> {
+  const r = await client.execute({ sql: "SELECT id FROM options WHERE question_id = ? AND is_correct = 0 AND pair_role IS NULL", args: [questionId] });
+  return r.rows.map((x) => String(x.id));
+}
