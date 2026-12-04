@@ -8,12 +8,38 @@ import { parseTabSubject, SubjectSwitch } from "@/components/subject-switch";
 import { HomeworkBadge } from "@/components/homework-badge";
 import { IconFlame, IconFormula, IconRepeat, IconUsers } from "@/components/icons";
 import { SchoolLanding } from "@/components/school-landing";
-import { formatDate, formatDateTime, P_DAYS_STREAK, P_FORMULAS, P_QUESTIONS, P_TASKS, plural, t } from "@/lib/i18n";
+import { formatDate, formatDateTime, P_DAYS, P_DAYS_STREAK, P_FORMULAS, P_QUESTIONS, P_TASKS, plural, t, type Lang } from "@/lib/i18n";
 import { trainerSession } from "@/lib/formula-trainer";
 import { getDueReviewCount, getSubjects, getTopicsOverview } from "@/lib/practice";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { getCourse, latestCuratorNote, listHomeworkForStudent, listNotifications, scoreForecast, upcomingLives } from "@/lib/school";
+import { planState } from "@/lib/study-plan";
 import { DAILY_GOAL, getUserStats } from "@/lib/stats";
+
+async function PlanCard({ subject, userId, lang }: { subject: "math" | "literacy"; userId: string; lang: Lang }) {
+  const plan = await planState(userId, subject);
+  const href = `/plan?subject=${subject}`;
+  const body = !plan.examDate ? (
+    <p className="mt-1 leading-snug text-ink-soft">{t(lang, "homePlanCta")}</p>
+  ) : (
+    <>
+      <p className="mt-1 font-semibold tabular-nums">
+        {t(lang, "homePlanLine", {
+          score: plan.forecast.ready ? plan.forecast.score : "—",
+          target: plan.targetScore ?? "—",
+          days: `${plan.daysLeft ?? 0} ${plural(lang, plan.daysLeft ?? 0, P_DAYS)}`,
+        })}
+      </p>
+      {!plan.forecast.ready && <p className="mt-1 text-sm text-muted">{t(lang, "homePlanNoForecast")}</p>}
+    </>
+  );
+  return (
+    <Link href={href} className="card mt-3 block p-4 hover:border-ink-soft">
+      <div className="text-sm text-muted">{t(lang, "homePlanTitle")}</div>
+      {body}
+    </Link>
+  );
+}
 
 function QuickStart({ label }: { label: string }) {
   return (
@@ -253,6 +279,9 @@ export default async function HomePage(props: PageProps<"/">) {
             )}
           </Link>
         </section>
+
+        {/* План до ЕНТ: прогноз → цель и сколько дней осталось */}
+        {me?.registered && <PlanCard subject={subj === "literacy" ? "literacy" : "math"} userId={me.id} lang={lang} />}
 
         {isStudent && (
           <Link href="/rating" className="mt-3 flex min-h-12 items-center justify-between rounded-xl border border-rule px-4 font-semibold hover:border-ink-soft">

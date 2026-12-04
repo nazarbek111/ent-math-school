@@ -40,8 +40,8 @@ export const DIAGNOSTIC_PATTERN: readonly (readonly [number, number])[] = [
 ];
 export const DIAGNOSTIC_SIZE = 20;
 
-/** Задание на день: сколько заданий и как распределить. Примерно 20–30 минут. */
-export const DAILY_SIZE = 12;
+/** Задание на день: 10 заданий × 2 минуты ≈ 20 минут. Совпадает с бесплатным лимитом (FREE_TASKS_PER_DAY = 10). */
+export const DAILY_SIZE = 10;
 export const DAILY_MISTAKES_MAX = 4;
 /** Оставляем столько заданий на «новое» из тем, которые ещё не решались (если есть) */
 export const DAILY_FRESH_MIN = 2;

@@ -23,6 +23,11 @@ export const EVENT_PROPS = {
   /** Мини-тест формул и пятиминутка: kind = formula | sprint */
   quiz_started: ["kind"],
   quiz_answered: ["kind", "correct"],
+  /** План до ЕНТ: диагностика пройдена; задание дня закрыто (предмет: math | literacy) */
+  diagnostic_done: ["subject"],
+  plan_day_done: ["subject"],
+  /** Родитель привязан к ученику по коду (без данных о нём) */
+  parent_linked: [],
 } as const;
 
 export type EventName = keyof typeof EVENT_PROPS;

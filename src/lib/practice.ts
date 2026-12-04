@@ -11,7 +11,7 @@ import { nextReviewState } from "@/lib/srs";
 import { track } from "@/lib/analytics";
 import { examAvailability, tasksLeftToday } from "@/lib/subscriptions";
 
-const { subjects, topics, questions, options, attempts, answers, reviewItems, users, examDrafts } = schema;
+const { subjects, topics, questions, options, attempts, answers, reviewItems, users, examDrafts, planDays, studyPlans } = schema;
 
 /**
  * Попытка ссылается на users.id по внешнему ключу. Гость получает строку users только при первом
@@ -31,12 +31,13 @@ export const EXAM_SECONDS_PER_QUESTION = 120;
 /** Запас на сеть: ответы, пришедшие чуть позже дедлайна, ещё принимаем */
 const EXAM_GRACE_MS = 60_000;
 
-export type AttemptMode = "topic" | "mixed" | "review" | "exam";
+/** diagnostic — входной тест; plan — задание на день; trap — тренировка по типу ошибки (см. plan-rules.ts) */
+export type AttemptMode = "topic" | "mixed" | "review" | "exam" | "diagnostic" | "plan" | "trap";
 
 // ---------- чтение прогресса ----------
 
 /** Последний результат по каждому вопросу пользователя: questionId → correct */
-async function lastResults(userId: string): Promise<Map<string, boolean>> {
+export async function lastResults(userId: string): Promise<Map<string, boolean>> {
   const rows = await db
     .select({ questionId: answers.questionId, isCorrect: answers.isCorrect })
     .from(answers)
@@ -181,6 +182,28 @@ export async function openAttemptId(
     .orderBy(desc(attempts.startedAt))
     .limit(1);
   return open?.id ?? null;
+}
+
+/** Записывает попытку с готовым составом. Общая точка для диагностики, задания на день и тренировки по ошибке. */
+export async function insertAttempt(
+  userId: string,
+  input: { mode: AttemptMode; subjectId: string | null; questionIds: string[]; topicId?: string | null; trap?: string | null },
+  now = new Date(),
+): Promise<string> {
+  const id = crypto.randomUUID();
+  await ensureUserRow(userId);
+  await db.insert(attempts).values({
+    id,
+    userId,
+    subjectId: input.subjectId,
+    topicId: input.topicId ?? null,
+    mode: input.mode,
+    trap: (input.trap ?? null) as (typeof attempts.$inferInsert)["trap"],
+    questionIds: JSON.stringify(input.questionIds),
+    startedAt: now,
+    deadlineAt: null,
+  });
+  return id;
 }
 
 export async function createAttempt(
@@ -570,7 +593,8 @@ export async function submitAnswer(
 
   const now = new Date();
   // Бесплатный уровень: лимит задач в день (по Алматы). Проверка здесь, а не в UI.
-  const left = await tasksLeftToday(userId, now.getTime());
+  // Входной тест не считаем в лимит: он один раз, и без него плана не будет.
+  const left = a.mode === "diagnostic" ? null : await tasksLeftToday(userId, now.getTime());
   if (left !== null && left <= 0) return { ok: false, error: "daily_limit" };
 
   const r = await recordAnswer(a, userId, questionId, answer, now);
@@ -580,10 +604,30 @@ export async function submitAnswer(
   const total = (JSON.parse(a.questionIds) as string[]).length;
   const answeredCount = (await db.select({ id: answers.id }).from(answers).where(eq(answers.attemptId, a.id))).length;
   const finished = answeredCount >= total;
-  if (finished && !a.finishedAt) await db.update(attempts).set({ finishedAt: now }).where(eq(attempts.id, a.id));
+  if (finished && !a.finishedAt) {
+    await db.update(attempts).set({ finishedAt: now }).where(eq(attempts.id, a.id));
+    await onPlanAttemptFinished(a.mode, a.id, userId, a.subjectId, now);
+  }
 
   await track(userId, "task_answered", { source: a.mode, correct: r.row.isCorrect });
   return { ok: true, feedback: buildFeedback(r.q, r.opts, r.row, lang), finished };
+}
+
+/**
+ * Закрытие попытки плана: задание дня и диагностика. Отметка выполнения — это закрытая попытка.
+ * Пишем прямо здесь, а не через study-plan.ts: тот модуль сам импортирует практику.
+ */
+async function onPlanAttemptFinished(mode: AttemptMode, attemptId: string, userId: string, subjectId: string | null, now: Date): Promise<void> {
+  if (mode === "plan") {
+    await db.update(planDays).set({ completedAt: now }).where(eq(planDays.attemptId, attemptId));
+    await track(userId, "plan_day_done", { subject: subjectId ?? "" });
+  } else if (mode === "diagnostic") {
+    await db
+      .update(studyPlans)
+      .set({ diagnosticDoneAt: now, updatedAt: now })
+      .where(and(eq(studyPlans.userId, userId), eq(studyPlans.subjectId, subjectId ?? PROFILE_SUBJECT)));
+    await track(userId, "diagnostic_done", { subject: subjectId ?? "" });
+  }
 }
 
 /**

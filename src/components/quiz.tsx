@@ -77,6 +77,8 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
     window.scrollTo({ top: 0 });
   }
 
+  // Куда после последнего ответа: итог диагностики, план дня или обычный результат
+  const finishHref = view.mode === "diagnostic" ? `/plan/diagnostic/${view.id}` : view.mode === "plan" ? "/plan?done=1" : `/result/${view.id}`;
   const verdict = fb ? (fb.isCorrect ? "correct" : fb.points > 0 ? "partly" : "wrong") : null;
 
   return (
@@ -187,8 +189,8 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
               {t(lang, "check")}
             </button>
           ) : allDone ? (
-            <Link href={`/result/${view.id}`} className="btn btn-primary w-full">
-              {t(lang, "finish")}
+            <Link href={finishHref} className="btn btn-primary w-full">
+              {t(lang, view.mode === "plan" ? "finishPlanDay" : "finish")}
             </Link>
           ) : (
             <button className="btn btn-primary w-full" onClick={next}>
