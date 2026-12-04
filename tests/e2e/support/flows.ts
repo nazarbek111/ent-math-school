@@ -85,6 +85,10 @@ export async function createInvite(page: Page): Promise<string> {
 
 /** Нет серьёзных и критичных нарушений доступности (axe). */
 export async function expectNoSeriousA11y(page: Page) {
+  // Ждём загрузку и непустой <title>: сразу после перехода (серверное действие, redirect) страница может быть ещё пустой.
+  // toHaveTitle повторяет проверку, пока заголовок не появится, — не падаем на промежуточном состоянии.
+  await page.waitForLoadState("load");
+  await expect(page).toHaveTitle(/\S/);
   const r = await new AxeBuilder({ page }).analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   const details = bad.flatMap((v) =>
