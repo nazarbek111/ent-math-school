@@ -7,6 +7,8 @@ import { trainerSession } from "@/lib/formula-trainer";
 import { P_FORMULAS, plural, t } from "@/lib/i18n";
 import { formulas } from "@/lib/reference-data";
 import { getCurrentUser, getLang } from "@/lib/request-context";
+import { mathToHtml } from "@/lib/math";
+
 
 export default async function FormulasPage() {
   const lang = await getLang();
@@ -20,7 +22,8 @@ export default async function FormulasPage() {
     term: kz ? g.termKz : g.termRu,
     // второй язык — для поиска и как подсказка: ученики часто знают термин только на одном языке
     alt: kz ? g.termRu : g.termKz,
-    def: kz ? g.defKz : g.defRu,
+    def: (kz ? g.defKz : g.defRu).replace(/\$/g, ""),
+    defHtml: mathToHtml(kz ? g.defKz : g.defRu),
     confuse: g.confuse,
   }));
 

@@ -6,6 +6,9 @@ import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PROFILE_SECTION_ORDER, almatyDateKey, dayAdd } from "../src/lib/plan-rules";
 
+/** Темы теста: по одной на раздел спецификации (t0 — Числа, …). */
+const TOPIC_IDS = PROFILE_SECTION_ORDER.map((_, i) => `t${i}`);
+
 vi.mock("server-only", () => ({}));
 
 /**
@@ -45,18 +48,18 @@ beforeAll(async () => {
     { id: "literacy", nameRu: "Грамотность", nameKz: "Сауаттылық", sortOrder: 2 },
   ]);
   await db.insert(schema.topics).values(
-    PROFILE_SECTION_ORDER.map((id, i) => ({
-      id,
+    PROFILE_SECTION_ORDER.map((sectionRu, i) => ({
+      id: TOPIC_IDS[i],
       subjectId: "math",
-      sectionRu: `Раздел ${i + 1}`,
+      sectionRu,
       sectionKz: `Бөлім ${i + 1}`,
-      nameRu: `Тема ${id}`,
-      nameKz: `Тақырып ${id}`,
+      nameRu: `Тема ${i + 1}`,
+      nameKz: `Тақырып ${i + 1}`,
       sortOrder: i,
     })),
   );
   // В каждом разделе по 6 заданий: по два уровня 1, 2 и 3 — хватает и на диагностику, и на задание дня
-  for (const topicId of PROFILE_SECTION_ORDER) {
+  for (const topicId of TOPIC_IDS) {
     for (const [k, difficulty] of [1, 1, 2, 2, 3, 3].entries()) {
       const qid = `${topicId}-q${k}`;
       await db.insert(schema.questions).values({

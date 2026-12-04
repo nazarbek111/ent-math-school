@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { t, type Lang } from "@/lib/i18n";
 import { IconSearch } from "./icons";
+import { RichText } from "./rich-text";
 
 export interface GTerm {
   id: string;
@@ -10,6 +11,8 @@ export interface GTerm {
   term: string;
   alt: string;
   def: string;
+  /** HTML формулы (рендер на сервере); def — для поиска */
+  defHtml: string;
   confuse: string[];
 }
 
@@ -79,7 +82,7 @@ export function GlossaryView({ terms, branches, lang }: { terms: GTerm[]; branch
                 <span className="font-serif text-lg font-semibold">{x.term}</span>
                 {x.alt !== x.term && <span className="text-sm text-muted">{x.alt}</span>}
               </dt>
-              <dd className="mt-1.5 leading-relaxed text-ink-soft">{x.def}</dd>
+              <RichText as="div" html={x.defHtml} className="mt-1.5 block leading-relaxed text-ink-soft" />
               {x.confuse.length > 0 && (
                 <dd className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium text-bad">{t(lang, "confuseWith")}:</span>

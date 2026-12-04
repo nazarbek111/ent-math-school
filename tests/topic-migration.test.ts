@@ -28,7 +28,7 @@ beforeAll(async () => {
   const migrate = (await import("../src/lib/topic-migration")).migrateTopicRefs;
   m = { db, schema, migrate };
 
-  const { subjects, topics, users, attempts, lessonProgress, homework, questions } = schema;
+  const { subjects, topics, users, attempts, lessonProgress, homework, questions, sprints, reminders } = schema;
   await db.insert(subjects).values([
     { id: "math", nameRu: "Математика", nameKz: "Математика", sortOrder: 1 },
     { id: "literacy", nameRu: "Грамотность", nameKz: "Сауаттылық", sortOrder: 2 },
@@ -46,6 +46,19 @@ beforeAll(async () => {
     topicRow("modeling-analysis", "math"),
     topicRow("planimetry", "math"),
     topicRow("stereometry", "math"),
+    topicRow("calc-derivative", "math"),
+    topicRow("calc-integral", "math"),
+    topicRow("eq-exp-log", "math"),
+    topicRow("trig-basics", "math"),
+    topicRow("analysis-modeling", "math"),
+    topicRow("radicals", "math"),
+    topicRow("eq-basic", "math"),
+    topicRow("sys-linear", "math"),
+    topicRow("ineq-basic", "math"),
+    topicRow("sys-ineq", "math"),
+    topicRow("progressions", "math"),
+    topicRow("planimetry-metric", "math"),
+    topicRow("stereo-metric", "math"),
     topicRow("lit-tables-probability", "literacy"),
   ]);
   await db.insert(users).values([
@@ -58,13 +71,16 @@ beforeAll(async () => {
     { id: "a-prob", userId: "u1", subjectId: "math", topicId: "prob", mode: "topic", questionIds: "[]", startedAt: T1 },
     { id: "a-mixed", userId: "u2", subjectId: "math", topicId: null, mode: "mixed", questionIds: "[]", startedAt: T1 },
   ]);
-  // Два старых урока сливаются в один: у u1 раньше прочитан trig, позже alg-exp-log
+  // Два старых урока сливаются в один: у u1 раньше прочитан calc-derivative, позже calc-integral
   await db.insert(lessonProgress).values([
-    { userId: "u1", topicId: "alg-exp-log", readAt: T2 },
-    { userId: "u1", topicId: "trig", readAt: T1 },
+    { userId: "u1", topicId: "calc-integral", readAt: T2 },
+    { userId: "u1", topicId: "calc-derivative", readAt: T1 },
     { userId: "u2", topicId: "prob", readAt: T2 },
   ]);
   await db.insert(homework).values({ id: "h1", curatorId: "c1", topicId: "prob", dueAt: T2, createdAt: T1, allStudents: true });
+  // Спринт куратора ссылается на тему (внешний ключ) и напоминание о домашке тоже хранит тему
+  await db.insert(sprints).values({ id: "sp1", curatorId: "c1", topicId: "num", questionIds: "[]", startedAt: T1, endsAt: T2 });
+  await db.insert(reminders).values({ id: "r1", userId: "u1", kind: "homework_24h", refId: "h1", topicId: "equations", title: "Домашка", eventAt: T2, createdAt: T1 });
   await db.insert(questions).values({
     id: "q-prob",
     topicId: "prob",
@@ -83,10 +99,17 @@ describe("migrateTopicRefs", () => {
     expect(report.attempts).toBe(2);
     expect(report.homework).toBe(1);
     expect(report.questions).toBe(1);
+    expect(report.sprints).toBe(1);
+    expect(report.reminders).toBe(1);
     const { db, schema } = m;
 
+    const [sp] = await db.select().from(schema.sprints).where(eq(schema.sprints.id, "sp1"));
+    expect(sp.topicId).toBe("radicals");
+    const [rem] = await db.select().from(schema.reminders).where(eq(schema.reminders.id, "r1"));
+    expect(rem.topicId).toBe("eq-basic");
+
     const [aTrig] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, "a-trig"));
-    expect(aTrig).toMatchObject({ topicId: "num", subjectId: "math" });
+    expect(aTrig).toMatchObject({ topicId: "trig-basics", subjectId: "math" });
 
     // prob уехал в «Математическую грамотность»: попытка получает предмет литературы
     const [aProb] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, "a-prob"));
@@ -107,7 +130,7 @@ describe("migrateTopicRefs", () => {
     const { db, schema } = m;
     const rows = await db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, "u1"));
     expect(rows).toHaveLength(1);
-    expect(rows[0].topicId).toBe("num");
+    expect(rows[0].topicId).toBe("analysis-modeling");
     expect(rows[0].readAt.getTime()).toBe(T1.getTime());
 
     const u2 = await db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, "u2"));
@@ -118,14 +141,14 @@ describe("migrateTopicRefs", () => {
     const { db, schema } = m;
     const left = await db.select({ id: schema.topics.id }).from(schema.topics);
     const ids = left.map((t) => t.id);
-    for (const old of ["alg-exp-log", "trig", "prob"]) expect(ids).not.toContain(old);
-    expect(ids).toContain("num");
+    for (const old of ["alg-exp-log", "trig", "prob", "calc-derivative", "calc-integral"]) expect(ids).not.toContain(old);
+    expect(ids).toContain("trig-basics");
     expect(ids).toContain("lit-tables-probability");
   });
 
   it("повторный запуск ничего не меняет", async () => {
     const again = await m.migrate();
-    expect(again).toEqual({ attempts: 0, homework: 0, questions: 0, lessonRows: 0, removedTopics: [] });
+    expect(again).toEqual({ attempts: 0, homework: 0, questions: 0, lessonRows: 0, sprints: 0, reminders: 0, removedTopics: [] });
   });
 
   it("без новых тем в БД — понятная ошибка, а не порча данных", async () => {

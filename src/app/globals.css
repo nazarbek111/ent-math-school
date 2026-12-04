@@ -2,6 +2,7 @@
 @import "@fontsource-variable/golos-text/wght.css";
 @import "@fontsource-variable/literata/wght.css";
 @import "@fontsource-variable/caveat/wght.css";
+@import "katex/dist/katex.min.css";
 
 /*
   Школьная тетрадь в клетку: синяя шариковая ручка ученика (--law) и красная ручка куратора (--pen).
@@ -309,4 +310,51 @@
 /* Витрина школы шире приложения — подвал выравнивается по ней */
 body:has(main[data-wide]) .site-footer {
   max-width: 64rem;
+}
+
+/* Рисунки в уроках и задачах (SVG из content/): цвета — токены темы, светлая и тёмная тема */
+.fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  overflow: visible;
+}
+.fig .fig-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.fig .fig-accent {
+  fill: none;
+  stroke: var(--law);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.fig .fig-axis {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+.fig .fig-dash {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.fig .fig-area {
+  fill: var(--law-tint);
+  stroke: none;
+}
+.fig .fig-dot {
+  fill: var(--ink);
+}
+.fig .fig-bg {
+  fill: var(--sheet);
+}
+.fig .fig-text {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
 }

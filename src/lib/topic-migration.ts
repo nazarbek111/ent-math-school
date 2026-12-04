@@ -1,24 +1,37 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
-const { attempts, topics, questions, lessonProgress, homework } = schema;
+const { attempts, topics, questions, lessonProgress, homework, sprints, reminders } = schema;
 
 /**
- * Старый id темы → новый id (docs/ent-format.md, раздел 6).
- * Профиль: 10 разделов спецификации. prob переезжает в «Математическую грамотность».
- * Попытки, прогресс по урокам и домашки сохраняются: переносится только id темы.
+ * Старый id темы → новый id (docs/ent-format.md, раздел 6 и этап 7: 18 тем профиля по спецификации).
+ * Тема, которая не меняет id (vectors-space), сюда не входит: иначе миграция удалила бы её саму.
+ * Задачи, попытки, домашки и прогресс сохраняются; при переезде из 10 тем в 18 старая тема переходит
+ * в одну из новых (основная по смыслу), а отдельные задания перераспределяются в банке (content/questions).
+ * Профиль: prob переезжает в «Математическую грамотность».
  */
 export const TOPIC_MIGRATION: Record<string, string> = {
-  "alg-equations": "equations",
-  "alg-inequalities": "inequalities",
-  "alg-progressions": "sequences",
-  "alg-exp-log": "num",
-  trig: "num",
-  "calc-derivative": "modeling-analysis",
-  "calc-integral": "modeling-analysis",
-  "geo-plane": "planimetry",
-  "geo-solid": "stereometry",
+  // этап 3 (ранние id)
+  "alg-equations": "eq-basic",
+  "alg-inequalities": "ineq-basic",
+  "alg-progressions": "progressions",
+  "alg-exp-log": "eq-exp-log",
+  trig: "trig-basics",
+  "calc-derivative": "analysis-modeling",
+  "calc-integral": "analysis-modeling",
+  "geo-plane": "planimetry-metric",
+  "geo-solid": "stereo-metric",
   prob: "lit-tables-probability",
+  // этап 7: 10 тем → 18 тем спецификации
+  num: "radicals",
+  equations: "eq-basic",
+  "systems-eq": "sys-linear",
+  inequalities: "ineq-basic",
+  "systems-ineq": "sys-ineq",
+  sequences: "progressions",
+  "modeling-analysis": "analysis-modeling",
+  planimetry: "planimetry-metric",
+  stereometry: "stereo-metric",
 };
 
 export interface MigrationReport {
@@ -26,6 +39,8 @@ export interface MigrationReport {
   homework: number;
   questions: number;
   lessonRows: number;
+  sprints: number;
+  reminders: number;
   removedTopics: string[];
 }
 
@@ -34,7 +49,7 @@ export interface MigrationReport {
  * Идемпотентна: повторный запуск ничего не меняет. Новые темы должны уже быть в БД (после db:seed).
  */
 export async function migrateTopicRefs(map: Record<string, string> = TOPIC_MIGRATION): Promise<MigrationReport> {
-  const report: MigrationReport = { attempts: 0, homework: 0, questions: 0, lessonRows: 0, removedTopics: [] };
+  const report: MigrationReport = { attempts: 0, homework: 0, questions: 0, lessonRows: 0, sprints: 0, reminders: 0, removedTopics: [] };
   const newIds = [...new Set(Object.values(map))];
   const newTopics = await db.select().from(topics).where(inArray(topics.id, newIds));
   const missing = newIds.filter((id) => !newTopics.some((t) => t.id === id));
@@ -58,6 +73,18 @@ export async function migrateTopicRefs(map: Record<string, string> = TOPIC_MIGRA
 
     const qs = await db.update(questions).set({ topicId: newId }).where(eq(questions.topicId, oldId)).returning({ id: questions.id });
     report.questions += qs.length;
+
+    // Спринты куратора ссылаются на тему (внешний ключ): без переноса старую строку темы не удалить
+    const sp = await db.update(sprints).set({ topicId: newId }).where(eq(sprints.topicId, oldId)).returning({ id: sprints.id });
+    report.sprints += sp.length;
+
+    // Напоминания о домашке хранят тему (для эфира это название, поэтому меняем только тему домашки)
+    const rem = await db
+      .update(reminders)
+      .set({ topicId: newId })
+      .where(and(eq(reminders.topicId, oldId), eq(reminders.kind, "homework_24h")))
+      .returning({ id: reminders.id });
+    report.reminders += rem.length;
 
     // Прогресс по урокам: (userId, topicId) — первичный ключ, поэтому при слиянии двух старых уроков
     // в один новый оставляем самую раннюю дату прочтения.

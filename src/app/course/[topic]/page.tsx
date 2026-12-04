@@ -4,7 +4,12 @@ import { startAttempt } from "@/app/actions";
 import { markRead } from "@/app/school-actions";
 import { Header } from "@/components/header";
 import { MasteryChip } from "@/components/mastery-chip";
-import { t } from "@/lib/i18n";
+import { Quiz } from "@/components/quiz";
+import { RichText } from "@/components/rich-text";
+import { StepSolver } from "@/components/step-solver";
+import { t, pick } from "@/lib/i18n";
+import { mathToHtml } from "@/lib/math";
+import { getAttemptView, getSelfCheckAttempt } from "@/lib/practice";
 import { formulas, getLesson } from "@/lib/reference-data";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { getCourse, isLessonRead } from "@/lib/school";
@@ -23,8 +28,12 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
   const cur = all[idx];
   const prev = all[idx - 1];
   const next = all[idx + 1];
-  const tx = (b: { ru: string; kz: string }) => b[lang];
+  const tx = (b: { ru: string; kz?: string }) => pick(lang, b.ru, b.kz).text;
+  const html = (b: { ru: string; kz?: string }) => mathToHtml(tx(b));
   const lessonFormulas = lesson.formulas.map((id) => formulas.terms.find((f) => f.id === id)!).filter(Boolean);
+
+  // «Проверь себя»: попытка из 3 задач темы (только для вошедших)
+  const selfCheckView = me ? await getSelfCheckView(me.id, topic, lesson.selfCheck, lang) : null;
 
   return (
     <>
@@ -39,9 +48,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
             <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonTheory")}</h2>
             <div className="mt-3 space-y-3 text-[1.05rem] leading-[1.75]">
               {lesson.theory.map((p, i) => (
-                <p key={i} className="max-w-[68ch]">
-                  {tx(p)}
-                </p>
+                <RichText key={i} as="p" html={html(p)} className="block max-w-[68ch]" />
               ))}
             </div>
           </section>
@@ -53,34 +60,38 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
                 {lessonFormulas.map((f) => (
                   <li key={f.id} className="px-4 py-3">
                     <span className="block text-sm text-muted">{lang === "kz" ? f.termKz : f.termRu}</span>
-                    <span className="mt-0.5 block font-serif text-lg">{lang === "kz" ? f.defKz : f.defRu}</span>
+                    <RichText html={mathToHtml(lang === "kz" ? f.defKz : f.defRu)} className="mt-0.5 block font-serif text-lg" />
                   </li>
                 ))}
               </ul>
             </section>
           )}
 
-          {/* Разобранный пример — как решение в тетради */}
           <section>
-            <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonExample")}</h2>
-            <div className="graph-paper notebook-margin mt-3 overflow-hidden rounded-2xl border border-rule">
-              <div className="py-4 pr-4 pl-16">
-                <p className="font-semibold leading-[1.6]">{tx(lesson.example.problem)}</p>
-                <ol className="mt-3 space-y-2 font-serif leading-[1.6]">
-                  {lesson.example.steps.map((st, i) => (
-                    <li key={i} className="relative">
-                      <span className="absolute -left-10 w-6 text-right text-sm text-muted tabular-nums">{i + 1}</span>
-                      {tx(st)}
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-4 flex flex-wrap items-center gap-2 font-semibold">
-                  {t(lang, "lessonAnswer")}: <span className="font-serif">{tx(lesson.example.answer)}</span>
-                  <svg viewBox="0 0 40 28" className="h-6 w-9 text-pen" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M3 15 L14 25 L37 3" />
-                  </svg>
-                </p>
-              </div>
+            <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonExamples")}</h2>
+            <div className="mt-3 space-y-6">
+              {lesson.examples.map((ex, i) => {
+                const steps = ex.steps.map((s) => ({ html: mathToHtml(tx(s)), mistake: s.mistake === true }));
+                const figure = ex.figure ? (lang === "kz" ? ex.figure.kz : ex.figure.ru) : null;
+                return (
+                  <div key={i} className="graph-paper notebook-margin overflow-hidden rounded-2xl border border-rule">
+                    <div className="py-4 pr-4 pl-16">
+                      <p className="text-sm text-muted">{t(lang, "lessonExampleN", { n: i + 1 })}</p>
+                      <RichText as="p" html={html(ex.problem)} className="mt-1 block font-semibold leading-[1.6]" />
+                      {figure && <RichText as="div" html={figure} className="fig mt-3 max-w-xs" />}
+                      <div className="mt-3">
+                        <StepSolver steps={steps} lang={lang} />
+                      </div>
+                      <p className="mt-4 flex flex-wrap items-center gap-2 font-semibold">
+                        {t(lang, "lessonAnswer")}: <RichText html={html(ex.answer)} className="font-serif" />
+                        <svg viewBox="0 0 40 28" className="h-6 w-9 text-pen" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M3 15 L14 25 L37 3" />
+                        </svg>
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
@@ -93,13 +104,27 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
                     <span className="pen-note mt-[-2px] shrink-0 text-2xl leading-none" aria-hidden>
                       ✗
                     </span>
-                    <span>{tx(m)}</span>
+                    <RichText html={html(m)} />
                   </li>
                 ))}
               </ul>
             </section>
           )}
         </article>
+
+        <section id="selfcheck" className="card mt-8 scroll-mt-6 p-4 sm:p-5">
+          <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonSelfCheck")}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{t(lang, "lessonSelfCheckHint")}</p>
+          {selfCheckView ? (
+            <Quiz view={selfCheckView} lang={lang} embedded />
+          ) : me ? null : (
+            <p className="mt-4 text-sm">
+              <Link href={`/login?next=/course/${topic}`} className="font-semibold underline underline-offset-4">
+                {t(lang, "lessonSelfCheckLogin")}
+              </Link>
+            </p>
+          )}
+        </section>
 
         <section id="practice" className="card mt-8 scroll-mt-6 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -141,4 +166,10 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
       </main>
     </>
   );
+}
+
+async function getSelfCheckView(userId: string, topic: string, ids: string[], lang: "kz" | "ru") {
+  if (!ids.length) return null;
+  const attemptId = await getSelfCheckAttempt(userId, topic, ids);
+  return attemptId ? getAttemptView(attemptId, userId, lang) : null;
 }

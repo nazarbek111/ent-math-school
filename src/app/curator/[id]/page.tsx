@@ -7,6 +7,8 @@ import { getStudentDetail } from "@/lib/curator";
 import { formatDate, formatDateTime, t } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { chatMessages, listHomeworkForStudent, markChatRead, scoreForecast } from "@/lib/school";
+import { RichText } from "@/components/rich-text";
+import { mathToHtml } from "@/lib/math";
 
 /** Прогноз по предметам для куратора: тот же набор, что у ученика на странице прогресса */
 const CURATOR_FORECASTS = [
@@ -120,7 +122,7 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
                     <span>{m.topic}</span>
                     <span>{new Date(m.at).toLocaleDateString(lang === "kz" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "short" })}</span>
                   </div>
-                  <p className="mt-2 font-medium">{m.prompt}</p>
+                  <RichText as="p" html={mathToHtml(m.prompt)} className="mt-2 block font-medium" />
                   <p className="mt-2 text-sm">
                     <span className="text-muted">{t(lang, "yourAnswer")}: </span>
                     <span className="font-semibold text-bad">{m.chosen.join(", ")}</span>

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { startAttempt } from "@/app/actions";
 import { t, type Lang } from "@/lib/i18n";
+import { RichText } from "./rich-text";
 
-type State = { kind: "idle" } | { kind: "loading" } | { kind: "done"; text: string } | { kind: "error"; key: "aiDisabled" | "aiUnavailable" | "aiError" | "errorRate" | "planReqAi" };
+type State = { kind: "idle" } | { kind: "loading" } | { kind: "done"; html: string } | { kind: "error"; key: "aiDisabled" | "aiUnavailable" | "aiError" | "errorRate" | "planReqAi" };
 
 /** Под неверным ответом: разбор ошибки ИИ и закрепление темы (10 задач по той же теме). */
 export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId: string; questionId: string; topicId: string; lang: Lang }) {
@@ -19,8 +20,8 @@ export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionId }),
       });
-      const data = (await res.json()) as { ok?: boolean; text?: string; error?: string };
-      if (res.ok && data.text) return setState({ kind: "done", text: data.text });
+      const data = (await res.json()) as { ok?: boolean; html?: string; error?: string };
+      if (res.ok && data.html) return setState({ kind: "done", html: data.html });
       const key =
         res.status === 402 ? "planReqAi" : data.error === "budget" ? "aiUnavailable" : res.status === 503 ? "aiDisabled" : res.status === 429 ? "errorRate" : "aiError";
       setState({ kind: "error", key });
@@ -34,7 +35,7 @@ export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId:
       {state.kind === "done" ? (
         <div className="rounded-xl bg-law-tint p-3.5">
           <p className="text-xs font-semibold text-law">{t(lang, "aiLabel")}</p>
-          <p className="mt-2 leading-relaxed whitespace-pre-line">{state.text}</p>
+          <RichText as="p" html={state.html} className="mt-2 block leading-relaxed whitespace-pre-line" />
         </div>
       ) : (
         <button type="button" onClick={ask} disabled={state.kind === "loading"} className="btn btn-quiet w-full border-law text-law">

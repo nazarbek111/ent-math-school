@@ -1,3 +1,4 @@
+import { latexToPlain } from "../src/lib/math-plain";
 /**
  * Безопасный калькулятор для поля `verify` в заданиях и разбор текстов вариантов.
  * Поддерживает: числа, + − * / ^, скобки, унарный минус, переменные, sqrt, abs, sin, cos, tan, log(основание, x), lg, ln,
@@ -128,8 +129,10 @@ export function evalExpr(src: string, vars: Record<string, number> = {}): number
  * «−», «–», запятая как десятичный разделитель, проценты, √ (с числом или в скобках), π, ², ³,
  * неявное умножение (2√3, 6π). Возвращает null, если это не число и не выражение (например, «x = 3», «(−2; 2)»).
  */
+export { latexToPlain } from "../src/lib/math-plain";
+
 export function parseOptionExpr(text: string): number | null {
-  let s = text.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, ".").replace(/[°%]/g, "").replace(/·/g, "*");
+  let s = latexToPlain(text).replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, ".").replace(/[°%]/g, "").replace(/·/g, "*");
   // верхние индексы: ⁻² → ^(-2), ⁵ → ^(5)
   s = s.replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => {
     const neg = m.startsWith("⁻");

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ExamRunner } from "@/components/exam-runner";
 import { Header } from "@/components/header";
 import { ReportButton } from "@/components/report-button";
+import { RichText } from "@/components/rich-text";
 import { P_POINTS, plural, t, type DictKey, type Lang } from "@/lib/i18n";
 import { getAttemptView, type QuestionView } from "@/lib/practice";
 import { getCurrentUser, getLang } from "@/lib/request-context";
@@ -72,8 +73,8 @@ export default async function DiagnosticPage(props: PageProps<"/plan/diagnostic/
           <h2 id="map-title" className="font-serif text-lg font-medium">{t(lang, "planSectionsTitle")}</h2>
           <ul className="mt-3 divide-y divide-rule">
             {res.sections.map((s) => (
-              <li key={s.topicId} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="min-w-0 truncate">{lang === "kz" ? s.nameKz : s.nameRu}</span>
+              <li key={s.sectionRu} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="min-w-0 truncate">{lang === "kz" ? s.sectionKz : s.sectionRu}</span>
                 <span className="flex shrink-0 items-center gap-2 tabular-nums text-muted">
                   <span>
                     {s.correct}/{s.total}
@@ -109,7 +110,7 @@ export default async function DiagnosticPage(props: PageProps<"/plan/diagnostic/
               return (
                 <li key={q.id} className="card p-4">
                   <div className="text-sm text-muted">{i + 1}. {q.topicName}</div>
-                  <div className="mt-1 font-serif font-medium">{q.prompt}</div>
+                  <RichText as="div" html={q.promptHtml} className="mt-1 font-serif font-medium" />
                   <div className={`mt-2 text-sm font-semibold ${fb.isCorrect ? "text-good" : "text-bad"}`}>
                     {t(lang, fb.isCorrect ? "correct" : "wrong")}
                   </div>
@@ -123,7 +124,7 @@ export default async function DiagnosticPage(props: PageProps<"/plan/diagnostic/
                       <span className="font-medium text-good">{answerText(q, fb.correctIds, fb.correctPairs, lang)}</span>
                     </div>
                   )}
-                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{fb.explanation}</p>
+                  <RichText as="p" html={fb.explanationHtml} className="mt-2 text-sm leading-relaxed text-ink-soft" />
                   {fb.source.legalRef && <p className="mt-2 text-sm font-medium text-law">{fb.source.legalRef}</p>}
                   <ReportButton questionId={q.id} lang={lang} />
                 </li>

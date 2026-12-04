@@ -4,6 +4,8 @@ import { track } from "@/lib/analytics";
 import { db, schema } from "@/lib/db";
 import { pick, type Lang } from "@/lib/i18n";
 import { correctPairsOf, maxPointsFor, validatePairs, type Answer } from "@/lib/practice";
+import { mathToHtml } from "@/lib/math";
+import { latexToPlain } from "@/lib/math-plain";
 import { can } from "@/lib/plans";
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
@@ -161,15 +163,23 @@ export async function recentSprints(curatorId: string, limit = 5) {
 
 // ---------- вид ученика ----------
 
+export interface SprintOptionView {
+  id: string;
+  text: string;
+  textHtml: string;
+}
+
 export interface SprintTaskView {
   id: string;
   n: number;
   type: "single" | "multiple" | "matching";
   prompt: string;
+  /** Условие с готовой разметкой (формулы отрендерены) */
+  promptHtml: string;
   stimulus: string | null;
-  options: { id: string; text: string }[];
-  left: { id: string; text: string }[];
-  right: { id: string; text: string }[];
+  options: SprintOptionView[];
+  left: SprintOptionView[];
+  right: SprintOptionView[];
   /** Свой ответ ученика (без проверки) */
   answered: boolean;
   selectedIds: string[];
@@ -225,13 +235,17 @@ export async function sprintForStudent(sprintId: string, student: StudentCtx, la
     const opts = oRows.filter((o) => o.questionId === qid);
     const a = mine.find((m) => m.questionId === qid);
     const sel = a ? parseSelected(q.type, a.selected) : { ids: [], pairs: {} };
-    const toView = (o: (typeof opts)[number]) => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text });
+    const toView = (o: (typeof opts)[number]): SprintOptionView => {
+      const raw = pick(lang, o.textRu, o.textKz).text;
+      return { id: o.id, text: latexToPlain(raw), textHtml: mathToHtml(raw) };
+    };
     const isMatching = q.type === "matching";
     tasks.push({
       id: q.id,
       n: i + 1,
       type: q.type,
-      prompt: pick(lang, q.promptRu, q.promptKz).text,
+      prompt: latexToPlain(pick(lang, q.promptRu, q.promptKz).text),
+      promptHtml: mathToHtml(pick(lang, q.promptRu, q.promptKz).text),
       stimulus: q.stimulusRu ? pick(lang, q.stimulusRu, q.stimulusKz).text : null,
       options: isMatching ? [] : seededShuffle(opts, `${sprintId}:${qid}`).map(toView),
       left: isMatching ? opts.filter((o) => o.pairRole === "left").map(toView) : [],

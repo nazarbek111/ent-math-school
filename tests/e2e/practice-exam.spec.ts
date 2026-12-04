@@ -53,8 +53,9 @@ test.describe("практика, ИИ и пробники", () => {
   test("тренировка: неверный ответ → разбор ИИ (мок)", async ({ page, context }) => {
     await setLang(context, "ru");
     await registerStudent(page, uniqEmail("practice"));
-    await page.goto("/");
-    await page.getByRole("button", { name: /Начать: 10 вопросов|Быстрая тренировка/ }).click();
+    // Тема «Тригонометрия» — только задачи с выбором варианта (первый вопрос — один верный ответ)
+    await page.goto("/course/trig-basics");
+    await page.getByRole("button", { name: "Решить 10 задач по теме" }).click();
     await expect(page).toHaveURL(/\/practice\//);
     const attemptId = page.url().split("/practice/")[1].split(/[?#]/)[0];
 
@@ -75,8 +76,7 @@ test.describe("практика, ИИ и пробники", () => {
     // Выбираем неверный вариант на первом открытом (одиночном) вопросе и проверяем
     const q = qs[idx]!;
     const wrongId = await wrongOptionId(q.id);
-    const wrongText = await optionText(wrongId);
-    await page.locator("button").filter({ hasText: wrongText }).first().click();
+    await page.locator(`button[data-option-id="${wrongId}"]`).click();
     await page.getByRole("button", { name: "Проверить" }).click();
     await expect(page.getByText("Объяснить с ИИ")).toBeVisible();
     await page.getByRole("button", { name: "Объяснить с ИИ" }).click();
@@ -127,8 +127,3 @@ test.describe("практика, ИИ и пробники", () => {
   });
 });
 
-async function optionText(optionId: string): Promise<string> {
-  const { execute } = await import("./support/db-raw");
-  const r = await execute("SELECT text_ru FROM options WHERE id = ?", [optionId]);
-  return String(r.rows[0].text_ru);
-}

@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { getAttemptResult } from "@/lib/practice";
 import { getUserId, getLang } from "@/lib/request-context";
 import { subjectAccent } from "@/lib/subject-style";
+import { RichText } from "@/components/rich-text";
 
 function duration(ms: number) {
   const m = Math.floor(ms / 60_000);
@@ -98,7 +99,7 @@ export default async function ResultPage(props: PageProps<"/result/[id]">) {
                       .join("; ");
                   return (
                     <li key={q.id} className="card p-4">
-                      <div className="font-serif font-medium">{q.prompt}</div>
+                      <RichText as="div" html={q.promptHtml} className="font-serif font-medium" />
                       <div className="mt-2 text-sm">
                         <span className="text-muted">{t(lang, "yourAnswer")}: </span>
                         <span className="text-bad">{fb.selectedIds.length ? text(fb.selectedIds) : t(lang, "noAnswer")}</span>
@@ -107,7 +108,7 @@ export default async function ResultPage(props: PageProps<"/result/[id]">) {
                         <span className="text-muted">{t(lang, "rightAnswer")}: </span>
                         <span className="font-medium text-good">{text(fb.correctIds)}</span>
                       </div>
-                      <p className="mt-2 text-sm leading-relaxed text-ink-soft">{fb.explanation}</p>
+                      <RichText as="p" html={fb.explanationHtml} className="mt-2 block text-sm leading-relaxed text-ink-soft" />
                       {fb.source.legalRef && <p className="mt-2 text-sm font-medium text-law">{fb.source.legalRef}</p>}
                       <ReportButton questionId={q.id} lang={lang} />
                     </li>

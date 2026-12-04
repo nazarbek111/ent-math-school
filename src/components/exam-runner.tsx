@@ -6,6 +6,7 @@ import type { AttemptView } from "@/lib/practice";
 import { t, type Lang } from "@/lib/i18n";
 import { IconFlag, IconTimer } from "./icons";
 import { MatchingInput } from "./matching-input";
+import { RichText } from "./rich-text";
 
 /** Ответ: id вариантов (single/multiple) или пары left → right (matching) */
 type Ans = string[] | Record<string, string>;
@@ -168,11 +169,12 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
         </button>
       </div>
 
-      <h1 className="mt-2 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl">{q.prompt}</h1>
-      {q.stimulus && (
+      <RichText as="h1" html={q.promptHtml} className="mt-2 block font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl" />
+      {q.figureSvg && <RichText as="div" html={q.figureSvg} className="fig mt-3 max-w-xs" />}
+      {q.stimulusHtml && (
         <div className="card mt-3 p-4">
           <p className="text-sm text-muted">{t(lang, "stimulusLabel")}</p>
-          <p className="mt-1 leading-relaxed whitespace-pre-line">{q.stimulus}</p>
+          <RichText as="p" html={q.stimulusHtml} className="mt-1 leading-relaxed whitespace-pre-line" />
         </div>
       )}
       <p className="mt-2 text-sm text-muted">{t(lang, isMatching ? "chooseMatch" : q.type === "single" ? "chooseOne" : "chooseMany")}</p>
@@ -210,7 +212,7 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
                 >
                   {on && <span className={`bg-sheet ${q.type === "single" ? "h-2 w-2 rounded-full" : "h-2.5 w-2.5 rounded-[2px]"}`} />}
                 </span>
-                <span className="flex-1">{o.text}</span>
+                <RichText html={o.textHtml} className="flex-1" />
               </button>
             </li>
           );

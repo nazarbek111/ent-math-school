@@ -61,6 +61,22 @@ export async function subjectProgress(userId: string, subjectId: string, before?
   return { last, topics };
 }
 
+/**
+ * Точность по разделам спецификации: по всем ответам тем раздела (взвешено по числу ответов).
+ * Раздел без ответов — null. Порядок разделов — как в темах (первое появление).
+ */
+export function sectionAccuracies(topics: TopicForecast[]): { sectionRu: string; accuracy: number | null }[] {
+  const order: string[] = [];
+  for (const t of topics) if (!order.includes(t.sectionRu)) order.push(t.sectionRu);
+  return order.map((sectionRu) => {
+    const mine = topics.filter((t) => t.sectionRu === sectionRu);
+    const answered = mine.reduce((s, t) => s + t.answered, 0);
+    if (!answered) return { sectionRu, accuracy: null };
+    const correct = mine.reduce((s, t) => s + (t.accuracy ?? 0) * t.answered, 0);
+    return { sectionRu, accuracy: correct / answered };
+  });
+}
+
 export type Forecast =
   | { ready: false; answered: number; need: number; max: number }
   | { ready: true; answered: number; score: number; covered: number; max: number; topics: TopicForecast[] };
@@ -71,6 +87,13 @@ export async function forecastAt(userId: string | null, subjectId: string, max: 
   const p = await subjectProgress(userId, subjectId, before);
   const answered = p.last.size;
   if (answered < FORECAST_MIN_ANSWERS) return { ready: false, answered, need: FORECAST_MIN_ANSWERS - answered, max };
-  const accuracies = p.topics.map((t) => t.accuracy);
-  return { ready: true, answered, score: forecastScore(accuracies, max), covered: accuracies.filter((a) => a !== null).length, max, topics: p.topics };
+  const sections = sectionAccuracies(p.topics).map((s) => s.accuracy);
+  return {
+    ready: true,
+    answered,
+    score: forecastScore(sections, max),
+    covered: p.topics.filter((t) => t.accuracy !== null).length,
+    max,
+    topics: p.topics,
+  };
 }

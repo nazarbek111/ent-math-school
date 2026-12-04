@@ -15,6 +15,28 @@ export const optionSchema = z
   })
   .refine((o) => !(o.correct && o.trap), { message: "у верного варианта не бывает ловушки" });
 
+/** Шаг разбора. mistake: true — на этом шаге типичная ошибка (в UI помечается красной ручкой). */
+export const stepSchema = z.object({
+  ru: z.string().min(1),
+  kz: z.string().min(1).optional(),
+  mistake: z.boolean().default(false),
+});
+export type SolutionStep = z.infer<typeof stepSchema>;
+
+/**
+ * Рисунок — SVG-разметка отдельно для каждого языка (подписи). Цвета — классы из globals.css (токены темы).
+ * Скриптов, обработчиков событий, внешних ссылок и foreignObject в рисунке нет.
+ */
+export const figureSchema = z
+  .object({ ru: z.string(), kz: z.string() })
+  .superRefine((f, ctx) => {
+    for (const svg of [f.ru, f.kz]) {
+      if (!/^<svg[\s\S]*<\/svg>$/.test(svg)) ctx.addIssue({ code: "custom", message: "рисунок: нужна разметка <svg>…</svg>" });
+      if (/<script|\son[a-z]+\s*=|javascript:|<foreignObject|href=/i.test(svg)) ctx.addIssue({ code: "custom", message: "рисунок: запрещённые элементы или атрибуты" });
+    }
+  });
+export type Figure = z.infer<typeof figureSchema>;
+
 export const questionSchema = z
   .object({
     id,
@@ -24,6 +46,10 @@ export const questionSchema = z
     difficulty: z.number().int().min(1).max(3).default(2),
     /** Вопрос из группы «по контексту»: id блока contexts из того же файла */
     contextId: id.optional(),
+    /** Пошаговый разбор: после ответа показывается по шагам. Для уровней B и C обязателен (см. content:check) */
+    steps: z.array(stepSchema).min(2).max(12).optional(),
+    /** Рисунок к условию (планиметрия, стереометрия, векторы, графики, тригонометрия) */
+    figure: figureSchema.optional(),
     prompt: i18n,
     /** Для single и multiple: варианты ответа. Для matching не используется. */
     options: z.array(optionSchema).max(8).default([]),
@@ -168,7 +194,20 @@ export type Glossary = z.infer<typeof glossarySchema>;
 
 const bi = z.object({ ru: z.string().min(1), kz: z.string().min(1) });
 
-/** Конспекты уроков курса. Урок = тема из банка задач. */
+/** Пример в уроке: условие, шаги разбора (с отметкой типичной ошибки), ответ и проверки вычислением. */
+export const lessonExampleSchema = z.object({
+  problem: bi,
+  steps: z.array(stepSchema).min(2).max(12),
+  answer: bi,
+  /** Проверка вычислением: для каждой пары expr и value значения совпадают (scripts/check-content.ts) */
+  checks: z.array(z.object({ expr: z.string().min(1).max(200), value: z.string().min(1).max(200) })).default([]),
+  figure: figureSchema.optional(),
+});
+
+/**
+ * Микроурок = одна тема спецификации (docs/ent-format.md): теория (1 экран), 2–3 примера,
+ * типичная ошибка, «проверь себя» — 3 задачи из банка этой темы (id).
+ */
 export const lessonsSchema = z.object({
   note: z.string().optional(),
   lessons: z.array(
@@ -176,9 +215,10 @@ export const lessonsSchema = z.object({
       topic: id,
       minutes: z.number().int().min(1).max(60),
       formulas: z.array(id).default([]),
-      theory: z.array(bi).min(1),
-      example: z.object({ problem: bi, steps: z.array(bi).min(1), answer: bi }),
+      theory: z.array(bi).min(1).max(6),
+      examples: z.array(lessonExampleSchema).min(1).max(3),
       mistakes: z.array(bi).default([]),
+      selfCheck: z.array(id).max(3).default([]),
     }),
   ),
 });

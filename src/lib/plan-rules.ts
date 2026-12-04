@@ -8,18 +8,21 @@ import { seededShuffle } from "@/lib/shuffle";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ALMATY_OFFSET_MS = 5 * 60 * 60 * 1000;
 
-/** Темы профиля в порядке разделов спецификации НЦТ (01–10). Темы банка совпадают с разделами один к одному. */
+/**
+ * Разделы профиля в порядке спецификации НЦТ (10 разделов, sectionRu в content/questions/math.json).
+ * Раздел — это группа тем (18 тем); диагностика берёт задания по разделам, а не по темам.
+ */
 export const PROFILE_SECTION_ORDER = [
-  "num",
-  "equations",
-  "systems-eq",
-  "inequalities",
-  "systems-ineq",
-  "sequences",
-  "modeling-analysis",
-  "planimetry",
-  "stereometry",
-  "vectors-space",
+  "Числа",
+  "Уравнения",
+  "Системы уравнений",
+  "Неравенства",
+  "Системы неравенств",
+  "Последовательности",
+  "Математическое моделирование и анализ",
+  "Планиметрия",
+  "Стереометрия",
+  "Векторы и преобразования в пространстве",
 ] as const;
 
 /**
@@ -122,6 +125,8 @@ export function weakestTopics<T extends { topicId: string; accuracy: number | nu
 export interface PoolItem {
   id: string;
   topicId: string;
+  /** Раздел спецификации темы (sectionRu) */
+  sectionRu: string;
   difficulty: number;
 }
 
@@ -133,11 +138,11 @@ export function composeDiagnostic(pool: PoolItem[], seed: string): { ids: string
   const used = new Set<string>();
   const ids: string[] = [];
   let shortfall = 0;
-  PROFILE_SECTION_ORDER.forEach((topicId, idx) => {
+  PROFILE_SECTION_ORDER.forEach((section, idx) => {
     const levels = DIAGNOSTIC_PATTERN[idx] ?? [2, 2];
     const shuffled = seededShuffle(
-      pool.filter((p) => p.topicId === topicId),
-      `${seed}:${topicId}`,
+      pool.filter((p) => p.sectionRu === section),
+      `${seed}:${section}`,
     );
     for (const level of levels) {
       const exact = shuffled.find((p) => !used.has(p.id) && p.difficulty === level);

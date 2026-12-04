@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { answerSprintAction } from "@/app/sprint-actions";
 import { MatchingInput } from "@/components/matching-input";
+import { RichText } from "@/components/rich-text";
 import { t, type Lang } from "@/lib/i18n";
 import type { SprintStudentView, SprintTaskView } from "@/lib/sprint";
 import { formatCountdown } from "@/lib/sprint-rules";
@@ -99,7 +100,7 @@ export function SprintRunner({ view, lang }: { view: SprintStudentView; lang: La
               <p className="mt-1 leading-relaxed whitespace-pre-line">{task.stimulus}</p>
             </div>
           )}
-          <h1 className="mt-3 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl">{task.prompt}</h1>
+          <RichText as="h1" html={task.promptHtml} className="mt-3 font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl" />
 
           {task.answered ? (
             <div className="card mt-5 p-4">
@@ -142,7 +143,7 @@ export function SprintRunner({ view, lang }: { view: SprintStudentView; lang: La
                             isSel ? "border-ink bg-sheet ring-1 ring-ink" : "border-rule bg-sheet hover:border-ink-soft"
                           }`}
                         >
-                          {o.text}
+                          <RichText html={o.textHtml} />
                         </button>
                       </li>
                     );
@@ -178,7 +179,7 @@ function Results({ view, lang }: { view: SprintStudentView; lang: Lang }) {
         {view.tasks.map((task) => (
           <li key={task.id} className="card p-4">
             <p className="text-sm text-muted">{t(lang, "sprintTaskOf", { n: task.n, total: view.total })}</p>
-            <p className="mt-1 font-serif text-lg leading-snug">{task.prompt}</p>
+            <RichText as="p" html={task.promptHtml} className="mt-1 font-serif text-lg leading-snug" />
             {task.feedback && (
               <>
                 <p className={`mt-2 font-semibold ${task.feedback.isCorrect ? "text-good" : task.feedback.points > 0 ? "text-pending" : "text-bad"}`}>
@@ -203,7 +204,7 @@ function Results({ view, lang }: { view: SprintStudentView; lang: Lang }) {
                       .map((o) => (
                         <li key={o.id} className={task.feedback!.correctIds.includes(o.id) ? "text-good" : "text-bad"}>
                           {task.feedback!.correctIds.includes(o.id) ? "✓ " : "✗ "}
-                          {o.text}
+                          <RichText html={o.textHtml} />
                         </li>
                       ))}
                   </ul>

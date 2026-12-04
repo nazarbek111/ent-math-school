@@ -20,10 +20,13 @@ import {
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Банк: в каждом разделе по 2 задания каждого уровня (достаточно для паттерна диагностики). */
+/** У каждого раздела одна тема в тесте: topicId = t:<раздел>. */
+const topicOf = (section: string) => `t:${section}`;
+
 function fullPool(): PoolItem[] {
   const out: PoolItem[] = [];
-  for (const topicId of PROFILE_SECTION_ORDER) {
-    for (const difficulty of [1, 1, 2, 2, 3, 3]) out.push({ id: `${topicId}-${out.length}`, topicId, difficulty });
+  for (const section of PROFILE_SECTION_ORDER) {
+    for (const difficulty of [1, 1, 2, 2, 3, 3]) out.push({ id: `${section}-${out.length}`, topicId: topicOf(section), sectionRu: section, difficulty });
   }
   return out;
 }
@@ -96,8 +99,8 @@ describe("диагностика: 20 заданий, 2 на раздел, уро
     expect(shortfall).toBe(0);
     const byId = new Map(pool.map((p) => [p.id, p]));
     const picked = ids.map((id) => byId.get(id)!);
-    for (const topic of PROFILE_SECTION_ORDER) {
-      expect(picked.filter((p) => p.topicId === topic)).toHaveLength(2);
+    for (const section of PROFILE_SECTION_ORDER) {
+      expect(picked.filter((p) => p.sectionRu === section)).toHaveLength(2);
     }
     const levels = [1, 2, 3].map((d) => picked.filter((p) => p.difficulty === d).length);
     expect(levels).toEqual([10, 6, 4]);
@@ -111,7 +114,7 @@ describe("диагностика: 20 заданий, 2 на раздел, уро
   });
 
   it("если нужного уровня в разделе нет — берём любое и считаем нехватку", () => {
-    const pool = fullPool().filter((p) => !(p.topicId === "stereometry" && p.difficulty === 3));
+    const pool = fullPool().filter((p) => !(p.sectionRu === "Стереометрия" && p.difficulty === 3));
     const { ids, shortfall } = composeDiagnostic(pool, "seed-3");
     expect(ids).toHaveLength(DIAGNOSTIC_SIZE);
     expect(shortfall).toBeGreaterThan(0);
@@ -120,7 +123,7 @@ describe("диагностика: 20 заданий, 2 на раздел, уро
 
 describe("задание на день", () => {
   const pool = fullPool();
-  const noAccuracy = Object.fromEntries(PROFILE_SECTION_ORDER.map((t) => [t, null]));
+  const noAccuracy = Object.fromEntries(PROFILE_SECTION_ORDER.map((s) => [topicOf(s), null]));
 
   it("10 заданий, без повторов, только из банка", () => {
     const { ids } = composeDailyTask({ pool, topicAccuracy: noAccuracy, mistakeIds: [], answeredIds: new Set(), seed: "d1" });
@@ -139,13 +142,14 @@ describe("задание на день", () => {
   });
 
   it("слабые темы представлены чаще, чем сильные", () => {
-    const accuracy: Record<string, number | null> = Object.fromEntries(PROFILE_SECTION_ORDER.map((t) => [t, 0.9]));
-    accuracy.equations = 0.1;
-    accuracy.num = 0.2;
+    const accuracy: Record<string, number | null> = Object.fromEntries(PROFILE_SECTION_ORDER.map((s) => [topicOf(s), 0.9]));
+    accuracy[topicOf("Уравнения")] = 0.1;
+    accuracy[topicOf("Числа")] = 0.2;
+    const weakIds = [topicOf("Уравнения"), topicOf("Числа")];
     const { ids, weakTopics } = composeDailyTask({ pool, topicAccuracy: accuracy, mistakeIds: [], answeredIds: new Set(), seed: "d3" });
-    expect(weakTopics).toEqual(expect.arrayContaining(["equations", "num"]));
+    expect(weakTopics).toEqual(expect.arrayContaining(weakIds));
     const byId = new Map(pool.map((p) => [p.id, p.topicId]));
-    const weakHits = ids.filter((id) => ["equations", "num"].includes(byId.get(id)!)).length;
+    const weakHits = ids.filter((id) => weakIds.includes(byId.get(id)!)).length;
     expect(weakHits).toBeGreaterThanOrEqual(4);
   });
 

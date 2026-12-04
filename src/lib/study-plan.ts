@@ -105,11 +105,11 @@ export async function skipDiagnostic(userId: string, now = Date.now()): Promise<
 /** Банк предмета с темой — для составления задания дня и диагностики. Только видимые статусы. */
 async function dailyPool(subjectId: string): Promise<PoolItem[]> {
   const rows = await db
-    .select({ id: questions.id, topicId: questions.topicId, difficulty: questions.difficulty })
+    .select({ id: questions.id, topicId: questions.topicId, sectionRu: topics.sectionRu, difficulty: questions.difficulty })
     .from(questions)
     .innerJoin(topics, eq(questions.topicId, topics.id))
     .where(and(eq(topics.subjectId, subjectId), inArray(questions.status, visibleStatuses())));
-  return rows.map((r) => ({ id: r.id, topicId: r.topicId, difficulty: r.difficulty }));
+  return rows.map((r) => ({ id: r.id, topicId: r.topicId, sectionRu: r.sectionRu, difficulty: r.difficulty }));
 }
 
 export async function todayPlanDay(userId: string, subjectId: string, now = Date.now()) {
@@ -190,11 +190,13 @@ export async function planState(userId: string, subjectId: string, now = Date.no
   const plan = await readPlan(userId, subjectId);
   const today = almatyDateKey(now);
   const progress = await subjectProgress(userId, subjectId);
-  const order = (id: string) => {
-    const i = (PROFILE_SECTION_ORDER as readonly string[]).indexOf(id);
+  const order = (sectionRu: string) => {
+    const i = (PROFILE_SECTION_ORDER as readonly string[]).indexOf(sectionRu);
     return i === -1 ? 100 : i;
   };
-  const sections = [...progress.topics].sort((a, b) => order(a.topicId) - order(b.topicId) || a.nameRu.localeCompare(b.nameRu));
+  const sections = [...progress.topics].sort(
+    (a, b) => order(a.sectionRu) - order(b.sectionRu) || a.sectionRu.localeCompare(b.sectionRu) || a.nameRu.localeCompare(b.nameRu),
+  );
   const diagnostic: PlanState["diagnostic"] =
     subjectId !== PROFILE_SUBJECT ? "none" : plan?.diagnosticDoneAt ? "done" : plan?.diagnosticSkippedAt ? "skipped" : "pending";
   const streak = streakDays(await completedDays(userId, subjectId), today);
@@ -220,13 +222,24 @@ export async function planState(userId: string, subjectId: string, now = Date.no
   };
 }
 
+/** Раздел спецификации по этой попытке */
+export interface SectionResult {
+  sectionRu: string;
+  sectionKz: string;
+  correct: number;
+  total: number;
+  accuracy: number | null;
+  band: Band;
+}
+
 export interface DiagnosticResult {
   finished: boolean;
   /** Прогноз по 20 заданиям: средняя точность по разделам × 50. Грубый: по 2 заданиям на раздел. */
   score: number;
   max: number;
-  /** Все 10 разделов профиля в порядке спецификации; correct и answered — по этой попытке */
-  sections: (TopicForecast & { correct: number })[];
+  /** 10 разделов профиля в порядке спецификации; по этой попытке */
+  sections: SectionResult[];
+  /** 3 самые слабые темы по этой попытке (темы, не разделы) */
   weak: TopicForecast[];
 }
 
@@ -242,36 +255,29 @@ export async function diagnosticResult(userId: string, attemptId: string): Promi
   if (!a.finishedAt) return { finished: false, score: 0, max, sections: [], weak: [] };
 
   const rows = await db
-    .select({ ok: answers.isCorrect, topic: questions.topicId })
+    .select({ ok: answers.isCorrect, topic: questions.topicId, section: topics.sectionRu })
     .from(answers)
     .innerJoin(questions, eq(answers.questionId, questions.id))
+    .innerJoin(topics, eq(questions.topicId, topics.id))
     .where(eq(answers.attemptId, attemptId));
   const topicRows = await db
-    .select({ id: topics.id, nameRu: topics.nameRu, nameKz: topics.nameKz, sectionRu: topics.sectionRu })
+    .select({ id: topics.id, nameRu: topics.nameRu, nameKz: topics.nameKz, sectionRu: topics.sectionRu, sectionKz: topics.sectionKz })
     .from(topics)
     .where(eq(topics.subjectId, PROFILE_SUBJECT));
-  const order = (id: string) => {
-    const i = (PROFILE_SECTION_ORDER as readonly string[]).indexOf(id);
-    return i === -1 ? 100 : i;
+  const stat = (mine: { ok: boolean | null }[]) => {
+    const correct = mine.filter((r) => r.ok).length;
+    const accuracy = mine.length ? correct / mine.length : null;
+    return { correct, total: mine.length, accuracy, band: bandOf(accuracy) };
   };
-  const sections = topicRows
-    .sort((x, y) => order(x.id) - order(y.id))
-    .map((tp) => {
-      const mine = rows.filter((r) => r.topic === tp.id);
-      const correct = mine.filter((r) => r.ok).length;
-      const accuracy = mine.length ? correct / mine.length : null;
-      return {
-        topicId: tp.id,
-        sectionRu: tp.sectionRu,
-        nameRu: tp.nameRu,
-        nameKz: tp.nameKz,
-        accuracy,
-        answered: mine.length,
-        total: mine.length,
-        band: bandOf(accuracy),
-        correct,
-      };
-    });
+
+  const sections: SectionResult[] = PROFILE_SECTION_ORDER.map((sectionRu) => {
+    const sectionKz = topicRows.find((t) => t.sectionRu === sectionRu)?.sectionKz ?? sectionRu;
+    return { sectionRu, sectionKz, ...stat(rows.filter((r) => r.section === sectionRu)) };
+  });
+  const topicLevel: TopicForecast[] = topicRows.map((tp) => {
+    const s = stat(rows.filter((r) => r.topic === tp.id));
+    return { topicId: tp.id, sectionRu: tp.sectionRu, nameRu: tp.nameRu, nameKz: tp.nameKz, accuracy: s.accuracy, answered: s.total, total: s.total, band: s.band };
+  });
   return {
     finished: true,
     score: forecastScore(
@@ -280,6 +286,6 @@ export async function diagnosticResult(userId: string, attemptId: string): Promi
     ),
     max,
     sections,
-    weak: weakestTopics(sections, 3),
+    weak: weakestTopics(topicLevel, 3),
   };
 }

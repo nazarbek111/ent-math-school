@@ -2,6 +2,7 @@
 
 import type { OptionView } from "@/lib/practice";
 import { t, type Lang } from "@/lib/i18n";
+import { RichText } from "./rich-text";
 
 export interface MatchFeedback {
   selectedPairs: Record<string, string>;
@@ -50,7 +51,7 @@ export function MatchingInput({
           <li key={l.id} className={`rounded-xl border-[1.5px] bg-sheet p-3 ${border}`}>
             <p className="font-medium">
               <span className="mr-2 text-muted tabular-nums">{i + 1}.</span>
-              {l.text}
+              <RichText html={l.textHtml} />
             </p>
             <label className="mt-2 block">
               <span className="sr-only">{l.text}</span>

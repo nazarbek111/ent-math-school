@@ -3,8 +3,11 @@ import { and, asc, desc, eq, gt, inArray, isNull, lte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { visibleStatuses } from "@/lib/content-status";
 import { pick, type Lang } from "@/lib/i18n";
+import { mathToHtml } from "@/lib/math";
+import { latexToPlain } from "@/lib/math-plain";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { composeProfileExam, examConfig, type ComposeResult, type PoolItem } from "@/lib/ent-exam-spec";
+import { getLesson } from "@/lib/reference-data";
 import { scoreAnswer, scoreMatching } from "@/lib/scoring";
 import { seededShuffle } from "@/lib/shuffle";
 import { nextReviewState } from "@/lib/srs";
@@ -175,13 +178,15 @@ export async function openAttemptId(
   } else {
     conds.push(isNull(attempts.subjectId)); // review: без предмета
   }
-  const [open] = await db
-    .select({ id: attempts.id })
+  const rows = await db
+    .select({ id: attempts.id, questionIds: attempts.questionIds })
     .from(attempts)
     .where(and(...conds))
     .orderBy(desc(attempts.startedAt))
-    .limit(1);
-  return open?.id ?? null;
+    .limit(20);
+  // Самопроверка урока — тоже mode topic; её состав совпадает с selfCheck урока, в тренировку темы её не открываем
+  const selfCheck = input.mode === "topic" && input.topicId ? JSON.stringify(getLesson(input.topicId)?.selfCheck ?? []) : null;
+  return rows.find((r) => r.questionIds !== selfCheck)?.id ?? null;
 }
 
 /** Записывает попытку с готовым составом. Общая точка для диагностики, задания на день и тренировки по ошибке. */
@@ -300,7 +305,10 @@ export async function createAttempt(
 
 export interface OptionView {
   id: string;
+  /** Простой текст без разметки: для <option> и подписей */
   text: string;
+  /** Готовая HTML-разметка (формулы отрендерены на сервере) */
+  textHtml: string;
 }
 
 export interface FeedbackView {
@@ -312,8 +320,10 @@ export interface FeedbackView {
   /** Только matching: что выбрал ученик и какие пары верные (left id → right id) */
   selectedPairs: Record<string, string>;
   correctPairs: Record<string, string>;
-  explanation: string;
+  explanationHtml: string;
   explanationFallback: boolean;
+  /** Пошаговый разбор (если есть): HTML шага и отметка типичной ошибки */
+  steps: { html: string; mistake: boolean }[];
   source: {
     title: string;
     url: string | null;
@@ -330,9 +340,13 @@ export interface QuestionView {
   topicId: string;
   topicName: string;
   /** Условие группы «по контексту» (таблица, текст); null для обычных заданий */
-  stimulus: string | null;
+  /** HTML: условие группы «по контексту» */
+  stimulusHtml: string | null;
   contextId: string | null;
-  prompt: string;
+  /** SVG-рисунок к условию на нужном языке (разметка из контента) */
+  figureSvg: string | null;
+  /** HTML: текст задания */
+  promptHtml: string;
   promptFallback: boolean;
   options: OptionView[];
   /** Только matching: левая колонка (строки) и перемешанная правая (варианты). Без верных пар. */
@@ -385,6 +399,19 @@ function parseSelected(type: "single" | "multiple" | "matching", raw: string): {
   return { ids: Array.isArray(v) ? (v as string[]) : [], pairs: {} };
 }
 
+/** Разбор из JSON банка → HTML шагов (формулы уже отрендерены). */
+export function parseSteps(json: string | null, lang: Lang): { html: string; mistake: boolean }[] {
+  if (!json) return [];
+  const steps = JSON.parse(json) as { ru: string; kz?: string; mistake?: boolean }[];
+  return steps.map((s) => ({ html: mathToHtml(pick(lang, s.ru, s.kz).text), mistake: s.mistake === true }));
+}
+
+export function parseFigure(json: string | null, lang: Lang): string | null {
+  if (!json) return null;
+  const f = JSON.parse(json) as { ru: string; kz: string };
+  return lang === "kz" ? f.kz || f.ru : f.ru;
+}
+
 function buildFeedback(
   q: typeof questions.$inferSelect,
   opts: (typeof options.$inferSelect)[],
@@ -401,7 +428,8 @@ function buildFeedback(
     selectedPairs: sel.pairs,
     correctPairs: q.type === "matching" ? correctPairsOf(opts) : {},
     correctIds: q.type === "matching" ? [] : opts.filter((o) => o.isCorrect).map((o) => o.id),
-    explanation: expl.text,
+    explanationHtml: mathToHtml(expl.text),
+    steps: parseSteps(q.stepsJson, lang),
     explanationFallback: expl.fallback,
     source: {
       title: q.sourceTitle,
@@ -412,6 +440,45 @@ function buildFeedback(
       status: q.status,
     },
   };
+}
+
+/**
+ * «Проверь себя» в уроке: попытка из 3 задач темы (id из content/lessons.json).
+ * Одна и та же попытка, пока состав задач не меняется; ответы проверяются на сервере, как в практике.
+ */
+export async function getSelfCheckAttempt(userId: string, topicId: string, questionIds: string[]): Promise<string | null> {
+  if (!questionIds.length) return null;
+  const rows = await db
+    .select({ id: questions.id, topicId: questions.topicId, status: questions.status })
+    .from(questions)
+    .where(inArray(questions.id, questionIds));
+  const statuses = visibleStatuses();
+  const ok = questionIds.every((id) => rows.some((r) => r.id === id && r.topicId === topicId && statuses.includes(r.status)));
+  if (!ok) return null;
+
+  const [topic] = await db.select().from(topics).where(eq(topics.id, topicId)).limit(1);
+  if (!topic) return null;
+  const mine = await db
+    .select()
+    .from(attempts)
+    .where(and(eq(attempts.userId, userId), eq(attempts.mode, "topic"), eq(attempts.topicId, topicId)))
+    .orderBy(desc(attempts.startedAt));
+  const same = mine.find((a) => a.questionIds === JSON.stringify(questionIds));
+  if (same) return same.id;
+
+  const id = crypto.randomUUID();
+  await ensureUserRow(userId);
+  await db.insert(attempts).values({
+    id,
+    userId,
+    subjectId: topic.subjectId,
+    topicId,
+    mode: "topic",
+    questionIds: JSON.stringify(questionIds),
+    startedAt: new Date(),
+    deadlineAt: null,
+  });
+  return id;
 }
 
 export async function getAttemptView(attemptId: string, userId: string, lang: Lang): Promise<AttemptView | null> {
@@ -434,18 +501,20 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
     const ans = aRows.find((r) => r.questionId === qid);
     const topic = tRows.find((tp) => tp.id === q.topicId);
     const prompt = pick(lang, q.promptRu, q.promptKz);
-    const stimulus = q.stimulusRu ? pick(lang, q.stimulusRu, q.stimulusKz).text : null;
+    const figureSvg = parseFigure(q.figureJson, lang);
+    const stimulus = q.stimulusRu ? mathToHtml(pick(lang, q.stimulusRu, q.stimulusKz).text) : null;
     // Правые варианты matching перемешиваем; верные пары в представление не попадают
     const isMatching = q.type === "matching";
-    const toView = (o: (typeof opts)[number]) => ({ id: o.id, text: pick(lang, o.textRu, o.textKz).text });
+    const toView = (o: (typeof opts)[number]): OptionView => ({ id: o.id, text: latexToPlain(pick(lang, o.textRu, o.textKz).text), textHtml: mathToHtml(pick(lang, o.textRu, o.textKz).text) });
     views.push({
       id: q.id,
       type: q.type,
       topicId: q.topicId,
       topicName: topic ? (lang === "kz" ? topic.nameKz : topic.nameRu) : "",
-      stimulus,
+      stimulusHtml: stimulus,
+      figureSvg,
       contextId: q.contextId,
-      prompt: prompt.text,
+      promptHtml: mathToHtml(prompt.text),
       promptFallback: prompt.fallback,
       options: isMatching ? [] : seededShuffle(opts, a.id + qid).map(toView),
       left: isMatching ? opts.filter((o) => o.pairRole === "left").map(toView) : [],
