@@ -14,3 +14,6 @@ local.db*
 # Playwright
 test-results/
 playwright-report/
+
+# Сырые материалы опроса учителей: персональные данные, в репозиторий не попадают
+docs/source/teacher-survey-*.pdf

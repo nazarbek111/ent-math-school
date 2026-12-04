@@ -25,6 +25,9 @@ function termById(id: string) {
 export interface TrainerCard {
   termId: string;
   branch: string;
+  /** Лицевая сторона: ситуация, когда нужна формула */
+  situation: string;
+  /** Оборот: название, формула и пример */
   term: string;
   def: string;
   example: string;
@@ -36,6 +39,7 @@ function cardOf(termId: string, lang: Lang): TrainerCard | null {
   return {
     termId: t.id,
     branch: t.branch,
+    situation: pick(lang, t.situationRu, t.situationKz).text,
     term: pick(lang, t.termRu, t.termKz).text,
     def: pick(lang, t.defRu, t.defKz).text,
     example: pick(lang, t.exampleRu, t.exampleKz).text,
@@ -189,7 +193,7 @@ export type QuizAnswerResult = { ok: true; correct: boolean; correctText: string
  * Ответ на вопрос мини-теста. Проверка — на сервере: правильный термин сравнивается с выбранным.
  * Запись защищена от гонки: JSON меняем, только если он не менялся с момента чтения.
  */
-export async function answerQuiz(quizId: string, who: Who, questionIndex: number, optionIndex: number, lang: Lang): Promise<QuizAnswerResult> {
+export async function answerQuiz(quizId: string, who: Who, questionIndex: number, optionIndex: number, lang: Lang, now = Date.now()): Promise<QuizAnswerResult> {
   const [row] = await db
     .select()
     .from(formulaQuizzes)
@@ -212,7 +216,7 @@ export async function answerQuiz(quizId: string, who: Who, questionIndex: number
   if (!saved.length) return { ok: false, error: "already_answered" };
 
   const correct = chosen === item.termId;
-  if (who.registered) await track(who.id, "quiz_answered", { kind: "formula", correct });
+  if (who.registered) await track(who.id, "quiz_answered", { kind: "formula", correct }, now);
   const right = termById(item.termId)!;
   return { ok: true, correct, correctText: pick(lang, right.defRu, right.defKz).text, example: pick(lang, right.exampleRu, right.exampleKz).text };
 }

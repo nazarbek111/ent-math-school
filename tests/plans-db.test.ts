@@ -1,3 +1,4 @@
+import { freshSchemaDb } from "./support/schema-template";
 import { execSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,7 +36,7 @@ const DAY = 24 * 60 * 60 * 1000;
 beforeAll(async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "ent-plans-"));
   process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
-  execSync("npx drizzle-kit push --force", { stdio: "pipe", env: { ...process.env }, cwd: path.resolve(import.meta.dirname, "..") });
+  freshSchemaDb(process.env.DATABASE_URL!.replace(/^file:/, ""));
   const db = (await import("../src/lib/db")).db;
   const schema = (await import("../src/lib/db")).schema;
   m = {

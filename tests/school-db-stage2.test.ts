@@ -1,3 +1,4 @@
+import { freshSchemaDb } from "./support/schema-template";
 import { execSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,11 +29,7 @@ beforeAll(async () => {
   // Отдельная временная база: local.db не трогаем
   const dir = mkdtempSync(path.join(tmpdir(), "ent-school-"));
   process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
-  execSync("npx drizzle-kit push --force", {
-    stdio: "pipe",
-    env: { ...process.env },
-    cwd: path.resolve(import.meta.dirname, ".."),
-  });
+  freshSchemaDb(process.env.DATABASE_URL!.replace(/^file:/, ""));
   const db = (await import("../src/lib/db")).db;
   const schema = (await import("../src/lib/db")).schema;
   m = { school: await import("../src/lib/school"), db, schema };

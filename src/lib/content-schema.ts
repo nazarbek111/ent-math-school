@@ -137,6 +137,9 @@ export const glossarySchema = z
         termKz: z.string(),
         defRu: z.string(),
         defKz: z.string(),
+        /** Ситуация, когда нужна формула: лицевая сторона карточки */
+        situationRu: z.string().min(1),
+        situationKz: z.string().min(1),
         /** Пример применения: число по формуле, проверенное вычислением */
         exampleRu: z.string().min(1),
         exampleKz: z.string().min(1),

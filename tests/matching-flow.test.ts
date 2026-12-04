@@ -1,3 +1,4 @@
+import { freshSchemaDb } from "./support/schema-template";
 import { execSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,7 +24,7 @@ const matchingDef = fixture.questions.find((q: { id: string }) => q.id === "ex-m
 beforeAll(async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "ent-match-"));
   process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
-  execSync("npx drizzle-kit push --force", { stdio: "pipe", env: { ...process.env }, cwd: path.resolve(import.meta.dirname, "..") });
+  freshSchemaDb(process.env.DATABASE_URL!.replace(/^file:/, ""));
   const db = (await import("../src/lib/db")).db;
   const schema = (await import("../src/lib/db")).schema;
   const practice = await import("../src/lib/practice");

@@ -1,3 +1,4 @@
+import { freshSchemaDb } from "./support/schema-template";
 import { execSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,7 +31,7 @@ beforeAll(async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "ent-tg-"));
   process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
   process.env.TELEGRAM_BOT_TOKEN = TOKEN;
-  execSync("npx drizzle-kit push --force", { stdio: "pipe", env: { ...process.env }, cwd: path.resolve(import.meta.dirname, "..") });
+  freshSchemaDb(process.env.DATABASE_URL!.replace(/^file:/, ""));
   const db = (await import("../src/lib/db")).db;
   const schema = (await import("../src/lib/db")).schema;
   m = { tg: await import("../src/lib/telegram"), school: await import("../src/lib/school"), db, schema };

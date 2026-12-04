@@ -1,3 +1,4 @@
+import { freshSchemaDb } from "./support/schema-template";
 import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,7 +19,7 @@ const run = (script: string, args: string[], env: Record<string, string> = {}) =
 describe("резервная копия и восстановление", () => {
   it("копия содержит данные, восстанавливается в другой файл и совпадает", async () => {
     // Настоящая схема приложения и одна запись
-    execSync("npx drizzle-kit push --force", { cwd: ROOT, stdio: "pipe", env: { ...process.env, DATABASE_URL: `file:${dbA}` } });
+    freshSchemaDb(dbA);
     const a = createClient({ url: `file:${dbA}` });
     await a.execute({ sql: "INSERT INTO users (id, created_at, name, role) VALUES ('x1', 1, 'Тест', 'student')", args: [] });
     a.close();

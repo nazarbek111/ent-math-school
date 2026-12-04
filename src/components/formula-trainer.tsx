@@ -71,10 +71,11 @@ export function FormulaTrainer({ cards, lang, limit }: { cards: TrainerCard[]; l
 
       <div className="card mt-3 p-5 sm:p-6">
         <p className="text-sm text-muted">{t(lang, "formulaTrainFace")}</p>
-        <h1 className="mt-2 font-serif text-2xl leading-snug font-semibold">{card.term}</h1>
+        <h1 className="mt-2 font-serif text-2xl leading-snug font-semibold">{card.situation}</h1>
         {flipped ? (
           <>
-            <p className="mt-5 font-serif text-xl leading-relaxed break-words">{card.def}</p>
+            <p className="mt-5 text-sm text-muted">{card.term}</p>
+            <p className="mt-1 font-serif text-xl leading-relaxed break-words">{card.def}</p>
             <p className="mt-4 text-sm text-muted">{t(lang, "formulaTrainExample")}</p>
             <p className="mt-1 leading-relaxed break-words text-ink-soft">{card.example}</p>
           </>

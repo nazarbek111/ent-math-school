@@ -115,6 +115,8 @@ describe("мини-тест «выбери верную формулу»", () =>
     for (const t of formulas.terms) {
       expect(t.exampleRu.length).toBeGreaterThan(0);
       expect(t.exampleKz.length).toBeGreaterThan(0);
+      expect(t.situationRu.length).toBeGreaterThan(0);
+      expect(t.situationKz.length).toBeGreaterThan(0);
     }
   });
 });

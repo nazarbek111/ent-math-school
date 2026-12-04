@@ -504,7 +504,7 @@ const dict = {
   formulaTrainLimit: { ru: "Бесплатно — {n} карточек в день, на сегодня они закончились. С тарифом Pro лимита нет.", kz: "Тегін — күніне {n} карточка, бүгінгісі таусылды. Pro тарифімен шектеу жоқ." },
   formulaTrainLeft: { ru: "Осталось {n} {w}", kz: "Қалған карточкалар: {n}" },
   glossaryLabel: { ru: "Справочник", kz: "Анықтамалық" },
-  formulaTrainFace: { ru: "Название", kz: "Атауы" },
+  formulaTrainFace: { ru: "Ситуация", kz: "Жағдай" },
   formulaTrainShow: { ru: "Показать формулу", kz: "Формуланы көрсету" },
   formulaTrainExample: { ru: "Пример", kz: "Мысал" },
   formulaTrainKnow: { ru: "Знаю", kz: "Білемін" },

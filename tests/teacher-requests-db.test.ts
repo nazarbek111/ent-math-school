@@ -1,3 +1,4 @@
+import { freshSchemaDb } from "./support/schema-template";
 import { execSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,7 +40,7 @@ beforeAll(async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "ent-teacher-"));
   url = `file:${path.join(dir, "test.db")}`;
   process.env.DATABASE_URL = url;
-  execSync("npx drizzle-kit push --force", { stdio: "pipe", env: { ...process.env }, cwd: path.resolve(import.meta.dirname, "..") });
+  freshSchemaDb(process.env.DATABASE_URL!.replace(/^file:/, ""));
   const { db, schema } = await import("../src/lib/db");
   m = {
     trainer: await import("../src/lib/formula-trainer"),
@@ -167,14 +168,14 @@ describe("мини-тест «выбери верную формулу»", () =>
     const right0 = items[0]!.options.indexOf(items[0]!.termId);
     const wrong0 = (right0 + 1) % 4;
 
-    const bad = await m.trainer.answerQuiz(id, who(PRO), 0, wrong0, "ru");
+    const bad = await m.trainer.answerQuiz(id, who(PRO), 0, wrong0, "ru", NOW);
     expect(bad).toMatchObject({ ok: true, correct: false });
     expect(bad.ok && bad.correctText.length > 0).toBe(true);
-    expect(await m.trainer.answerQuiz(id, who(PRO), 0, right0, "ru")).toEqual({ ok: false, error: "already_answered" });
-    expect(await m.trainer.answerQuiz(id, who(PRO), 1, 9, "ru")).toEqual({ ok: false, error: "bad_option" });
+    expect(await m.trainer.answerQuiz(id, who(PRO), 0, right0, "ru", NOW)).toEqual({ ok: false, error: "already_answered" });
+    expect(await m.trainer.answerQuiz(id, who(PRO), 1, 9, "ru", NOW)).toEqual({ ok: false, error: "bad_option" });
 
     const right1 = items[1]!.options.indexOf(items[1]!.termId);
-    expect(await m.trainer.answerQuiz(id, who(PRO), 1, right1, "ru")).toMatchObject({ ok: true, correct: true });
+    expect(await m.trainer.answerQuiz(id, who(PRO), 1, right1, "ru", NOW)).toMatchObject({ ok: true, correct: true });
 
     const after = await m.trainer.quizView(id, who(PRO), "ru");
     expect(after).toMatchObject({ answered: 2, correct: 1 });

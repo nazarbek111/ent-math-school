@@ -105,7 +105,16 @@ export function SprintRunner({ view, lang }: { view: SprintStudentView; lang: La
             <div className="card mt-5 p-4">
               <p className="font-semibold">{t(lang, "sprintAccepted")}</p>
               {index < tasks.length - 1 ? (
-                <button type="button" onClick={() => setIndex((i) => i + 1)} className="btn btn-primary mt-4 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Выбор предыдущего задания не переносим: id вариантов чужие, сервер отклонит ответ
+                    setSelected([]);
+                    setPairs({});
+                    setIndex((i) => i + 1);
+                  }}
+                  className="btn btn-primary mt-4 w-full sm:w-auto"
+                >
                   {t(lang, "sprintNext")}
                 </button>
               ) : (
