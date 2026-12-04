@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
-import { formatDate, formatDateTime, t } from "@/lib/i18n";
+import { formatDate, formatDateTime, t, type DictKey } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { listNotifications, markRemindersRead } from "@/lib/school";
+import { markPaymentDecisionsSeen } from "@/lib/payments";
+
+const PLAN_NAME_KEY: Record<"starter" | "pro" | "vip", DictKey> = { starter: "planStarterName", pro: "planProName", vip: "planVipName" };
 
 /** Центр уведомлений: сообщения куратора, новые домашки, напоминания (дедлайн завтра, эфир через час). */
 export default async function NotificationsPage() {
@@ -12,7 +15,10 @@ export default async function NotificationsPage() {
   if (!me?.registered) redirect("/login");
   const items = await listNotifications(me, lang);
   // Напоминания показаны — дальше они просто лежат в списке, точку в меню они больше не зажигают
-  if (me.role === "student") await markRemindersRead(me.id);
+  if (me.role === "student") {
+    await markRemindersRead(me.id);
+    await markPaymentDecisionsSeen(me.id);
+  }
 
   return (
     <>
@@ -33,6 +39,22 @@ export default async function NotificationsPage() {
                     </Link>
                   </li>
                 );
+              if (n.kind === "payment") {
+                const text =
+                  n.status === "paid"
+                    ? t(lang, "notifPaymentPaid", { plan: t(lang, PLAN_NAME_KEY[n.plan]), date: n.endsAt ? formatDate(n.endsAt, lang) : "" })
+                    : n.status === "rejected"
+                      ? t(lang, "notifPaymentRejected", { reason: n.reason ?? "" })
+                      : t(lang, "notifPaymentRefunded");
+                return (
+                  <li key={`pay-${n.paymentId}`}>
+                    <Link href="/plans" className="card flex items-center justify-between gap-3 p-4 hover:border-ink-soft">
+                      <span className="font-semibold">{text}</span>
+                      <span aria-hidden>›</span>
+                    </Link>
+                  </li>
+                );
+              }
               if (n.kind === "homework")
                 return (
                   <li key={`hw-${n.homeworkId}`}>

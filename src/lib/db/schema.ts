@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, primaryKey, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, primaryKey, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 
 /** Предмет: math */
 export const subjects = sqliteTable("subjects", {
@@ -484,7 +484,8 @@ export const subscriptions = sqliteTable(
     plan: text("plan", { enum: ["starter", "pro", "vip"] }).notNull(),
     startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
     endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
-    source: text("source", { enum: ["manual", "trial"] }).notNull(),
+    /** payment — подтверждённая оплата Kaspi (см. payments) */
+    source: text("source", { enum: ["manual", "trial", "payment"] }).notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [index("subscriptions_user_idx").on(t.userId, t.endsAt)],
@@ -599,4 +600,60 @@ export const sprintAnswers = sqliteTable(
     answeredAt: integer("answered_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.sprintId, t.userId, t.questionId] }), index("sprint_answers_sprint_idx").on(t.sprintId)],
+);
+
+// ---------- оплата Kaspi вручную (запуск) ----------
+
+export const PAYMENT_STATUSES = ["awaiting_receipt", "on_review", "paid", "rejected", "refunded"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+/**
+ * Заказ на оплату тарифа переводом на Kaspi. Номер DP-XXXXXX — в комментарии к переводу, по нему админ находит платёж.
+ * Статусы: awaiting_receipt → on_review (чек загружен) → paid | rejected; paid → refunded (возврат закрывает тариф).
+ * Чек — файл вне public/, имя случайное; путь в receiptPath. Удаляется вместе с аккаунтом.
+ * studentSeenAt — когда ученик увидел решение в центре уведомлений (точка в меню гаснет).
+ */
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    plan: text("plan", { enum: ["starter", "pro", "vip"] }).notNull(),
+    amountKzt: integer("amount_kzt").notNull(),
+    status: text("status", { enum: PAYMENT_STATUSES }).notNull(),
+    consentAt: integer("consent_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    receiptPath: text("receipt_path"),
+    receiptMime: text("receipt_mime"),
+    receiptBytes: integer("receipt_bytes"),
+    receiptAt: integer("receipt_at", { mode: "timestamp_ms" }),
+    /** Причина отклонения — текст для ученика, без персональных данных */
+    rejectReason: text("reject_reason"),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp_ms" }),
+    subscriptionId: text("subscription_id"),
+    refundedAt: integer("refunded_at", { mode: "timestamp_ms" }),
+    studentSeenAt: integer("student_seen_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [uniqueIndex("payments_code_uq").on(t.code), index("payments_user_idx").on(t.userId), index("payments_status_idx").on(t.status, t.createdAt)],
+);
+
+/**
+ * Учёт расходов на ИИ (месячный лимит AI_MONTHLY_BUDGET_KZT). Без текста запроса и без данных ученика.
+ * estimated = 1, если провайдер не вернул usage и токены посчитаны по длине текста.
+ */
+export const aiUsage = sqliteTable(
+  "ai_usage",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    model: text("model").notNull(),
+    promptTokens: integer("prompt_tokens").notNull(),
+    completionTokens: integer("completion_tokens").notNull(),
+    costKzt: real("cost_kzt").notNull(),
+    estimated: integer("estimated", { mode: "boolean" }).notNull().default(false),
+  },
+  (t) => [index("ai_usage_time_idx").on(t.createdAt)],
 );

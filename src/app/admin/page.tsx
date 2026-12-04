@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { adminLogin, adminResolveReport } from "@/app/actions";
-import { disableCuratorAction, grantPlanAction } from "@/app/admin-actions";
+import { approvePaymentAction, disableCuratorAction, grantPlanAction, refundPaymentAction, rejectPaymentAction } from "@/app/admin-actions";
+import { listPaymentsForAdmin } from "@/lib/payments";
+import { formatPriceKzt } from "@/lib/plans";
 import { InviteForm, ResetForm } from "@/components/admin-forms";
 import { listCurators, listInvites } from "@/lib/accounts";
 import { ADMIN_TOKEN_MIN } from "@/lib/env";
@@ -32,7 +34,7 @@ const PLAN_LABEL: Record<string, string> = { starter: "Самостоятель�
 export default async function AdminPage(props: PageProps<"/admin">) {
   const token = process.env.ADMIN_TOKEN;
   if (!token || token.length < ADMIN_TOKEN_MIN) notFound();
-  const { error, plan: planMsg } = await props.searchParams;
+  const { error, plan: planMsg, pay: payMsg } = await props.searchParams;
 
   if (!(await isAdmin())) {
     return (
@@ -196,6 +198,8 @@ export default async function AdminPage(props: PageProps<"/admin">) {
         <SubscriptionsEnding />
       </section>
 
+      <AdminPayments payMsg={typeof payMsg === "string" ? payMsg : undefined} />
+
       <section id="accounts" className="mt-6">
         <h2 className="font-serif text-xl font-semibold">Инвайты кураторов</h2>
         <p className="mt-1 text-sm text-ink-soft">Регистрация куратора возможна только по инвайту. Код одноразовый, действует 7 дней.</p>
@@ -297,12 +301,96 @@ async function SubscriptionsEnding() {
             <li key={`${r.userId}:${r.endsAt.getTime()}`} className="px-4 py-3 text-sm">
               <span className="font-medium">{r.name ?? r.email ?? r.userId}</span>{" "}
               <span className="text-muted">
-                {r.email} · {PLAN_LABEL[r.plan]} · {r.source === "trial" ? "пробная неделя" : "выдан вручную"} · до {formatDateTime(r.endsAt.getTime(), "ru")}
+                {r.email} · {PLAN_LABEL[r.plan]} · {r.source === "trial" ? "пробная неделя" : r.source === "payment" ? "оплата Kaspi" : "выдан вручную"} · до {formatDateTime(r.endsAt.getTime(), "ru")}
               </span>
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+const PAY_MSG: Record<string, string> = {
+  approved: "Оплата подтверждена, тариф включён.",
+  rejected: "Чек отклонён, ученик получил причину.",
+  refunded: "Возврат оформлен, тариф закрыт.",
+  not_found: "Заказ не найден.",
+  state: "Этот заказ уже в другом статусе — обновите страницу.",
+  reason: "Укажите причину отклонения.",
+};
+
+const PAY_STATUS: Record<string, string> = {
+  awaiting_receipt: "ждём чек",
+  on_review: "на проверке",
+  paid: "оплачено",
+  rejected: "отклонено",
+  refunded: "возвращено",
+};
+
+/** Оплаты переводом на Kaspi: очередь на проверку, решения и возврат. Только админ (страница за cookie). */
+async function AdminPayments({ payMsg }: { payMsg?: string }) {
+  // Очередь — отдельным запросом: старые чеки на проверке не должны выпадать из-за большого числа решений
+  const [queue, done] = await Promise.all([listPaymentsForAdmin(["on_review"], 200), listPaymentsForAdmin(["paid", "rejected", "refunded"], 30)]);
+  return (
+    <section id="payments" className="mt-6">
+      <h2 className="font-serif text-xl font-semibold">Оплаты, на проверке: {queue.length}</h2>
+      <p className="mt-1 text-sm text-muted">
+        Подтверждение включает тариф на месяц: с сегодня или с окончания действующего тарифа (продление). Возврат закрывает тариф этой оплаты.
+      </p>
+      {payMsg && PAY_MSG[payMsg] && <p className={`mt-2 text-sm ${payMsg === "approved" || payMsg === "rejected" || payMsg === "refunded" ? "text-good" : "text-bad"}`}>{PAY_MSG[payMsg]}</p>}
+
+      {queue.length === 0 ? (
+        <p className="card mt-3 p-4 text-sm text-muted">Чеков на проверке нет.</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {queue.map((p) => (
+            <li key={p.id} className="card space-y-3 p-4">
+              <p className="font-semibold tabular-nums">
+                {p.code} · {PLAN_LABEL[p.plan]} · {formatPriceKzt(p.amountKzt)}
+              </p>
+              <p className="text-sm text-muted">
+                {p.name ?? "без имени"} · {p.email ?? "без email"} · чек {p.receiptAt ? formatDateTime(p.receiptAt.getTime(), "ru") : ""}
+              </p>
+              <a href={`/api/admin/receipts/${p.id}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline underline-offset-4">
+                Открыть чек
+              </a>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <form action={approvePaymentAction}>
+                  <input type="hidden" name="id" value={p.id} />
+                  <button className="btn btn-primary w-full">Подтвердить</button>
+                </form>
+                <form action={rejectPaymentAction} className="flex gap-2">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input name="reason" required maxLength={200} placeholder="Причина, например: не видно сумму" aria-label="Причина отклонения" className="min-w-0 flex-1 rounded-lg border border-rule bg-paper px-3 py-2 text-sm" />
+                  <button className="btn btn-quiet shrink-0">Отклонить</button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {done.length > 0 && (
+        <>
+          <h3 className="mt-6 font-semibold">Последние решения</h3>
+          <ul className="mt-2 space-y-2">
+            {done.map((p) => (
+              <li key={p.id} className="card flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                <span className="tabular-nums">
+                  {p.code} · {PLAN_LABEL[p.plan]} · {p.name ?? "без имени"} · {PAY_STATUS[p.status]}
+                </span>
+                {p.status === "paid" && (
+                  <form action={refundPaymentAction}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <button className="btn btn-quiet min-h-9 text-sm">Оформить возврат</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }

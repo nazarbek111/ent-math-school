@@ -10,6 +10,7 @@ import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { publicUrl } from "@/lib/mail";
 import { isAdmin } from "@/lib/request-context";
+import { approvePayment, refundPayment, rejectPayment } from "@/lib/payments";
 
 export type InviteState = { code?: string; expiresAt?: string; error?: string } | null;
 export type ResetState = { link?: string; email?: string; error?: string } | null;
@@ -76,4 +77,28 @@ export async function grantPlanAction(formData: FormData) {
   const ok = await grantPlan(user.id, parsed.data.plan as PlanId, parsed.data.endDate);
   revalidatePath("/admin");
   redirect(ok ? "/admin?plan=ok#plans" : "/admin?plan=bad#plans");
+}
+
+/** Подтвердить оплату: тариф включается (или продлевается) автоматически; ученик получает уведомления. */
+export async function approvePaymentAction(formData: FormData) {
+  await requireAdmin();
+  const r = await approvePayment(String(formData.get("id") ?? "").slice(0, 64));
+  revalidatePath("/admin");
+  redirect(`/admin?pay=${r.ok ? "approved" : r.error}#payments`);
+}
+
+/** Отклонить чек с причиной для ученика. */
+export async function rejectPaymentAction(formData: FormData) {
+  await requireAdmin();
+  const r = await rejectPayment(String(formData.get("id") ?? "").slice(0, 64), String(formData.get("reason") ?? ""));
+  revalidatePath("/admin");
+  redirect(`/admin?pay=${r.ok ? "rejected" : r.error}#payments`);
+}
+
+/** Возврат: статус «возвращено», тариф этого платежа закрывается сейчас. */
+export async function refundPaymentAction(formData: FormData) {
+  await requireAdmin();
+  const r = await refundPayment(String(formData.get("id") ?? "").slice(0, 64));
+  revalidatePath("/admin");
+  redirect(`/admin?pay=${r.ok ? "refunded" : r.error}#payments`);
 }

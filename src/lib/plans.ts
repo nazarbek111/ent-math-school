@@ -56,7 +56,7 @@ export interface SubscriptionRow {
   plan: PlanId;
   startsAt: number;
   endsAt: number;
-  source: "manual" | "trial";
+  source: "manual" | "trial" | "payment";
 }
 
 /**

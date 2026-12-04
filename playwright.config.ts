@@ -41,6 +41,9 @@ export default defineConfig({
       ADMIN_TOKEN: "e2e-admin-token-0123456789abcdef",
       CRON_SECRET: "e2e-cron-secret-0123456789abcdef",
       APP_URL: `http://127.0.0.1:${PORT}`,
+      // Оплата переводом: номер и каталог чеков только для e2e (чеки — в test-results, в git не попадают)
+      KASPI_PHONE: "+77011234567",
+      RECEIPTS_DIR: "test-results/e2e-receipts",
     },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

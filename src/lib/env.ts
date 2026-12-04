@@ -37,8 +37,26 @@ const envSchema = z
     TELEGRAM_WEBHOOK_SECRET: z.preprocess(empty, z.string().regex(/^[A-Za-z0-9_-]{16,256}$/, "A-Z, a-z, 0-9, _ и -, 16–256 символов").optional()),
     /** Публичный адрес сайта, для ссылок в письмах и в админке. */
     APP_URL: z.preprocess(empty, z.url("нужен полный URL, например https://ent.example.kz").optional()),
+    /** Номер Kaspi, на который ученик переводит оплату. Без него оплата на сайте выключена. Формат +7XXXXXXXXXX. */
+    KASPI_PHONE: z.preprocess(empty, z.string().regex(/^\+7\d{10}$/, "формат +7XXXXXXXXXX").optional()),
+    /** Каталог чеков (вне public/). По умолчанию ./data/receipts, в Docker — /data/receipts. */
+    RECEIPTS_DIR: optStr,
+    /** Chat id администратора: сюда уходят сообщения об ошибках (нужен TELEGRAM_BOT_TOKEN). */
+    ADMIN_TELEGRAM_CHAT_ID: z.preprocess(empty, z.string().regex(/^-?\d{5,20}$/, "числовой chat id").optional()),
+    /** Месячный лимит расходов на ИИ в тенге. Пусто — без лимита. */
+    AI_MONTHLY_BUDGET_KZT: z.preprocess(empty, z.coerce.number().nonnegative("не меньше 0").optional()),
+    /** Цена 1 млн входных / выходных токенов модели, в тенге. Нужны, если задан лимит: иначе расходы не считаются. */
+    AI_PRICE_INPUT_KZT_PER_MTOK: z.preprocess(empty, z.coerce.number().nonnegative().optional()),
+    AI_PRICE_OUTPUT_KZT_PER_MTOK: z.preprocess(empty, z.coerce.number().nonnegative().optional()),
   })
   .superRefine((e, ctx) => {
+    if (e.AI_MONTHLY_BUDGET_KZT !== undefined && (e.AI_PRICE_INPUT_KZT_PER_MTOK === undefined || e.AI_PRICE_OUTPUT_KZT_PER_MTOK === undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AI_MONTHLY_BUDGET_KZT"],
+        message: "задан лимит — нужны AI_PRICE_INPUT_KZT_PER_MTOK и AI_PRICE_OUTPUT_KZT_PER_MTOK (цены модели)",
+      });
+    }
     if (e.RESEND_API_KEY && !e.RESEND_FROM) {
       ctx.addIssue({ code: "custom", path: ["RESEND_FROM"], message: "обязателен, если задан RESEND_API_KEY" });
     }

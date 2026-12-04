@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getLang, getUserId } from "@/lib/request-context";
 
 const bodySchema = z.object({ questionId: z.string().min(1).max(64) });
-const STATUS = { disabled: 503, not_found: 404, not_answered: 409, upstream: 502, plan_required: 402, unsupported: 400 } as const;
+const STATUS = { disabled: 503, budget: 503, not_found: 404, not_answered: 409, upstream: 502, plan_required: 402, unsupported: 400 } as const;
 
 export async function POST(request: Request, ctx: RouteContext<"/api/attempts/[id]/explain">) {
   const { id } = await ctx.params;

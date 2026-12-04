@@ -16,10 +16,12 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     DATABASE_URL=file:/data/app.db \
+    RECEIPTS_DIR=/data/receipts \
     TRUST_PROXY=1
-# sqlite3 — для резервной копии (scripts/backup.sh), curl — для healthcheck
+# sqlite3 — резервная копия, openssl — шифрование копии, awscli — отправка копии в S3-совместимое хранилище,
+# curl — healthcheck
 RUN apt-get update \
- && apt-get install -y --no-install-recommends sqlite3 curl ca-certificates \
+ && apt-get install -y --no-install-recommends sqlite3 openssl awscli curl ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
@@ -29,7 +31,7 @@ COPY --from=build /app/content ./content
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/package.json /app/package-lock.json /app/drizzle.config.ts /app/tsconfig.json /app/next.config.ts ./
 COPY docker/entrypoint.sh /app/docker/entrypoint.sh
-RUN chmod +x /app/docker/entrypoint.sh /app/scripts/backup.sh /app/scripts/restore.sh \
+RUN chmod +x /app/docker/entrypoint.sh /app/scripts/backup.sh /app/scripts/restore.sh /app/scripts/backup-verify.sh \
  && mkdir -p /data && chown -R node:node /data /app
 USER node
 VOLUME ["/data"]

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { startAttempt } from "@/app/actions";
 import { t, type Lang } from "@/lib/i18n";
 
-type State = { kind: "idle" } | { kind: "loading" } | { kind: "done"; text: string } | { kind: "error"; key: "aiDisabled" | "aiError" | "errorRate" | "planReqAi" };
+type State = { kind: "idle" } | { kind: "loading" } | { kind: "done"; text: string } | { kind: "error"; key: "aiDisabled" | "aiUnavailable" | "aiError" | "errorRate" | "planReqAi" };
 
 /** Под неверным ответом: разбор ошибки ИИ и закрепление темы (10 задач по той же теме). */
 export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId: string; questionId: string; topicId: string; lang: Lang }) {
@@ -21,7 +21,9 @@ export function AiExplain({ attemptId, questionId, topicId, lang }: { attemptId:
       });
       const data = (await res.json()) as { ok?: boolean; text?: string; error?: string };
       if (res.ok && data.text) return setState({ kind: "done", text: data.text });
-      setState({ kind: "error", key: res.status === 402 ? "planReqAi" : res.status === 503 ? "aiDisabled" : res.status === 429 ? "errorRate" : "aiError" });
+      const key =
+        res.status === 402 ? "planReqAi" : data.error === "budget" ? "aiUnavailable" : res.status === 503 ? "aiDisabled" : res.status === 429 ? "errorRate" : "aiError";
+      setState({ kind: "error", key });
     } catch {
       setState({ kind: "error", key: "aiError" });
     }

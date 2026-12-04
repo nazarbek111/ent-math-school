@@ -157,6 +157,6 @@ export async function findUserForPlan(query: string) {
   return u ?? null;
 }
 
-function toRows(rows: { plan: PlanId; startsAt: Date; endsAt: Date; source: "manual" | "trial" }[]): SubscriptionRow[] {
+function toRows(rows: { plan: PlanId; startsAt: Date; endsAt: Date; source: "manual" | "trial" | "payment" }[]): SubscriptionRow[] {
   return rows.map((r) => ({ plan: r.plan, startsAt: r.startsAt.getTime(), endsAt: r.endsAt.getTime(), source: r.source }));
 }

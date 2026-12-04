@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import type { Role } from "@/lib/db/schema";
 import { type DictKey, formatDate, formatDateTime, type Lang, t } from "@/lib/i18n";
 import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
+import { unseenPaymentDecisions } from "@/lib/payments";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
 import { examConfig } from "@/lib/ent-exam-spec";
 import { createAttempt, getSubjects, getTopicsOverview, PROFILE_SUBJECT } from "@/lib/practice";
@@ -449,6 +450,7 @@ export async function unreadFromStudents(curatorId: string): Promise<Map<string,
 /** Уведомления: непрочитанные сообщения, новые домашки и напоминания от cron. attention — требует внимания (точка в меню). */
 export type AppNotification =
   | { kind: "messages"; count: number; href: string; attention: true }
+  | { kind: "payment"; paymentId: string; status: "paid" | "rejected" | "refunded"; plan: "starter" | "pro" | "vip"; endsAt: number | null; reason: string | null; attention: true }
   | { kind: "homework"; homeworkId: string; title: string | null; dueAt: number; attention: true }
   | {
       kind: "reminder";
@@ -469,6 +471,19 @@ export async function listNotifications(me: ChatMe, lang: Lang): Promise<AppNoti
   const unread = await unreadChatCount(me);
   if (unread > 0) out.push({ kind: "messages", count: unread, href: me.role === "curator" ? "/curator" : "/me#chat", attention: true });
   if (me.role !== "student") return out;
+
+  // Решения по оплате, которые ученик ещё не видел (подтверждена, отклонена, возврат)
+  for (const p of await unseenPaymentDecisions(me.id)) {
+    out.push({
+      kind: "payment",
+      paymentId: p.id,
+      status: p.status as "paid" | "rejected" | "refunded",
+      plan: p.plan,
+      endsAt: p.status === "paid" ? await paidUntil(p.subscriptionId) : null,
+      reason: p.rejectReason,
+      attention: true,
+    });
+  }
 
   const hw = await listHomeworkForStudent(me.id, me.curatorId, lang);
   const openHw = new Map(hw.map((h) => [h.id, h]));
@@ -502,6 +517,12 @@ export async function listNotifications(me: ChatMe, lang: Lang): Promise<AppNoti
     });
   }
   return out;
+}
+
+async function paidUntil(subscriptionId: string | null): Promise<number | null> {
+  if (!subscriptionId) return null;
+  const [sub] = await db.select({ endsAt: schema.subscriptions.endsAt }).from(schema.subscriptions).where(eq(schema.subscriptions.id, subscriptionId)).limit(1);
+  return sub ? sub.endsAt.getTime() : null;
 }
 
 /** Открыл центр уведомлений — напоминания прочитаны. */

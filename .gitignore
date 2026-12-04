@@ -9,6 +9,9 @@ next-env.d.ts
 *.tsbuildinfo
 .DS_Store
 local.db*
+
+# Локальные данные: чеки оплаты (персональные данные), резервные копии
+/data/
 *.tgz
 
 # Playwright

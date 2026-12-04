@@ -6,6 +6,7 @@ import { pick, type Lang } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { can } from "@/lib/plans";
 import { getTier } from "@/lib/subscriptions";
+import { aiBudgetAllows, estimateTokens, recordAiUsage } from "@/lib/ai-budget";
 
 const { attempts, answers, questions, options, aiExplanations } = schema;
 
@@ -21,7 +22,7 @@ export function aiEnabled(): boolean {
   return Boolean(process.env.AI_API_KEY && process.env.AI_MODEL);
 }
 
-type ExplainResult = { ok: true; text: string; cached: boolean } | { ok: false; error: "disabled" | "not_found" | "not_answered" | "upstream" | "plan_required" | "unsupported" };
+type ExplainResult = { ok: true; text: string; cached: boolean } | { ok: false; error: "disabled" | "budget" | "not_found" | "not_answered" | "upstream" | "plan_required" | "unsupported" };
 
 export async function explainMistake(attemptId: string, userId: string, questionId: string, lang: Lang): Promise<ExplainResult> {
   // ИИ — платная функция (starter и выше). Проверка в библиотеке, а не только в UI.
@@ -79,6 +80,9 @@ export async function explainMistake(attemptId: string, userId: string, question
     `Короткий разбор из банка задач: ${txt(q.explanationRu, q.explanationKz)}`,
   ].join("\n");
 
+  // Месячный лимит расходов: при исчерпании ИИ временно недоступен, админу сообщение
+  if (!(await aiBudgetAllows())) return { ok: false, error: "budget" };
+
   const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const model = process.env.AI_MODEL!;
   try {
@@ -100,9 +104,14 @@ export async function explainMistake(attemptId: string, userId: string, question
       console.error("AI upstream error", res.status, (await res.text()).slice(0, 300));
       return { ok: false, error: "upstream" };
     }
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
     const text = data.choices?.[0]?.message?.content?.trim();
     if (!text) return { ok: false, error: "upstream" };
+    // Учёт расходов: токены из ответа провайдера, а если их нет — оценка по длине текста
+    const promptTokens = data.usage?.prompt_tokens ?? estimateTokens(system + user);
+    const completionTokens = data.usage?.completion_tokens ?? estimateTokens(text);
+    // Учёт не должен потерять уже готовое объяснение: сбой записи только в лог
+    await recordAiUsage(model, promptTokens, completionTokens, data.usage === undefined).catch(() => console.error("[ai] не записан учёт расходов"));
     await db.insert(aiExplanations).values({ key, text, model, createdAt: new Date() }).onConflictDoNothing();
     await track(userId, "ai_explain_used", { cached: false });
     return { ok: true, text, cached: false };

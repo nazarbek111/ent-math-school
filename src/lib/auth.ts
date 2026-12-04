@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual
 import { promisify } from "node:util";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
+import { deleteReceiptsOf } from "@/lib/payments";
 
 const scrypt = promisify(scryptCb) as (password: string, salt: string, keylen: number) => Promise<Buffer>;
 const { users, sessions, attempts, answers, reviewItems, reports, lessonProgress, notes, homework, homeworkStudents, lives, reminders, telegramLinks, telegramCodes, telegramNotices } = schema;
@@ -123,5 +124,7 @@ export async function deleteUserData(userId: string): Promise<void> {
   await db.delete(schema.events).where(eq(schema.events.userId, userId));
   await db.delete(schema.authTokens).where(eq(schema.authTokens.userId, userId));
   await db.update(schema.invites).set({ usedByUserId: null }).where(eq(schema.invites.usedByUserId, userId));
+  // Чеки оплаты: файлы с диска и строки (до удаления пользователя — иначе каскад потеряет пути)
+  await deleteReceiptsOf(userId);
   await db.delete(users).where(eq(users.id, userId));
 }

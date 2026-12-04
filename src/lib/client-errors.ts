@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { normalizePath } from "@/lib/analytics";
+import { reportClientAlert } from "@/lib/alerts";
 
 /** Ошибки JavaScript из браузера. Без пользователя и без query: только текст, стек и адрес экрана. */
 export const ClientErrorInput = z.object({
@@ -32,4 +33,6 @@ export async function recordClientError(input: z.infer<typeof ClientErrorInput>,
     path: normalizePath(input.path),
     createdAt: new Date(now),
   });
+  // Администратор получает сообщение в Telegram (с дедупликацией); сбой отправки на запись не влияет
+  await reportClientAlert(input.message, input.path).catch(() => undefined);
 }

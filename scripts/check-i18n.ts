@@ -13,6 +13,7 @@ const ROOT = path.resolve(import.meta.dirname, "..", "src");
 const EXEMPT = [
   "components/school-landing.tsx", // витрина: тексты в объекте по языкам
   "app/privacy", // политика: тексты в объекте по языкам
+  "app/terms", // оферта (черновик для юриста): тексты в объекте по языкам
   "app/admin", // админка: только на русском, для автора контента
   "app/admin-actions.ts",
   "components/admin-forms.tsx",
