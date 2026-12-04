@@ -10,6 +10,7 @@ export interface OptionRow {
   sortOrder: number;
   pairRole?: "left" | "right" | null;
   matchOf?: string | null;
+  trap?: "sign" | "odz" | "formula" | "calc" | "condition" | null;
 }
 
 /**
@@ -29,6 +30,7 @@ export function buildOptionRows(q: ContentQuestion, existing: { id: string; sort
       textKz: o.kz ?? null,
       isCorrect: o.correct,
       sortOrder: idx,
+      trap: o.trap ?? null,
     }));
   }
 

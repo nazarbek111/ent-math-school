@@ -6,6 +6,7 @@ import { type DictKey, formatDate, formatDateTime, type Lang, t } from "@/lib/i1
 import { mailEnabled, publicUrl, sendMail } from "@/lib/mail";
 import { unseenPaymentDecisions } from "@/lib/payments";
 import { topicMastery, type TopicMastery } from "@/lib/mastery";
+import { FORECAST_MIN_ANSWERS, forecastAt } from "@/lib/forecast";
 import { examConfig } from "@/lib/ent-exam-spec";
 import { createAttempt, getSubjects, getTopicsOverview, PROFILE_SUBJECT } from "@/lib/practice";
 import { getLesson } from "@/lib/reference-data";
@@ -748,44 +749,14 @@ export async function weeklyRating(curatorId: string, meId: string | null) {
 
 // ---------- прогноз балла ----------
 
-export const FORECAST_MIN_ANSWERS = 20;
+export { FORECAST_MIN_ANSWERS };
 
-/**
- * Грубая оценка балла по одному предмету: профиль из 50, грамотность из 10.
- * Каждая тема весит одинаково; точность — по последнему ответу на каждую задачу.
- * Темы, которые ученик ещё не решал, считаются как 0 — прогноз не завышаем.
- * Учитываются только темы и ответы выбранного предмета.
- */
+/** Прогноз для карточек: форма ответа прежняя, детали по темам — в forecastAt. */
 export async function scoreForecast(userId: string | null, subjectId: string = PROFILE_SUBJECT) {
   const max = examConfig(subjectId).max;
-  if (!userId) return { ready: false as const, answered: 0, need: FORECAST_MIN_ANSWERS, max };
-  const rows = await db
-    .select({ q: answers.questionId, ok: answers.isCorrect, topic: questions.topicId })
-    .from(answers)
-    .innerJoin(questions, eq(answers.questionId, questions.id))
-    .innerJoin(topics, eq(questions.topicId, topics.id))
-    .where(and(eq(answers.userId, userId), eq(topics.subjectId, subjectId)))
-    .orderBy(desc(answers.answeredAt));
-  const last = new Map<string, { ok: boolean; topic: string }>();
-  for (const r of rows) if (!last.has(r.q)) last.set(r.q, { ok: r.ok, topic: r.topic });
-
-  const answered = last.size;
-  if (answered < FORECAST_MIN_ANSWERS) return { ready: false as const, answered, need: FORECAST_MIN_ANSWERS - answered, max };
-
-  const subjectTopics = await db.select({ id: topics.id }).from(topics).where(eq(topics.subjectId, subjectId));
-  const qCount = await db
-    .select({ topic: questions.topicId, n: sql<number>`count(*)` })
-    .from(questions)
-    .innerJoin(topics, eq(questions.topicId, topics.id))
-    .where(eq(topics.subjectId, subjectId))
-    .groupBy(questions.topicId);
-  const acc = subjectTopics.map((tp) => {
-    const res = [...last.values()].filter((v) => v.topic === tp.id).map((v) => v.ok);
-    return topicMastery(Number(qCount.find((q) => q.topic === tp.id)?.n ?? 0), res).accuracy;
-  });
-  const covered = acc.filter((a) => a !== null).length;
-  const score = forecastScore(acc, max);
-  return { ready: true as const, answered, score, covered, topics: subjectTopics.length, max };
+  const f = await forecastAt(userId, subjectId, max);
+  if (!f.ready) return f;
+  return { ready: true as const, answered: f.answered, score: f.score, covered: f.covered, topics: f.topics.length, max: f.max };
 }
 
 // ---------- заявки ----------

@@ -56,6 +56,10 @@ export const questions = sqliteTable(
   (t) => [index("questions_topic_idx").on(t.topicId)],
 );
 
+/** Тип ловушки у неверного варианта: что ученик сделал не так. Для «моих ошибок» и тренировки по типу. */
+export const TRAP_TYPES = ["sign", "odz", "formula", "calc", "condition"] as const;
+export type TrapType = (typeof TRAP_TYPES)[number];
+
 export const options = sqliteTable(
   "options",
   {
@@ -71,6 +75,8 @@ export const options = sqliteTable(
     pairRole: text("pair_role", { enum: ["left", "right"] }),
     /** Для matching у строки left: id правого варианта, который для неё верный */
     matchOf: text("match_of"),
+    /** Только у неверного варианта single/multiple: тип ловушки (черновик, см. docs/ent-format.md) */
+    trap: text("trap", { enum: TRAP_TYPES }),
   },
   (t) => [index("options_question_idx").on(t.questionId)],
 );
@@ -143,7 +149,9 @@ export const attempts = sqliteTable(
       .references(() => users.id),
     subjectId: text("subject_id").references(() => subjects.id),
     topicId: text("topic_id").references(() => topics.id),
-    mode: text("mode", { enum: ["topic", "mixed", "review", "exam"] }).notNull(),
+    mode: text("mode", { enum: ["topic", "mixed", "review", "exam", "diagnostic", "plan", "trap"] }).notNull(),
+    /** Для mode = trap: по какому типу ошибки тренировка */
+    trap: text("trap", { enum: TRAP_TYPES }),
     /** JSON-массив id вопросов в порядке показа */
     questionIds: text("question_ids").notNull(),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
@@ -656,4 +664,78 @@ export const aiUsage = sqliteTable(
     estimated: integer("estimated", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [index("ai_usage_time_idx").on(t.createdAt)],
+);
+
+/**
+ * План до ЕНТ: один на предмет. Дата и цель — то, что ученик ввёл сам.
+ * Диагностика: либо пройдена (diagnosticDoneAt), либо пропущена (diagnosticSkippedAt).
+ */
+export const studyPlans = sqliteTable(
+  "study_plans",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subjectId: text("subject_id")
+      .notNull()
+      .references(() => subjects.id),
+    /** Дата ЕНТ по Алматы, yyyy-mm-dd */
+    examDate: text("exam_date"),
+    targetScore: integer("target_score"),
+    diagnosticDoneAt: integer("diagnostic_done_at", { mode: "timestamp_ms" }),
+    diagnosticSkippedAt: integer("diagnostic_skipped_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.subjectId] })],
+);
+
+/** «Задание на сегодня»: одна попытка plan на день (по Алматы). Выполнено — когда попытка закрыта. */
+export const planDays = sqliteTable(
+  "plan_days",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subjectId: text("subject_id").notNull(),
+    day: text("day").notNull(),
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => attempts.id, { onDelete: "cascade" }),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.subjectId, t.day] }), index("plan_days_user_idx").on(t.userId)],
+);
+
+/** Код привязки Telegram родителя. Выдаёт ученик сам, после галочки согласия. В базе — только SHA-256. */
+export const parentCodes = sqliteTable(
+  "parent_codes",
+  {
+    codeHash: text("code_hash").primaryKey(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lang: text("lang", { enum: ["ru", "kz"] }).notNull(),
+    consentAt: integer("consent_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("parent_codes_student_idx").on(t.studentId)],
+);
+
+/** Чат родителя, привязанный к ученику. Отчёт раз в неделю. Ни ответов, ни переписки здесь нет. */
+export const parentLinks = sqliteTable(
+  "parent_links",
+  {
+    chatId: text("chat_id").primaryKey(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lang: text("lang", { enum: ["ru", "kz"] }).notNull(),
+    consentAt: integer("consent_at", { mode: "timestamp_ms" }).notNull(),
+    linkedAt: integer("linked_at", { mode: "timestamp_ms" }).notNull(),
+    /** Дата (yyyy-mm-dd, Алматы) воскресенья, за которое отчёт уже ушёл: один отчёт в неделю */
+    lastReportDay: text("last_report_day"),
+  },
+  (t) => [index("parent_links_student_idx").on(t.studentId)],
 );

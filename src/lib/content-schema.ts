@@ -3,11 +3,17 @@ import { z } from "zod";
 const i18n = z.object({ ru: z.string().min(1), kz: z.string().min(1).optional() });
 const id = z.string().regex(/^[a-z0-9-]+$/, "только a-z, 0-9 и дефис");
 
-export const optionSchema = z.object({
-  ru: z.string().min(1),
-  kz: z.string().min(1).optional(),
-  correct: z.boolean().default(false),
-});
+export const TRAP_VALUES = ["sign", "odz", "formula", "calc", "condition"] as const;
+
+export const optionSchema = z
+  .object({
+    ru: z.string().min(1),
+    kz: z.string().min(1).optional(),
+    correct: z.boolean().default(false),
+    /** Тип ловушки неверного варианта: знак, ОДЗ, формула, вычисление, условие. У верного не ставится. */
+    trap: z.enum(TRAP_VALUES).optional(),
+  })
+  .refine((o) => !(o.correct && o.trap), { message: "у верного варианта не бывает ловушки" });
 
 export const questionSchema = z
   .object({
