@@ -22,15 +22,20 @@ function fmt(ms: number) {
   return `${m}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang: Lang; serverNow: number }) {
+/**
+ * Пачка ответов: пробник (с таймером) и входной тест (без таймера). Верность здесь не показывается никогда.
+ * doneHref — куда перейти после сдачи.
+ */
+export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptView; lang: Lang; serverNow: number; doneHref: string }) {
   const router = useRouter();
   const qs = view.questions;
-  const deadline = view.deadlineAt!;
+  const deadline = view.deadlineAt;
   // Черновик с сервера: переживает закрытие браузера; проверки здесь нет
   const [answers, setAnswers] = useState<Answers>(view.drafts);
   const [flags, setFlags] = useState<Set<string>>(new Set());
   const [index, setIndex] = useState(0);
-  const [left, setLeft] = useState(deadline - serverNow);
+  // Без дедлайна (входной тест) времени «нет»: Infinity не даёт ни таймера, ни автосдачи
+  const [left, setLeft] = useState(deadline !== null ? deadline - serverNow : Infinity);
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,16 +83,17 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
       });
       if (!res.ok && res.status !== 409) throw new Error(String(res.status));
       const data = (await res.json().catch(() => ({}))) as { late?: boolean };
-      router.replace(`/result/${view.id}${data.late ? "?late=1" : ""}`);
+      router.replace(data.late ? `${doneHref}?late=1` : doneHref);
     } catch {
       sentRef.current = false;
       setSending(false);
       setError(t(lang, "errorGeneric"));
     }
-  }, [lang, router, view.id]);
+  }, [lang, router, view.id, doneHref]);
 
   // Таймер: считаем от серверного времени, чтобы не зависеть от часов телефона
   useEffect(() => {
+    if (deadline === null) return;
     const offset = serverNow - Date.now();
     const tick = () => {
       const ms = deadline - (Date.now() + offset);
@@ -131,15 +137,19 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
     <div className="pb-32 sm:pb-8">
       {/* Липкая панель: таймер и счётчик */}
       <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-rule bg-paper/95 px-4 py-2.5 backdrop-blur">
-        <span
-          className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold tabular-nums ${low ? "bg-bad-tint text-bad" : "bg-sheet text-ink"}`}
-          role="timer"
-          aria-live={low ? "polite" : "off"}
-        >
-          <IconTimer className="h-[18px] w-[18px]" />
-          {fmt(left)}
-        </span>
-        <span className="text-sm text-muted">
+        {deadline !== null ? (
+          <span
+            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold tabular-nums ${low ? "bg-bad-tint text-bad" : "bg-sheet text-ink"}`}
+            role="timer"
+            aria-live={low ? "polite" : "off"}
+          >
+            <IconTimer className="h-[18px] w-[18px]" />
+            {fmt(left)}
+          </span>
+        ) : (
+          <span className="text-sm font-semibold text-ink-soft">{t(lang, "planDiagTitle")}</span>
+        )}
+        <span className="ml-auto text-sm text-muted">
           {answeredCount}/{qs.length}
         </span>
       </div>
@@ -270,7 +280,7 @@ export function ExamRunner({ view, lang, serverNow }: { view: AttemptView; lang:
             disabled={sending}
             onClick={() => (answeredCount < qs.length ? setConfirming(true) : submit())}
           >
-            {t(lang, "examFinish")}
+            {t(lang, view.mode === "diagnostic" ? "planDiagFinish" : "examFinish")}
           </button>
         </div>
       </div>

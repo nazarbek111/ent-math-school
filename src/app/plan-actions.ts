@@ -45,7 +45,7 @@ export async function beginDiagnosticAction() {
   const id = await startDiagnostic(userId);
   if (!id) redirect(planUrl(PROFILE_SUBJECT, "&error=diagnostic"));
   fresh();
-  redirect(`/practice/${id}`);
+  redirect(`/plan/diagnostic/${id}`);
 }
 
 export async function skipDiagnosticAction() {

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Header } from "@/components/header";
 import { Quiz } from "@/components/quiz";
 import { getAttemptView } from "@/lib/practice";
@@ -10,6 +10,8 @@ export default async function PracticePage(props: PageProps<"/practice/[id]">) {
   const userId = await getUserId();
   const view = userId ? await getAttemptView(id, userId, lang) : null;
   if (!view) notFound();
+  // Входной тест сдаётся на своей странице (пачкой), здесь его не показываем
+  if (view.mode === "diagnostic") redirect(`/plan/diagnostic/${id}`);
 
   const back = view.subjectId ? `/s/${view.subjectId}` : "/";
   return (

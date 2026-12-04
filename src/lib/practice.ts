@@ -460,7 +460,7 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
   }
 
   // Черновики пробника восстанавливаем, пока пробник не сдан: они нигде не проверяются
-  const draftRows = a.mode === "exam" && !a.finishedAt ? await db.select().from(examDrafts).where(eq(examDrafts.attemptId, a.id)) : [];
+  const draftRows = isBatchMode(a.mode) && !a.finishedAt ? await db.select().from(examDrafts).where(eq(examDrafts.attemptId, a.id)) : [];
   const drafts = Object.fromEntries(draftRows.map((d) => [d.questionId, JSON.parse(d.selected) as string[] | Record<string, string>]));
 
   return {
@@ -478,6 +478,14 @@ export async function getAttemptView(attemptId: string, userId: string, lang: La
 }
 
 // ---------- ответ ----------
+
+/**
+ * Пробник и входной тест сдаются пачкой: ответы не проверяются по одному, верность видна только после сдачи.
+ * Иначе пробник превращается в тренировку, а входной тест подсказывает ответы.
+ */
+export function isBatchMode(mode: AttemptMode): boolean {
+  return mode === "exam" || mode === "diagnostic";
+}
 
 type AnswerError = "not_found" | "not_in_attempt" | "already_answered" | "bad_options" | "exam_mode" | "not_exam" | "finished" | "daily_limit";
 
@@ -589,7 +597,7 @@ export async function submitAnswer(
   const a = await loadAttempt(attemptId, userId);
   if (!a) return { ok: false, error: "not_found" };
   // В пробнике ответы не проверяются по одному — иначе это не пробник
-  if (a.mode === "exam") return { ok: false, error: "exam_mode" };
+  if (isBatchMode(a.mode)) return { ok: false, error: "exam_mode" };
 
   const now = new Date();
   // Бесплатный уровень: лимит задач в день (по Алматы). Проверка здесь, а не в UI.
@@ -646,7 +654,7 @@ export async function saveExamDraft(
 ): Promise<{ ok: true } | { ok: false; error: AnswerError }> {
   const a = await loadAttempt(attemptId, userId);
   if (!a) return { ok: false, error: "not_found" };
-  if (a.mode !== "exam") return { ok: false, error: "not_exam" };
+  if (!isBatchMode(a.mode)) return { ok: false, error: "not_exam" };
   if (a.finishedAt) return { ok: false, error: "finished" };
   const now = new Date();
   if (a.deadlineAt && now.getTime() > a.deadlineAt.getTime() + EXAM_GRACE_MS) return { ok: false, error: "finished" };
@@ -688,7 +696,7 @@ export async function finishExam(
 ): Promise<{ ok: true; late: boolean } | { ok: false; error: AnswerError }> {
   const a = await loadAttempt(attemptId, userId);
   if (!a) return { ok: false, error: "not_found" };
-  if (a.mode !== "exam") return { ok: false, error: "not_exam" };
+  if (!isBatchMode(a.mode)) return { ok: false, error: "not_exam" };
   if (a.finishedAt) return { ok: false, error: "finished" };
   // Начатый пробник сдаётся, даже если тариф закончился в процессе: доступ проверен при старте (createAttempt).
 
@@ -712,7 +720,8 @@ export async function finishExam(
     .where(and(eq(attempts.id, a.id), isNull(attempts.finishedAt)));
   // Черновики больше не нужны: итог уже в answers
   await db.delete(examDrafts).where(eq(examDrafts.attemptId, a.id));
-  await track(userId, "exam_finished");
+  if (a.mode === "exam") await track(userId, "exam_finished");
+  else await onPlanAttemptFinished(a.mode, a.id, userId, a.subjectId, now);
   return { ok: true, late };
 }
 

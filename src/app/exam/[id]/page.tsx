@@ -17,7 +17,7 @@ export default async function ExamPage(props: PageProps<"/exam/[id]">) {
       <Header lang={lang} back="/exam" path={`/exam/${id}`} />
       <main className="mx-auto max-w-3xl px-4">
         {/* serverNow — чтобы таймер не зависел от неправильных часов на телефоне */}
-        <ExamRunner view={view} lang={lang} serverNow={Date.now()} />
+        <ExamRunner view={view} lang={lang} serverNow={Date.now()} doneHref={`/result/${id}`} />
       </main>
     </>
   );

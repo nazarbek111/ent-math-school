@@ -106,6 +106,17 @@ async function answerAll(attemptId: string, userId: string, pick: (index: number
   return results;
 }
 
+/** Диагностика сдаётся пачкой, как пробник: ответы не проверяются по одному. */
+async function submitDiagnostic(attemptId: string, userId: string, pick: (index: number) => "a" | "b" = (i) => (i % 2 === 0 ? "a" : "b")) {
+  const [a] = await m.db.select().from(m.schema.attempts).where(eq(m.schema.attempts.id, attemptId)).limit(1);
+  const ids = JSON.parse(a.questionIds) as string[];
+  return m.practice.finishExam(
+    attemptId,
+    userId,
+    ids.map((qid, i) => ({ questionId: qid, answer: { optionIds: [`${qid}-${pick(i)}`] } })),
+  );
+}
+
 describe("диагностика", () => {
   it("20 заданий по 2 на раздел; пройденная диагностика не открывается снова", async () => {
     const id = await m.plan.startDiagnostic(FREE);
@@ -117,9 +128,19 @@ describe("диагностика", () => {
     // Открытую не создаём второй раз
     expect(await m.plan.startDiagnostic(FREE)).toBe(id);
 
-    const results = await answerAll(id!, FREE);
-    // Диагностика не входит в дневной лимит бесплатного уровня: все 20 ответов приняты
-    expect(results.every((r) => r.ok)).toBe(true);
+    // До сдачи верность не раскрывается: ни одного feedback, таймера нет
+    const before = await m.practice.getAttemptView(id!, FREE, "ru");
+    expect(before?.deadlineAt).toBeNull();
+    expect(before?.questions.every((q) => q.feedback === null)).toBe(true);
+
+    // Поштучно диагностика не принимает: верность не раскрывается до сдачи
+    const [dq] = await m.db.select().from(m.schema.attempts).where(eq(m.schema.attempts.id, id!)).limit(1);
+    const firstQ = (JSON.parse(dq.questionIds) as string[])[0];
+    expect(await m.practice.submitAnswer(id!, FREE, firstQ, { optionIds: [`${firstQ}-a`] }, "ru")).toMatchObject({ ok: false, error: "exam_mode" });
+    // Сдача пачкой; дневной лимит бесплатного уровня диагностика не тратит
+    expect((await submitDiagnostic(id!, FREE)).ok).toBe(true);
+    const after = await m.practice.getAttemptView(id!, FREE, "ru");
+    expect(after?.questions.every((q) => q.feedback !== null)).toBe(true);
 
     const plan = await m.plan.readPlan(FREE, "math");
     expect(plan?.diagnosticDoneAt).not.toBeNull();

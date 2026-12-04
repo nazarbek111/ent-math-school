@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ExamRunner } from "@/components/exam-runner";
 import { Header } from "@/components/header";
+import { ReportButton } from "@/components/report-button";
 import { P_POINTS, plural, t, type DictKey, type Lang } from "@/lib/i18n";
+import { getAttemptView, type QuestionView } from "@/lib/practice";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { diagnosticResult } from "@/lib/study-plan";
 
@@ -17,72 +20,121 @@ function bandLabel(band: keyof typeof BAND_STYLE, lang: Lang): string {
   return t(lang, key);
 }
 
-export default async function DiagnosticResultPage(props: PageProps<"/plan/diagnostic/[id]">) {
+/** Ответ ученика и верный ответ текстом. Для соответствия — пары «левая → правая». */
+function answerText(q: QuestionView, ids: string[], pairs: Record<string, string>, lang: Lang): string {
+  const pairList = Object.entries(pairs);
+  if (q.type === "matching") {
+    if (!pairList.length) return t(lang, "noAnswer");
+    return pairList
+      .map(([l, r]) => `${q.left.find((o) => o.id === l)?.text ?? ""} → ${q.right.find((o) => o.id === r)?.text ?? ""}`)
+      .join("; ");
+  }
+  if (!ids.length) return t(lang, "noAnswer");
+  return q.options.filter((o) => ids.includes(o.id)).map((o) => o.text).join("; ");
+}
+
+export default async function DiagnosticPage(props: PageProps<"/plan/diagnostic/[id]">) {
   const { id } = await props.params;
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/login?next=plan");
+  const view = await getAttemptView(id, me.id, lang);
+  if (!view || view.mode !== "diagnostic") notFound();
+
+  // Пока тест идёт — только вопросы: ни верно/неверно, ни разборов (как у пробника)
+  if (!view.finished) {
+    return (
+      <>
+        <Header lang={lang} back="/plan" path={`/plan/diagnostic/${id}`} />
+        <main className="mx-auto max-w-3xl px-4">
+          <ExamRunner view={view} lang={lang} serverNow={Date.now()} doneHref={`/plan/diagnostic/${id}`} />
+        </main>
+      </>
+    );
+  }
+
   const res = await diagnosticResult(me.id, id);
-  if (!res) notFound();
+  if (!res || !res.finished) notFound();
 
   return (
     <>
       <Header lang={lang} back="/plan" path={`/plan/diagnostic/${id}`} />
       <main className="mx-auto max-w-2xl px-4 pb-24">
         <h1 className="mt-6 font-serif text-2xl font-medium">{t(lang, "planDiagResultTitle")}</h1>
-        {!res.finished ? (
-          <>
-            <p className="mt-3 text-sm text-muted">{t(lang, "planDiagUnfinished")}</p>
-            <Link href="/plan" className="mt-4 inline-block underline underline-offset-4">
-              {t(lang, "planNav")}
-            </Link>
-          </>
-        ) : (
-          <>
-            <section className="card mt-6 p-5">
-              <p className="text-3xl font-semibold tabular-nums">
-                {res.score} <span className="text-base font-normal text-muted">/ {res.max} {plural(lang, res.max, P_POINTS)}</span>
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{t(lang, "planDiagResultText", { score: res.score, max: res.max })}</p>
-            </section>
+        <section className="card mt-6 p-5">
+          <p className="text-3xl font-semibold tabular-nums">
+            {res.score} <span className="text-base font-normal text-muted">/ {res.max} {plural(lang, res.max, P_POINTS)}</span>
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t(lang, "planDiagResultText", { score: res.score, max: res.max })}</p>
+        </section>
 
-            <section className="card mt-6 p-5" aria-labelledby="map-title">
-              <h2 id="map-title" className="font-serif text-lg font-medium">{t(lang, "planSectionsTitle")}</h2>
-              <ul className="mt-3 divide-y divide-rule">
-                {res.sections.map((s) => (
-                  <li key={s.topicId} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <span className="min-w-0 truncate">{lang === "kz" ? s.nameKz : s.nameRu}</span>
-                    <span className="flex shrink-0 items-center gap-2 tabular-nums text-muted">
-                      <span>
-                        {s.correct}/{s.total}
-                      </span>
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${BAND_STYLE[s.band]}`}>{bandLabel(s.band, lang)}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <section className="card mt-6 p-5" aria-labelledby="map-title">
+          <h2 id="map-title" className="font-serif text-lg font-medium">{t(lang, "planSectionsTitle")}</h2>
+          <ul className="mt-3 divide-y divide-rule">
+            {res.sections.map((s) => (
+              <li key={s.topicId} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="min-w-0 truncate">{lang === "kz" ? s.nameKz : s.nameRu}</span>
+                <span className="flex shrink-0 items-center gap-2 tabular-nums text-muted">
+                  <span>
+                    {s.correct}/{s.total}
+                  </span>
+                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${BAND_STYLE[s.band]}`}>{bandLabel(s.band, lang)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-            <section className="card mt-6 p-5" aria-labelledby="weak-title">
-              <h2 id="weak-title" className="font-serif text-lg font-medium">{t(lang, "planWeakTitle")}</h2>
-              {res.weak.length ? (
-                <ul className="mt-3 space-y-2">
-                  {res.weak.map((w) => (
-                    <li key={w.topicId} className="text-sm">
-                      {lang === "kz" ? w.nameKz : w.nameRu}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-muted">{t(lang, "planWeakEmpty")}</p>
-              )}
-            </section>
+        <section className="card mt-6 p-5" aria-labelledby="weak-title">
+          <h2 id="weak-title" className="font-serif text-lg font-medium">{t(lang, "planWeakTitle")}</h2>
+          {res.weak.length ? (
+            <ul className="mt-3 space-y-2">
+              {res.weak.map((w) => (
+                <li key={w.topicId} className="text-sm">
+                  {lang === "kz" ? w.nameKz : w.nameRu}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">{t(lang, "planWeakEmpty")}</p>
+          )}
+        </section>
 
-            <Link href="/plan" className="btn btn-primary mt-6 w-full">
-              {t(lang, "planNav")}
-            </Link>
-          </>
-        )}
+        <section className="mt-8" aria-labelledby="review-title">
+          <h2 id="review-title" className="font-serif text-xl font-semibold">{t(lang, "planDiagReviewTitle")}</h2>
+          <ol className="mt-3 space-y-3">
+            {view.questions.map((q, i) => {
+              const fb = q.feedback;
+              if (!fb) return null;
+              return (
+                <li key={q.id} className="card p-4">
+                  <div className="text-sm text-muted">{i + 1}. {q.topicName}</div>
+                  <div className="mt-1 font-serif font-medium">{q.prompt}</div>
+                  <div className={`mt-2 text-sm font-semibold ${fb.isCorrect ? "text-good" : "text-bad"}`}>
+                    {t(lang, fb.isCorrect ? "correct" : "wrong")}
+                  </div>
+                  <div className="mt-1 text-sm">
+                    <span className="text-muted">{t(lang, "yourAnswer")}: </span>
+                    <span>{answerText(q, fb.selectedIds, fb.selectedPairs, lang)}</span>
+                  </div>
+                  {!fb.isCorrect && (
+                    <div className="text-sm">
+                      <span className="text-muted">{t(lang, "rightAnswer")}: </span>
+                      <span className="font-medium text-good">{answerText(q, fb.correctIds, fb.correctPairs, lang)}</span>
+                    </div>
+                  )}
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{fb.explanation}</p>
+                  {fb.source.legalRef && <p className="mt-2 text-sm font-medium text-law">{fb.source.legalRef}</p>}
+                  <ReportButton questionId={q.id} lang={lang} />
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <Link href="/plan" className="btn btn-primary mt-8 w-full">
+          {t(lang, "planNav")}
+        </Link>
       </main>
     </>
   );

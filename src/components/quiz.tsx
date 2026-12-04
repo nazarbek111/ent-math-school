@@ -78,7 +78,7 @@ export function Quiz({ view, lang }: { view: AttemptView; lang: Lang }) {
   }
 
   // Куда после последнего ответа: итог диагностики, план дня или обычный результат
-  const finishHref = view.mode === "diagnostic" ? `/plan/diagnostic/${view.id}` : view.mode === "plan" ? "/plan?done=1" : `/result/${view.id}`;
+  const finishHref = view.mode === "plan" ? "/plan?done=1" : `/result/${view.id}`;
   const verdict = fb ? (fb.isCorrect ? "correct" : fb.points > 0 ? "partly" : "wrong") : null;
 
   return (

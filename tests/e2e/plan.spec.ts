@@ -33,27 +33,36 @@ test.describe("план до ЕНТ: регистрация → диагност
     await page.goto("/plan");
     await expect(page.getByRole("heading", { name: "План до ЕНТ", level: 1 })).toBeVisible();
     await page.getByRole("button", { name: "Пройти тест" }).click();
-    await expect(page).toHaveURL(/\/practice\//);
-    const diagUrl = page.url();
-    const diagId = attemptIdOf(diagUrl, "/practice/");
+    await expect(page).toHaveURL(/\/plan\/diagnostic\//);
+    const diagId = attemptIdOf(page.url(), "/plan/diagnostic/");
     expect(await attemptQuestions(diagId)).toHaveLength(20);
 
-    // Первые 10 — верно, следующие 10 — с неверным вариантом (кроме соответствия): итог будет с разбросом
+    // Ответы выбираем как в интерфейсе (черновики): первые 10 верно, остальные — с неверным вариантом (кроме соответствия)
     const qs = await attemptQuestions(diagId);
     for (const [i, q] of qs.entries()) {
-      if (i < 10 || q.type === "matching") {
-        const body = q.type === "matching" ? { pairs: await correctPairs(q.id) } : { optionIds: await correctOptionIds(q.id) };
-        expect((await page.request.post(`/api/attempts/${diagId}/answer`, { data: { questionId: q.id, ...body } })).status()).toBe(200);
-      } else {
-        const wrong = (await wrongOptionIds(q.id)).slice(0, 1);
-        expect((await page.request.post(`/api/attempts/${diagId}/answer`, { data: { questionId: q.id, optionIds: wrong } })).status()).toBe(200);
-      }
+      const wrong = i >= 10 && q.type !== "matching";
+      const body =
+        q.type === "matching"
+          ? { pairs: await correctPairs(q.id) }
+          : { optionIds: wrong ? (await wrongOptionIds(q.id)).slice(0, 1) : await correctOptionIds(q.id) };
+      expect((await page.request.post(`/api/attempts/${diagId}/draft`, { data: { questionId: q.id, ...body } })).status()).toBe(200);
     }
 
+    // Пока тест идёт: ни верно/неверно, ни «Проверить» — как у пробника
     await page.goto(`/plan/diagnostic/${diagId}`);
+    await expect(page.getByRole("button", { name: "Завершить тест" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Проверить" })).toHaveCount(0);
+    await expect(page.getByText(/^(Верно|Неверно)$/)).toHaveCount(0);
+
+    // Сдача: все 20 отвечены — сразу итог
+    await page.getByRole("button", { name: "Завершить тест" }).click();
+    await expect(page).toHaveURL(new RegExp(`/plan/diagnostic/${diagId}$`));
     await expect(page.getByRole("heading", { name: "Итог входного теста" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Карта разделов" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "3 слабые темы" })).toBeVisible();
+    // Разбор всех 20 заданий, верность видна только теперь
+    await expect(page.getByRole("heading", { name: "Разбор заданий" })).toBeVisible();
+    await expect(page.getByText(/^(Верно|Неверно)$/)).toHaveCount(20);
 
     // План: дата ЕНТ и цель (границы цели проверяют юнит-тесты; поле с max блокирует отправку в браузере)
     await page.goto("/plan");
