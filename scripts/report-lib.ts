@@ -40,6 +40,8 @@ export interface PilotReport {
 export interface FeatureStats {
   formulaCards: { reviews: number; users: number; known: Share };
   quizzes: { kind: "formula" | "sprint"; started: number; answered: number; correct: number }[];
+  /** План до ЕНТ: событие и число людей. Родитель — по числу привязок (без данных о нём). */
+  plan: { diagnosticDone: { events: number; users: number }; planDayDone: { events: number; users: number }; parentLinked: { events: number; users: number } };
 }
 
 type Row = Record<string, unknown>;
@@ -178,7 +180,21 @@ async function featureStats(client: Client, period: number[]): Promise<FeatureSt
     args: period,
   })).rows as Row[];
   const kinds = ["formula", "sprint"] as const;
+  const planRows = (await client.execute({
+    sql: `SELECT name, count(*) AS n, count(DISTINCT user_id) AS u FROM events
+          WHERE name IN ('diagnostic_done', 'plan_day_done', 'parent_linked') AND created_at > ? AND created_at <= ? GROUP BY name`,
+    args: period,
+  })).rows as Row[];
+  const planOf = (name: string) => {
+    const r = planRows.find((x) => x.name === name);
+    return { events: Number(r?.n ?? 0), users: Number(r?.u ?? 0) };
+  };
   return {
+    plan: {
+      diagnosticDone: planOf("diagnostic_done"),
+      planDayDone: planOf("plan_day_done"),
+      parentLinked: planOf("parent_linked"),
+    },
     formulaCards: {
       reviews: Number(card?.n ?? 0),
       users: Number(card?.u ?? 0),
@@ -249,6 +265,12 @@ export function formatReport(r: PilotReport): string {
         q.kind === "formula" ? "Мини-тест формул: начато" : "Пятиминутка: начато",
         `${q.started} (ответов ${q.answered}, верных ${shareText(q.correct, q.answered)})`,
       ]),
+    ]),
+    "",
+    table("План до ЕНТ (только счётчики)", ["Показатель", "Событий", "Людей"], [
+      ["Диагностика пройдена", r.features.plan.diagnosticDone.events, r.features.plan.diagnosticDone.users],
+      ["Задание дня выполнено", r.features.plan.planDayDone.events, r.features.plan.planDayDone.users],
+      ["Родитель подключён", r.features.plan.parentLinked.events, r.features.plan.parentLinked.users],
     ]),
   ].join("\n");
 }
