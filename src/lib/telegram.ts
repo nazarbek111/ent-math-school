@@ -4,6 +4,8 @@ import { db, schema } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { t, type Lang } from "@/lib/i18n";
 import { hashToken, newToken, TELEGRAM_CODE_TTL_MS } from "@/lib/secrets";
+import { buildWeeklyReport, consumeParentCode, dueParentLinks, formatWeeklyReport, isReportDay, markParentReported, removeParentChat } from "@/lib/parent-report";
+import { almatyDateKey } from "@/lib/plan-rules";
 
 const { users, telegramLinks, telegramCodes, telegramState } = schema;
 
@@ -106,9 +108,10 @@ export async function unlinkUser(userId: string) {
   await db.delete(telegramLinks).where(eq(telegramLinks.userId, userId));
 }
 
-/** Отвязка по чату: команда /stop или бот заблокирован. */
+/** Отвязка по чату: команда /stop или бот заблокирован. Касается и ученика, и родителя. */
 export async function unlinkChat(chatId: string) {
   await db.delete(telegramLinks).where(eq(telegramLinks.chatId, chatId));
+  await removeParentChat(chatId);
 }
 
 export async function linkFor(userId: string) {
@@ -132,6 +135,12 @@ export async function handleUpdate(update: unknown): Promise<void> {
   if (!m) return;
   if (!m[1]) {
     await sendToChat(chatId, `${t("kz", "tgHelp")}\n\n${t("ru", "tgHelp")}`);
+    return;
+  }
+  // Сначала код родителя (отчёты); если он не подходит — код ученика (уведомления).
+  const parent = await consumeParentCode(m[1], chatId);
+  if (parent) {
+    await sendToChat(chatId, t(parent.lang, "tgParentLinked"));
     return;
   }
   const lang = await consumeLinkCode(m[1], chatId);
@@ -159,4 +168,28 @@ export async function pollUpdates(): Promise<number> {
       .onConflictDoUpdate({ target: telegramState.key, set: { value: next } });
   }
   return updates.length;
+}
+
+/**
+ * Воскресная сводка родителям: один отчёт на подключённый чат в неделю (по Алматы).
+ * Бот заблокирован или чат пропал — привязку снимаем. Сбой отправки — попробуем в следующий запуск крона.
+ */
+export async function sendParentReports(now = Date.now()): Promise<{ sent: number; removed: number; failed: number }> {
+  const out = { sent: 0, removed: 0, failed: 0 };
+  if (!telegramEnabled() || !isReportDay(now)) return out;
+  const today = almatyDateKey(now);
+  for (const link of await dueParentLinks(today)) {
+    const report = await buildWeeklyReport(link.studentId, link.lang, now);
+    const r = await sendToChat(link.chatId, formatWeeklyReport(report, link.lang));
+    if (r.status === "ok") {
+      await markParentReported(link.chatId, today);
+      out.sent++;
+    } else if (r.status === "blocked") {
+      await removeParentChat(link.chatId);
+      out.removed++;
+    } else {
+      out.failed++;
+    }
+  }
+  return out;
 }

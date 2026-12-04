@@ -2,7 +2,7 @@ import { getEnv } from "@/lib/env";
 import { mailEnabled } from "@/lib/mail";
 import { dispatchTelegram, sendReminders } from "@/lib/school";
 import { isCronAuthorized } from "@/lib/school-rules";
-import { pollUpdates, telegramEnabled } from "@/lib/telegram";
+import { pollUpdates, sendParentReports, telegramEnabled } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +29,7 @@ export async function GET(request: Request) {
     try {
       result.telegramIncoming = await pollUpdates();
       result.telegramSent = (await dispatchTelegram()).sent;
+      result.parentReports = await sendParentReports();
     } catch {
       console.error("[cron] telegram: сбой");
       result.telegram = "error";

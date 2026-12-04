@@ -10,7 +10,10 @@ import { myMistakeTraps } from "@/lib/traps";
 import { startTrapAction } from "@/app/plan-actions";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { ChatThread } from "@/components/chat-thread";
-import { connectTelegramAction, disconnectTelegramAction } from "@/app/telegram-actions";
+import { connectTelegramAction, createParentCodeAction, disconnectTelegramAction, unlinkParentsAction } from "@/app/telegram-actions";
+import { cookies } from "next/headers";
+import { isParentCodeActive, parentCount, PARENT_CODE_COOKIE } from "@/lib/parent-report";
+import { getBotUsername } from "@/lib/telegram";
 import { linkFor, telegramEnabled } from "@/lib/telegram";
 import { chatMessages, markChatRead } from "@/lib/school";
 import { FREE_TASKS_PER_DAY, type PlanId } from "@/lib/plans";
@@ -20,7 +23,7 @@ export default async function MePage(props: PageProps<"/me">) {
   const lang = await getLang();
   const me = await getCurrentUser();
   if (!me?.registered) redirect("/register");
-  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError, tg, trap: trapFlag } = await props.searchParams;
+  const { error, linked, welcome, pending, verified, resent, chat: chatFlag, chat_error: chatError, tg, trap: trapFlag, parent: parentFlag } = await props.searchParams;
   const mail = mailEnabled();
   const needVerify = mail && !me.emailVerified;
 
@@ -42,6 +45,7 @@ export default async function MePage(props: PageProps<"/me">) {
         </p>
         {me.role === "student" && <PlanLine lang={lang} userId={me.id} />}
         {me.role === "student" && <MistakesCard lang={lang} userId={me.id} empty={trapFlag === "empty"} />}
+        {me.role === "student" && <ParentCard lang={lang} userId={me.id} flag={typeof parentFlag === "string" ? parentFlag : null} />}
         {welcome && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "welcome")}</p>}
         {verified && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "verifyDone")}</p>}
         {pending && needVerify && <p className="mt-3 rounded-xl bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "welcomeVerify")}</p>}
@@ -219,6 +223,56 @@ async function MistakesCard({ lang, userId, empty }: { lang: Lang; userId: strin
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Отчёт родителю: согласие ученика → одноразовая ссылка для родителя → еженедельная сводка в Telegram.
+ * Карточку не показываем, если Telegram не настроен: без бота отчёт не уйдёт.
+ */
+async function ParentCard({ lang, userId, flag }: { lang: Lang; userId: string; flag: string | null }) {
+  if (!telegramEnabled()) return null;
+  const count = await parentCount(userId);
+  const code = (await cookies()).get(PARENT_CODE_COOKIE)?.value;
+  const active = code ? await isParentCodeActive(code) : false;
+  const bot = active ? await getBotUsername() : null;
+  const banner: Record<string, { text: DictKey; tone: "good" | "pending" | "bad" }> = {
+    consent: { text: "parentNeedConsent", tone: "bad" },
+    nobot: { text: "parentNoBot", tone: "bad" },
+    ready: { text: "parentReady", tone: "good" },
+    off: { text: "parentOff", tone: "pending" },
+  };
+  const b = flag ? banner[flag] : undefined;
+  return (
+    <section className="card mt-5 p-4" aria-labelledby="parent-title">
+      <h2 id="parent-title" className="font-serif text-xl font-semibold">{t(lang, "parentTitle")}</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{t(lang, "parentText")}</p>
+      {b && <p className={`mt-3 rounded-lg px-3 py-2 text-sm ${b.tone === "good" ? "bg-good-tint text-good" : b.tone === "pending" ? "bg-pending-tint text-pending" : "bg-bad-tint text-bad"}`}>{t(lang, b.text)}</p>}
+      {active && bot && code ? (
+        <div className="mt-4">
+          <p className="text-sm">{t(lang, "parentLinkTitle")}</p>
+          <a href={`https://t.me/${bot}?start=${code}`} className="btn btn-primary mt-3 w-full" rel="noopener">
+            {t(lang, "parentOpenBot")}
+          </a>
+        </div>
+      ) : (
+        <form action={createParentCodeAction} className="mt-4">
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="consent" required className="mt-1 h-4 w-4" />
+            <span>{t(lang, "parentConsent")}</span>
+          </label>
+          <button className="btn mt-4 w-full">{t(lang, "parentCodeBtn")}</button>
+        </form>
+      )}
+      {count > 0 && (
+        <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+          <span>{t(lang, "parentCount", { n: count })}</span>
+          <form action={unlinkParentsAction}>
+            <button className="underline underline-offset-4">{t(lang, "parentUnlink")}</button>
+          </form>
+        </div>
       )}
     </section>
   );
