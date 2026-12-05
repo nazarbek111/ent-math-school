@@ -20,7 +20,7 @@ export default async function RatingPage() {
     <>
       <Header lang={lang} path="/rating" back={me.role === "curator" ? undefined : "/"} />
       <main className="mx-auto max-w-3xl px-4">
-        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{me.role === "curator" ? t(lang, "curatorTitle") : t(lang, "ratingTitle")}</h1>
+        <h1 className="rise mt-3 font-serif text-3xl font-bold tracking-tight">{me.role === "curator" ? t(lang, "curatorTitle") : t(lang, "ratingTitle")}</h1>
         {me.role === "curator" && <CuratorTabs lang={lang} active="/rating" />}
         <p className="mt-3 text-ink-soft">{t(lang, "ratingHint")}</p>
 
@@ -41,10 +41,10 @@ export default async function RatingPage() {
         ) : rows.length === 0 ? (
           <p className="mt-5 text-ink-soft">{t(lang, "ratingEmpty")}</p>
         ) : (
-          <ol className="card mt-5 divide-y divide-rule">
+          <ol className="rise card mt-5 divide-y divide-rule" style={{ animationDelay: "120ms" }}>
             {rows.map((r, i) => (
               <li key={r.id} className={`flex items-center gap-3 px-4 py-3 ${r.me ? "bg-law-tint" : ""}`}>
-                <span className={`w-7 text-right font-serif text-lg font-semibold tabular-nums ${i < 3 && r.points > 0 ? "text-law" : "text-muted"}`}>{i + 1}</span>
+                <span className={`w-7 text-right font-serif text-xl font-bold tabular-nums ${i < 3 && r.points > 0 ? "text-law" : "text-muted"}`}>{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="font-semibold">
                     {r.name}
