@@ -17,11 +17,11 @@ export default async function CuratorLivePage(props: PageProps<"/curator/live">)
     <>
       <Header lang={lang} path="/curator/live" />
       <main className="mx-auto max-w-3xl px-4">
-        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{t(lang, "curatorTitle")}</h1>
+        <h1 className="rise mt-3 font-serif text-3xl font-bold tracking-tight">{t(lang, "curatorTitle")}</h1>
         <CuratorTabs lang={lang} active="/curator/live" />
 
-        <form action={createLiveAction} className="card mt-5 space-y-4 p-4">
-          <h2 className="font-serif text-xl font-semibold">{t(lang, "liveNew")}</h2>
+        <form action={createLiveAction} className="rise card mt-5 space-y-4 p-4" style={{ animationDelay: "60ms" }}>
+          <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "liveNew")}</h2>
           <label className="block">
             <span className="label">{t(lang, "liveTitleField")}</span>
             <input name="title" required minLength={3} maxLength={80} className="field" placeholder={t(lang, "liveTitlePh")} />
@@ -46,11 +46,11 @@ export default async function CuratorLivePage(props: PageProps<"/curator/live">)
             </p>
           )}
           {created && <p className="text-sm text-good">{t(lang, "liveCreated")}</p>}
-          <button className="btn btn-primary w-full sm:w-auto">{t(lang, "liveCreate")}</button>
+          <button className="btn btn-primary press w-full sm:w-auto">{t(lang, "liveCreate")}</button>
         </form>
 
-        <section className="mt-6">
-          <h2 className="font-serif text-xl font-semibold">{t(lang, "liveUpcoming")}</h2>
+        <section className="rise mt-6" style={{ animationDelay: "180ms" }}>
+          <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "liveUpcoming")}</h2>
           {list.length === 0 ? (
             <p className="mt-2 text-ink-soft">{t(lang, "liveEmpty")}</p>
           ) : (
@@ -58,7 +58,7 @@ export default async function CuratorLivePage(props: PageProps<"/curator/live">)
               {list.map((l) => (
                 <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <span>
-                    <span className="block font-semibold">{l.title}</span>
+                    <span className="block font-bold tracking-tight">{l.title}</span>
                     <span className="text-sm text-muted">{formatDateTime(l.startsAt, lang)}</span>
                   </span>
                   <form action={deleteLiveAction}>
