@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { loadContent } from "../scripts/load-content";
+import { loadContent, subjectContent } from "../scripts/load-content";
 import { lessonsSchema } from "@/lib/content-schema";
 import { TOPIC_MIGRATION } from "@/lib/topic-migration";
 import lessonsJson from "../content/lessons.json";
 import { composeProfileExam } from "@/lib/ent-exam-spec";
 
+// Предмет — из всех его файлов (ручной набор + банк), как в БД после сида
 const files = loadContent();
-const math = files.find((f) => f.subject.id === "math")!;
-const literacy = files.find((f) => f.subject.id === "literacy")!;
+const math = subjectContent(files, "math");
+const literacy = subjectContent(files, "literacy");
 
 const PROFILE_TOPICS = [
   "radicals",
@@ -75,20 +76,25 @@ describe("профиль по спецификации НЦТ", () => {
     expect(groups.size).toBeGreaterThanOrEqual(3);
   });
 
-  it("банка хватает на 3 полных пробника без повторов", () => {
+  it("полные пробники без повторов: 5; ограничивает множественный выбор (27 задач, по 5 на пробник)", () => {
     let pool = math.questions.map((q) => ({ id: q.id, type: q.type, difficulty: q.difficulty as 1 | 2 | 3, contextId: q.contextId ?? null }));
     const used = new Set<string>();
-    for (let i = 0; i < 3; i++) {
+    let n = 0;
+    for (;;) {
       const r = composeProfileExam(pool);
-      expect(r.ok, JSON.stringify(r)).toBe(true);
-      if (!r.ok) return;
+      if (!r.ok) {
+        expect(r.shortfall.join(" ")).toMatch(/multiple: нужно 5/);
+        break;
+      }
       expect(r.ids).toHaveLength(40);
       for (const id of r.ids) {
         expect(used.has(id)).toBe(false);
         used.add(id);
       }
       pool = pool.filter((x) => !used.has(x.id));
+      n++;
     }
+    expect(n).toBe(5);
   });
 
   it("все задания профиля ссылаются на темы своего предмета", () => {
@@ -106,8 +112,8 @@ describe("математическая грамотность", () => {
     expect(literacy.subject.id).toBe("literacy");
     expect(literacy.topics).toHaveLength(10);
     expect(literacy.topics.find((t) => t.id === "lit-tables-probability")?.nameRu).toMatch(/вероятност/);
-    // Банк: 6 вариантов по 10 заданий; все темы спецификации покрыты
-    expect(literacy.questions).toHaveLength(60);
+    // Банк: ручной набор 60 + генератор 317; все темы спецификации покрыты
+    expect(literacy.questions).toHaveLength(377);
     const used = new Set(literacy.questions.map((q) => q.topic));
     expect([...used].sort()).toEqual(literacy.topics.map((t) => t.id).sort());
   });

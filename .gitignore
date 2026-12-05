@@ -20,3 +20,5 @@ playwright-report/
 
 # Сырые материалы опроса учителей: персональные данные, в репозиторий не попадают
 docs/source/teacher-survey-*.pdf
+
+__pycache__/

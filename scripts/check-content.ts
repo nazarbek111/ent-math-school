@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { glossarySchema, lessonsSchema } from "../src/lib/content-schema";
-import { loadContent } from "./load-content";
+import { loadContent, subjectContent } from "./load-content";
 import { evalExpr } from "./verify-lib";
 
 function checkReference() {
@@ -52,8 +52,12 @@ function checkLessons(l: ReturnType<typeof lessonsSchema.parse>) {
 /** Валидация + отчёт о покрытии: сколько вопросов на тему, сколько с казахским, сколько проверено. */
 try {
   const files = loadContent();
-  for (const f of files) {
-    console.log(`\n${f.subject.nameRu} (${f.questions.length} вопросов)`);
+  // Отчёт по предмету, а не по файлу: один предмет может быть в нескольких файлах (ручной набор + банк)
+  const subjectIds = [...new Set(files.map((f) => f.subject.id))];
+  for (const sid of subjectIds) {
+    const f = subjectContent(files, sid);
+    const fileCount = files.filter((x) => x.subject.id === sid).length;
+    console.log(`\n${f.subject.nameRu} (${f.questions.length} вопросов, файлов: ${fileCount})`);
     for (const t of f.topics) {
       const qs = f.questions.filter((q) => q.topic === t.id);
       const kz = qs.filter((q) => q.prompt.kz && q.explanation.kz && q.options.every((o) => o.kz)).length;

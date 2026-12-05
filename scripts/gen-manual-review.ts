@@ -8,7 +8,7 @@
  *     Задание из раздела 1, которое попало и во второй, помечено «также переводчик».
  *  3. Типы ловушек — каждый неверный вариант с полем trap: задача, вариант, тип ошибки.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,10 +34,10 @@ type Bank = { topics: Topic[]; questions: Question[] };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "docs", "manual-review.md");
 
-/** Подписи предметов так, как их читает учитель (не совпадают с nameRu в JSON). */
+/** Подписи предметов так, как их читает учитель (не совпадают с nameRu в JSON). Ключ — id предмета. */
 const SUBJECTS = [
-  { file: "math", label: "Профиль «Математика»" },
-  { file: "literacy", label: "Математическая грамотность" },
+  { id: "math", label: "Профиль «Математика»" },
+  { id: "literacy", label: "Математическая грамотность" },
 ] as const;
 
 const LETTERS = "ABCDEFGH";
@@ -51,8 +51,16 @@ const TRAP_LABEL: Record<string, string> = {
 };
 const TRANSLATOR = "переводчик";
 
-function load(file: string): Bank {
-  return JSON.parse(readFileSync(path.join(ROOT, "content", "questions", `${file}.json`), "utf8")) as Bank;
+/** Все файлы предмета (ручной набор и банк) объединяются: один предмет — один раздел в документе. */
+function loadSubject(subjectId: string): Bank {
+  const dir = path.join(ROOT, "content", "questions");
+  const parts = readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as { subject: { id: string }; topics: Topic[]; questions: Question[] })
+    .filter((j) => j.subject.id === subjectId);
+  const topics = [...new Map(parts.flatMap((p) => p.topics).map((t) => [t.id, t] as const)).values()];
+  return { topics, questions: parts.flatMap((p) => p.questions) };
 }
 
 /** Текст в одну строку: переводы строк и вертикальная черта ломают строку таблицы и список. */
@@ -162,7 +170,7 @@ function trapSection(banks: { label: string; bank: Bank }[]): string {
 }
 
 function main() {
-  const banks = SUBJECTS.map((s) => ({ ...s, bank: load(s.file) }));
+  const banks = SUBJECTS.map((s) => ({ label: s.label, bank: loadSubject(s.id) }));
 
   const noCheck: Question[] = [];
   const translator: Question[] = [];

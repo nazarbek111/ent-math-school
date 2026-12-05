@@ -83,7 +83,8 @@ async function main() {
     console.log(`Снято с публикации (нет в JSON): ${stale.map((s) => s.id).join(", ")}`);
   }
 
-  console.log(`Загружено: ${files.length} предмета, ${qCount} вопросов.`);
+  const subjectCount = new Set(files.map((f) => f.subject.id)).size;
+  console.log(`Загружено: ${subjectCount} предмета из ${files.length} файлов, ${qCount} вопросов.`);
 }
 
 main().catch((e) => {

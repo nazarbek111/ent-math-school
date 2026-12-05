@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadContent } from "../scripts/load-content";
+import { loadContent, subjectContent } from "../scripts/load-content";
 import { composeLiteracyExam, examConfig, type PoolItem } from "@/lib/ent-exam-spec";
 
 /** Пул из n заданий каждого уровня, одиночные */
@@ -44,22 +44,32 @@ describe("пробник грамотности: состав по специф�
 });
 
 describe("банк грамотности", () => {
-  const literacy = loadContent().find((f) => f.subject.id === "literacy")!;
+  // Ручной набор (60) и генератор (317) — один предмет
+  const literacy = subjectContent(loadContent(), "literacy");
 
-  it("60 заданий: 6 вариантов по 10, распределение 30 / 18 / 12 по уровням", () => {
-    expect(literacy.questions).toHaveLength(60);
+  it("377 заданий: уровни 184 / 133 / 60", () => {
+    expect(literacy.questions).toHaveLength(377);
     const byLevel = [1, 2, 3].map((d) => literacy.questions.filter((q) => q.difficulty === d).length);
-    expect(byLevel).toEqual([30, 18, 12]);
+    expect(byLevel).toEqual([184, 133, 60]);
   });
 
-  it("6 полных вариантов без повторов: в каждом 10 заданий, уровни 5 / 3 / 2, id не повторяются", () => {
-    expect(new Set(literacy.questions.map((q) => q.id)).size).toBe(60);
-    for (let v = 1; v <= 6; v++) {
-      const variant = literacy.questions.filter((q) => q.reviewNote?.startsWith(`Вариант ${v}.`));
-      expect(variant).toHaveLength(10);
-      const byLevel = [1, 2, 3].map((d) => variant.filter((q) => q.difficulty === d).length);
-      expect(byLevel).toEqual([5, 3, 2]);
+  it("полные пробники без повторов: по 10 заданий, уровни 5 / 3 / 2; уровня 3 хватает на 30", () => {
+    let left: PoolItem[] = literacy.questions.map((q) => ({ id: q.id, type: q.type, difficulty: q.difficulty as 1 | 2 | 3 }));
+    const used = new Set<string>();
+    let n = 0;
+    for (;;) {
+      const r = composeLiteracyExam(left);
+      if (!r.ok) break;
+      expect(r.ids).toHaveLength(10);
+      expect(r.difficultyCounts).toEqual({ 1: 5, 2: 3, 3: 2 });
+      for (const id of r.ids) {
+        expect(used.has(id)).toBe(false);
+        used.add(id);
+      }
+      left = left.filter((x) => !used.has(x.id));
+      n++;
     }
+    expect(n).toBe(30);
   });
 
   it("все задания одиночные, с четырьмя вариантами и одним верным", () => {
@@ -73,7 +83,8 @@ describe("банк грамотности", () => {
   it("каждое задание имеет казахский текст и пометку для переводчика", () => {
     for (const q of literacy.questions) {
       expect(q.prompt.kz).toBeTruthy();
-      expect(q.reviewNote).toContain("проверить переводчиком");
+      // ручной набор: «проверить переводчиком»; генератор: «…казахский текст (учитель, переводчик)»
+      expect(q.reviewNote).toMatch(/переводчик/);
       expect(q.status).toBe("draft");
     }
   });
