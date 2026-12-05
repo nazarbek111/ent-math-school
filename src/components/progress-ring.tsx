@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
  * Маленькое кольцо прогресса (как в достижениях). value — доля от 0 до 1; центр — произвольный текст.
  * Дуга дорисовывается классом .ring-draw; при prefers-reduced-motion анимации нет (см. globals.css).
  */
-export function ProgressRing({ value, size = 64, children }: { value: number; size?: number; children?: ReactNode }) {
+export function ProgressRing({ value, size = 64, textClass = "text-xs", children }: { value: number; size?: number; textClass?: string; children?: ReactNode }) {
   const r = 28;
   const len = 2 * Math.PI * r;
   const part = Math.min(Math.max(value, 0), 1);
@@ -28,7 +28,7 @@ export function ProgressRing({ value, size = 64, children }: { value: number; si
           />
         )}
       </svg>
-      <span className="relative text-xs font-bold tabular-nums">{children}</span>
+      <span className={`relative font-bold tabular-nums ${textClass}`}>{children}</span>
     </span>
   );
 }

@@ -8,6 +8,7 @@ import { getSubjects, PROFILE_SUBJECT } from "@/lib/practice";
 import { formatDate, P_DAYS, P_DAYS_STREAK, P_POINTS, plural, t, type DictKey, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { isPlanSubject, planState } from "@/lib/study-plan";
+import { ProgressRing } from "@/components/progress-ring";
 
 const ERRORS: Record<string, DictKey> = {
   date: "planErrDate",
@@ -41,7 +42,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
     <>
       <Header lang={lang} back="/" path="/plan" />
       <main className="mx-auto max-w-2xl px-4 pb-24">
-        <h1 className="mt-6 font-serif text-2xl font-medium">{t(lang, "planTitle")}</h1>
+        <h1 className="rise mt-6 font-serif text-3xl font-bold tracking-tight">{t(lang, "planTitle")}</h1>
         <p className="mt-1 text-sm text-muted">{t(lang, "planSubtitle")}</p>
 
         <nav className="mt-4 flex gap-2" aria-label={t(lang, "planSubjectNav")}>
@@ -50,7 +51,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
               key={s.id}
               href={`/plan?subject=${s.id}`}
               aria-current={s.id === subject ? "page" : undefined}
-              className={`rounded-full border px-3 py-1 text-sm ${s.id === subject ? "border-ink bg-ink text-sheet" : "border-rule"}`}
+              className={`press rounded-full border px-3 py-1.5 text-sm font-semibold ${s.id === subject ? "border-law bg-law text-on-accent" : "border-rule bg-sheet text-ink-soft"}`}
             >
               {s.name}
             </Link>
@@ -64,12 +65,12 @@ export default async function PlanPage(props: PageProps<"/plan">) {
 
         {/* 1. Диагностика — только по профилю */}
         {isProfile && state.diagnostic === "pending" && (
-          <section className="card mt-6 p-5" aria-labelledby="diag-title">
-            <h2 id="diag-title" className="font-serif text-lg font-medium">{t(lang, "planDiagTitle")}</h2>
+          <section className="rise card mt-6 p-5" style={{ animationDelay: "60ms" }} aria-labelledby="diag-title">
+            <h2 id="diag-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planDiagTitle")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t(lang, "planDiagText")}</p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <form action={beginDiagnosticAction}>
-                <button className="btn btn-primary w-full">{t(lang, "planDiagStart")}</button>
+                <button className="btn btn-primary press w-full">{t(lang, "planDiagStart")}</button>
               </form>
               <form action={skipDiagnosticAction}>
                 <button className="btn w-full">{t(lang, "planDiagSkip")}</button>
@@ -88,8 +89,8 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         {state.examDate !== null ? (
           <>
         {/* 3. Задание на сегодня и серия */}
-        <section className="card mt-6 p-5" aria-labelledby="day-title">
-          <h2 id="day-title" className="font-serif text-lg font-medium">{t(lang, "planDayTitle")}</h2>
+        <section className="rise card mt-6 p-5" style={{ animationDelay: "130ms" }} aria-labelledby="day-title">
+          <h2 id="day-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planDayTitle")}</h2>
           <p className="mt-2 text-sm text-muted">{t(lang, "planDayText", { n: dayCount })}</p>
           <p className="mt-1 text-xs text-muted">{t(lang, "planDayLimitHint")}</p>
           <div className="mt-4">
@@ -100,7 +101,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
             ) : (
               <form action={beginDailyAction}>
                 <input type="hidden" name="subject" value={subject} />
-                <button className="btn btn-primary w-full">{t(lang, state.today ? "planDayResume" : "planDayStart")}</button>
+                <button className="btn btn-primary press w-full">{t(lang, state.today ? "planDayResume" : "planDayStart")}</button>
               </form>
             )}
           </div>
@@ -118,7 +119,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         {/* 2. Дата ЕНТ и цель */}
         <section id="dates" className="card mt-6 p-5" aria-labelledby="dates-title">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="dates-title" className="font-serif text-lg font-medium">{t(lang, "planEditDates")}</h2>
+            <h2 id="dates-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planEditDates")}</h2>
             {state.daysLeft !== null && (
               <span className="text-sm font-semibold">
                 {state.daysLeft === 0
@@ -168,7 +169,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         {/* 2. Дата ЕНТ и цель */}
         <section id="dates" className="card mt-6 p-5" aria-labelledby="dates-title">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="dates-title" className="font-serif text-lg font-medium">{t(lang, "planEditDates")}</h2>
+            <h2 id="dates-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planEditDates")}</h2>
             {state.daysLeft !== null && (
               <span className="text-sm font-semibold">
                 {state.daysLeft === 0
@@ -213,8 +214,8 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         </section>
 
         {/* 3. Задание на сегодня и серия */}
-        <section className="card mt-6 p-5" aria-labelledby="day-title">
-          <h2 id="day-title" className="font-serif text-lg font-medium">{t(lang, "planDayTitle")}</h2>
+        <section className="rise card mt-6 p-5" style={{ animationDelay: "200ms" }} aria-labelledby="day-title">
+          <h2 id="day-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planDayTitle")}</h2>
           <p className="mt-2 text-sm text-muted">{t(lang, "planDayText", { n: dayCount })}</p>
           <p className="mt-1 text-xs text-muted">{t(lang, "planDayLimitHint")}</p>
           <div className="mt-4">
@@ -225,7 +226,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
             ) : (
               <form action={beginDailyAction}>
                 <input type="hidden" name="subject" value={subject} />
-                <button className="btn btn-primary w-full">{t(lang, state.today ? "planDayResume" : "planDayStart")}</button>
+                <button className="btn btn-primary press w-full">{t(lang, state.today ? "planDayResume" : "planDayStart")}</button>
               </form>
             )}
           </div>
@@ -244,16 +245,19 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         )}
 
         {/* 4. Прогноз → цель */}
-        <section className="card mt-6 p-5" aria-labelledby="forecast-title">
-          <h2 id="forecast-title" className="font-serif text-lg font-medium">{t(lang, "planForecastTitle")}</h2>
+        <section className="rise card mt-6 p-5" style={{ animationDelay: "270ms" }} aria-labelledby="forecast-title">
+          <h2 id="forecast-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planForecastTitle")}</h2>
           {state.forecast.ready ? (
             <>
-              <p className="mt-2 text-3xl font-semibold tabular-nums">
-                {state.forecast.score} <span className="text-base font-normal text-muted">/ {max}</span>
-                {state.targetScore !== null && (
-                  <span className="ml-3 text-base font-normal text-muted">→ {state.targetScore}</span>
-                )}
-              </p>
+              <div className="mt-3 flex items-center gap-5">
+                <ProgressRing value={state.forecast.score / max} size={96} textClass="font-serif text-2xl">
+                  {state.forecast.score}
+                </ProgressRing>
+                <p className="text-sm text-muted tabular-nums">
+                  / {max}
+                  {state.targetScore !== null && <span className="ml-2">→ {state.targetScore}</span>}
+                </p>
+              </div>
               {state.targetScore !== null && (
                 <p className="mt-1 text-sm text-muted">
                   {state.forecast.score >= state.targetScore
@@ -268,8 +272,8 @@ export default async function PlanPage(props: PageProps<"/plan">) {
         </section>
 
         {/* 5. Карта разделов и слабые темы */}
-        <section className="card mt-6 p-5" aria-labelledby="sections-title">
-          <h2 id="sections-title" className="font-serif text-lg font-medium">{t(lang, "planSectionsTitle")}</h2>
+        <section className="rise card mt-6 p-5" style={{ animationDelay: "340ms" }} aria-labelledby="sections-title">
+          <h2 id="sections-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, "planSectionsTitle")}</h2>
           <ul className="mt-3 divide-y divide-rule">
             {state.sections.map((s) => (
               <li key={s.topicId} className="flex items-center justify-between gap-3 py-2 text-sm">
