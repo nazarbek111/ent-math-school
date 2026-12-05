@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { endSprintAction } from "@/app/sprint-actions";
 import { t, type Lang } from "@/lib/i18n";
 import type { MonitorPayload } from "@/lib/sprint";
-import { formatCountdown } from "@/lib/sprint-rules";
+import { formatCountdown, SPRINT_MS } from "@/lib/sprint-rules";
+import { ProgressRing } from "@/components/progress-ring";
 
 const STATE_KEY = { not_started: "sprintStateNot", solving: "sprintStateSolving", done: "sprintStateDone" } as const;
 const STATE_ORDER = { solving: 0, done: 1, not_started: 2 } as const;
@@ -43,25 +44,32 @@ export function SprintMonitor({ initial, lang }: { initial: MonitorPayload; lang
 
   return (
     <div className="mt-5 space-y-6">
-      <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div>
+      <div className="rise card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="min-w-0">
           <p className="text-sm text-muted">{data.topicName}</p>
-          <p className="font-serif text-xl font-semibold">
+          <p className="mt-1 flex items-center gap-2 font-serif text-2xl font-bold tracking-tight">
+            {data.active && <span className="inline-block h-2.5 w-2.5 rounded-full bg-law" aria-hidden />}
             {data.active ? t(lang, "sprintLive") : t(lang, "sprintStatusEnded")}
           </p>
-          {data.active && <p className="text-sm tabular-nums text-ink-soft">{t(lang, "sprintTimeLeft", { time: formatCountdown(remaining) })}</p>}
+          {data.active && <p className="mt-1 text-sm tabular-nums text-ink-soft">{t(lang, "sprintTimeLeft", { time: formatCountdown(remaining) })}</p>}
+          {data.active && (
+            <form action={endSprintAction} className="mt-3">
+              <input type="hidden" name="id" value={data.id} />
+              <button className="btn btn-quiet press min-h-11">{t(lang, "sprintStop")}</button>
+            </form>
+          )}
         </div>
         {data.active && (
-          <form action={endSprintAction}>
-            <input type="hidden" name="id" value={data.id} />
-            <button className="btn btn-quiet min-h-11">{t(lang, "sprintStop")}</button>
-          </form>
+          // Кольцо — сколько времени осталось из пяти минут (длительность — константа SPRINT_MS)
+          <ProgressRing value={Math.max(0, Math.min(1, remaining / SPRINT_MS))} size={112} textClass="font-serif text-lg">
+            {formatCountdown(remaining)}
+          </ProgressRing>
         )}
       </div>
       {data.active && <p className="text-sm text-muted">{t(lang, "sprintLiveNote")}</p>}
 
-      <section>
-        <h2 className="font-serif text-xl font-semibold">{t(lang, "sprintLive")}</h2>
+      <section className="rise" style={{ animationDelay: "120ms" }}>
+        <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "sprintLive")}</h2>
         {students.length === 0 ? (
           <p className="mt-2 text-ink-soft">{t(lang, "sprintNoStudents")}</p>
         ) : (
@@ -80,6 +88,9 @@ export function SprintMonitor({ initial, lang }: { initial: MonitorPayload; lang
                     <td className="px-4 py-2.5">
                       <span className="font-semibold">{s.name || "—"}</span>
                       <span className="ml-2 text-muted">{t(lang, STATE_KEY[s.state])}</span>
+                      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-rule" aria-hidden>
+                        <span className="block h-full rounded-full bg-law" style={{ width: `${data.total ? (s.answered / data.total) * 100 : 0}%` }} />
+                      </span>
                     </td>
                     <td className="px-4 py-2.5 tabular-nums">
                       {s.answered} / {data.total}
@@ -93,8 +104,8 @@ export function SprintMonitor({ initial, lang }: { initial: MonitorPayload; lang
         )}
       </section>
 
-      <section>
-        <h2 className="font-serif text-xl font-semibold">{t(lang, "sprintByTask")}</h2>
+      <section className="rise" style={{ animationDelay: "220ms" }}>
+        <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "sprintByTask")}</h2>
         <ol className="card mt-3 divide-y divide-rule">
           {data.tasks.map((tk) => (
             <li key={tk.questionId} className="px-4 py-3">
@@ -103,6 +114,11 @@ export function SprintMonitor({ initial, lang }: { initial: MonitorPayload; lang
               <p className="mt-1.5 text-sm font-semibold">
                 {tk.percent === null ? <span className="font-normal text-muted">{t(lang, "sprintNoAnswers")}</span> : t(lang, "sprintPercent", { p: tk.percent, a: tk.answered, n: data.total })}
               </p>
+              {tk.percent !== null && (
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-rule" aria-hidden>
+                  <span className="block h-full rounded-full bg-law" style={{ width: `${tk.percent}%` }} />
+                </span>
+              )}
             </li>
           ))}
         </ol>

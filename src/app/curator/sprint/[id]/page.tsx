@@ -18,7 +18,7 @@ export default async function CuratorSprintPage(props: PageProps<"/curator/sprin
     <>
       <Header lang={lang} path="/curator/sprint" />
       <main className="mx-auto max-w-3xl px-4 pb-10">
-        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{t(lang, "curatorTitle")}</h1>
+        <h1 className="rise mt-3 font-serif text-3xl font-bold tracking-tight">{t(lang, "curatorTitle")}</h1>
         <CuratorTabs lang={lang} active="/curator/sprint" />
         <SprintMonitor initial={payload} lang={lang} />
       </main>
