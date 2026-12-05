@@ -340,13 +340,13 @@ export default async function HomePage(props: PageProps<"/">) {
           </Link>
         )}
 
-        {/* Сообщение куратора — красной ручкой, как пометка в тетради */}
+        {/* Сообщение куратора — акцентная карточка мятного оттенка */}
         {note && (
-          <section className="graph-paper notebook-margin mt-4 overflow-hidden rounded-2xl border border-rule py-4 pr-4 pl-16">
-            <h2 className="text-sm font-semibold text-ink-soft">{t(lang, "noteFrom")}</h2>
-            <p className="pen-note mt-1 text-[1.4rem] whitespace-pre-line">{note.text}</p>
+          <section className="rise mt-4 rounded-[22px] border border-law bg-law-tint p-4">
+            <h2 className="text-sm font-semibold text-law">{t(lang, "noteFrom")}</h2>
+            <p className="mt-1 text-lg leading-snug font-semibold whitespace-pre-line">{note.text}</p>
             <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-              <span className="text-muted">
+              <span className="text-ink-soft">
                 {note.curator}, {formatDateTime(note.at, lang)}
               </span>
               <Link href="/me#chat" className="font-semibold whitespace-nowrap underline underline-offset-4">
