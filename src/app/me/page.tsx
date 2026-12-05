@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { deleteMyData, linkCurator, logout, logoutAll, resendVerification, unlinkCurator } from "@/app/auth-actions";
 import { Header } from "@/components/header";
+import { AchievementsCard } from "@/components/achievements-card";
 import { db, schema } from "@/lib/db";
 import { mailEnabled } from "@/lib/mail";
 import { formatDateTime, t, type DictKey, type Lang } from "@/lib/i18n";
@@ -44,6 +45,7 @@ export default async function MePage(props: PageProps<"/me">) {
           {me.email} · {t(lang, me.role === "curator" ? "roleCurator" : "roleStudent")}
         </p>
         {me.role === "student" && <PlanLine lang={lang} userId={me.id} />}
+        {me.role === "student" && <AchievementsCard lang={lang} userId={me.id} />}
         {me.role === "student" && <MistakesCard lang={lang} userId={me.id} empty={trapFlag === "empty"} />}
         {me.role === "student" && <ParentCard lang={lang} userId={me.id} flag={typeof parentFlag === "string" ? parentFlag : null} />}
         {welcome && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "welcome")}</p>}

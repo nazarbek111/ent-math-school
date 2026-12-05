@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { startAttempt } from "@/app/actions";
 import { Header } from "@/components/header";
+import { Mascot } from "@/components/mascot";
 import { ReportButton } from "@/components/report-button";
 import { t } from "@/lib/i18n";
 import { getAttemptResult } from "@/lib/practice";
@@ -37,16 +38,19 @@ export default async function ResultPage(props: PageProps<"/result/[id]">) {
 
         {late && <p className="mt-3 rounded-lg bg-pending-tint px-3 py-2 text-sm text-pending">{t(lang, "examLate")}</p>}
 
-        <div className="ruled card mt-4 p-5">
-          <div className="flex items-end justify-between gap-4">
+        <div className="rise card relative mt-4 overflow-hidden p-5">
+          <span className="absolute top-3 right-3">
+            <Mascot mood={pct >= 80 ? "happy" : pct >= 50 ? "idle" : "sad"} size={56} />
+          </span>
+          <div className="flex items-end gap-4 pr-16">
             <div className="font-serif text-6xl leading-none font-semibold tabular-nums">
               {r.points}
               <span className="text-2xl text-muted"> / {r.maxPoints}</span>
             </div>
-            <div className={`text-3xl font-bold tabular-nums ${verdictColor}`}>{pct}%</div>
+            <div className={`font-serif text-3xl font-bold tabular-nums ${verdictColor}`}>{pct}%</div>
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-rule" aria-hidden>
-            <div className={`h-full ${r.view.subjectId ? accent.bar : "bg-ink"}`} style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-law transition-[width] duration-1000" style={{ width: `${pct}%` }} />
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft">
             <span>{t(lang, "resultLine", { pct, c: r.correctCount, n: r.total })}</span>

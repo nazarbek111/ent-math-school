@@ -425,6 +425,7 @@ export default async function HomePage(props: PageProps<"/">) {
                 label={t(lang, "formulaTrainCta", { n: formula.queueLength, w: plural(lang, formula.queueLength, P_FORMULAS) })}
               />
             )}
+            {isStudent && <MoreRow icon={<IconFlame className="h-5 w-5" />} href="/me#achievements" label={t(lang, "achTitle")} />}
             {isStudent && <MoreRow icon={<IconChart className="h-5 w-5" />} href="/rating" label={t(lang, "ratingTitle")} />}
           </ul>
         </section>
