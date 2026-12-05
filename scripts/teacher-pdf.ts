@@ -15,8 +15,6 @@ import { marked } from "marked";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SRC = path.join(ROOT, "docs", "teacher-review.md");
-const OUT = path.join(ROOT, "docs", "teacher-review.pdf");
 const KATEX_CSS = path.join(ROOT, "node_modules", "katex", "dist", "katex.min.css");
 
 const CSS = `
@@ -77,21 +75,24 @@ export async function buildHtml(md: string): Promise<{ html: string; formulas: n
   return { html, formulas: store.length, cards: (body.match(/class="card"/g) ?? []).length };
 }
 
-async function main() {
-  const { html, formulas, cards } = await buildHtml(readFileSync(SRC, "utf8"));
+/** Документы для печати: исходный markdown → PDF. */
+const JOBS = [
+  { src: path.join(ROOT, "docs", "teacher-review.md"), out: path.join(ROOT, "docs", "teacher-review.pdf"), name: "teacher-review" },
+  { src: path.join(ROOT, "docs", "translator-review.md"), out: path.join(ROOT, "docs", "translator-review.pdf"), name: "translator-review" },
+];
 
+async function printPdf(browser: Awaited<ReturnType<typeof chromium.launch>>, job: (typeof JOBS)[number]) {
+  const { html, formulas, cards } = await buildHtml(readFileSync(job.src, "utf8"));
   // Chromium открывает файл с диска: так подтягиваются шрифты KaTeX из node_modules
   const tmp = mkdtempSync(path.join(os.tmpdir(), "teacher-pdf-"));
-  const htmlPath = path.join(tmp, "teacher-review.html");
+  const htmlPath = path.join(tmp, `${job.name}.html`);
   writeFileSync(htmlPath, html, "utf8");
-
-  const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
     await page.goto(`file://${htmlPath}`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.pdf({
-      path: OUT,
+      path: job.out,
       format: "A4",
       printBackground: true,
       displayHeaderFooter: true,
@@ -100,11 +101,20 @@ async function main() {
         '<div style="width:100%;font-size:9px;text-align:center;font-family:Arial"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
       margin: { top: "16mm", right: "14mm", bottom: "18mm", left: "14mm" },
     });
+    await page.close();
   } finally {
-    await browser.close();
     rmSync(tmp, { recursive: true, force: true });
   }
-  console.log(`docs/teacher-review.pdf: формул ${formulas}, карточек ${cards}`);
+  console.log(`docs/${job.name}.pdf: формул ${formulas}, карточек ${cards}`);
+}
+
+async function main() {
+  const browser = await chromium.launch();
+  try {
+    for (const job of JOBS) await printPdf(browser, job);
+  } finally {
+    await browser.close();
+  }
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${path.resolve(process.argv[1])}`).href) {

@@ -1,18 +1,22 @@
-"""Документ для учителя: docs/teacher-review.md (на печать).
+"""Документы для проверки: docs/teacher-review.md (учитель математики) и docs/translator-review.md (переводчик).
 
 Запуск из корня проекта (нужны Python 3.12+ и sympy, как для gen_bank.py):
     python3 scripts/generators/teacher_doc.py
+PDF из них делает npm run docs:teacher (scripts/teacher-pdf.ts).
 
-Состав:
-  1. Инструкция: что проверить, куда писать замечания, как поправить шаблон.
-  2. По одному примеру на каждый шаблон генератора (профиль, грамотность, группы по контексту).
-  3. Все задания content/questions/math.json без поля verify (их ответ не пересчитывает код).
+Состав (одинаковый в обоих документах):
+  1. По одному примеру на каждый шаблон генератора (профиль, грамотность, группы по контексту).
+  2. Все задания content/questions/math.json без поля verify.
+  3. Примечание о грамотности.
 
+Учитель: только русский текст — условие, варианты с ✔ и ловушками, разбор, ответ.
+Переводчик: таблица «id · место | русский | казахский | замечание» по каждой карточке, без проверки математики.
 Примеры берутся теми же функциями, что gen_bank.py, с теми же seed: пример = первое задание шаблона в банке.
 Задания из JSON-файлов не генерируются: их правят в JSON напрямую.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,37 +28,51 @@ import p_numbers, p_algebra, p_geometry, lit  # noqa: E402
 from p_context import build_contexts, CTX  # noqa: E402
 
 QDIR = os.path.join(ROOT, "content", "questions")
-OUT = os.path.join(ROOT, "docs", "teacher-review.md")
+OUT_TEACHER = os.path.join(ROOT, "docs", "teacher-review.md")
+OUT_TRANSLATOR = os.path.join(ROOT, "docs", "translator-review.md")
 LEVEL = {1: "A (базовый)", 2: "B (средний)", 3: "C (высокий)"}
 TRAP = {"sign": "Знак", "odz": "ОДЗ", "formula": "Формула", "calc": "Вычисление", "condition": "Условие"}
 TOPIC_RU = {}
+MATH_RE = re.compile(r"\$[^$\n]+\$")
 
 
 def load_json(name):
     return json.load(open(os.path.join(QDIR, name), encoding="utf-8"))
 
 
-def fmt_text(t):
-    return t["ru"] if isinstance(t, dict) else str(t)
+def cell(text):
+    """Текст в ячейку таблицы: переносы убираем, «|» экранируем вне формул (внутри $…$ он остаётся модулем)."""
+    text = str(text).replace("\n", " ")
+    out, pos = [], 0
+    for m in MATH_RE.finditer(text):
+        out.append(text[pos:m.start()].replace("|", "\\|"))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(text[pos:].replace("|", "\\|"))
+    return "".join(out)
 
 
-def card(q, number, title):
-    """Карточка одной задачи: условие ru/kz, варианты с отметкой верного и ловушкой, разбор, id."""
-    out = [f"### {number}. {title}", ""]
+def header(q, number, title):
+    return [f"### {number}. {title}", ""]
+
+
+def card_teacher(q, number, title):
+    """Карточка для учителя математики: только русский текст."""
+    out = header(q, number, title)
     out.append(f"**id:** `{q['id']}` · **тема:** {TOPIC_RU.get(q['topic'], q['topic'])} · **уровень:** {LEVEL.get(q.get('difficulty'), '—')}")
     out.append("")
     if q.get("stimulusRu"):
-        out += [f"**Общее условие (ru):** {q['stimulusRu']}", "", f"**Общее условие (kz):** {q['stimulusKz']}", ""]
-    out += [f"**Условие (ru):** {q['prompt']['ru']}", "", f"**Условие (kz):** {q['prompt']['kz']}", ""]
+        out += [f"**Общее условие:** {q['stimulusRu']}", ""]
+    out += [f"**Условие:** {q['prompt']['ru']}", ""]
     if q["type"] == "matching":
         out.append("Соответствие: каждой левой части — правая. Лишние правые части не используются.")
         out.append("")
-        out.append("| Левая часть (ru) | Правая часть (ru) |")
+        out.append("| Левая часть | Правая часть |")
         out.append("|---|---|")
-        rights = [p["right"]["ru"] for p in q["pairs"]] + [fmt_text(d) for d in q.get("distractors", [])]
         for i, p in enumerate(q["pairs"]):
-            out.append(f"| {i + 1}) {p['left']['ru']} | {p['right']['ru']} |")
+            out.append(f"| {i + 1}) {cell(p['left']['ru'])} | {cell(p['right']['ru'])} |")
         out.append("")
+        rights = [p["right"]["ru"] for p in q["pairs"]] + [d["ru"] if isinstance(d, dict) else str(d) for d in q.get("distractors", [])]
         out.append("Правые части (в банке): " + "; ".join(f"«{x}»" for x in rights))
         out.append("")
         out.append("Верные пары: " + "; ".join(f"{i + 1} → {p['right']['ru']}" for i, p in enumerate(q["pairs"])))
@@ -69,30 +87,64 @@ def card(q, number, title):
             out.append(f"- {letter}) {mark} {o['ru']}{tail}")
         out.append("")
     if q.get("steps"):
-        out.append("Разбор по шагам (ru / kz):")
+        out.append("Разбор по шагам:")
         out.append("")
         for i, s in enumerate(q["steps"], 1):
             warn = " ⚠ типичная ошибка" if s.get("mistake") else ""
             out.append(f"{i}. {s['ru']}{warn}")
-            out.append(f"   *kz:* {s['kz']}")
         out.append("")
     else:
         # задания ручного набора без пошагового разбора: объяснение — единственное решение
-        out.append(f"Решение (ru): {q['explanation']['ru']}")
+        out.append(f"**Решение:** {q['explanation']['ru']}")
         out.append("")
-        out.append(f"Решение (kz): {q['explanation'].get('kz', '—')}")
-        out.append("")
-    if q.get("verify"):
-        out.append("*Ответ пересчитан кодом (verify).*")
-    else:
-        out.append("*Без автоматической проверки: ответ проверяет учитель.*")
+    out.append("*Ответ пересчитан кодом (verify).*" if q.get("verify") else "*Без автоматической проверки: ответ проверяет учитель.*")
     out.append("")
     out.append("Замечание: ______________________________________________________________")
     out.append("")
     return "\n".join(out)
 
 
-INSTRUCTION = """# Проверка банка задач: памятка учителя
+def rows_translator(q):
+    """Строки таблицы переводчика: (место, русский, казахский). Без пометок верности."""
+    rid = q["id"]
+    rows = []
+    if q.get("stimulusRu"):
+        rows.append(("общее условие", q["stimulusRu"], q["stimulusKz"]))
+    rows.append(("условие", q["prompt"]["ru"], q["prompt"]["kz"]))
+    if q["type"] == "matching":
+        for i, p in enumerate(q["pairs"], 1):
+            rows.append((f"левая часть {i}", p["left"]["ru"], p["left"]["kz"]))
+            rows.append((f"правая часть {i}", p["right"]["ru"], p["right"]["kz"]))
+        for i, d in enumerate(q.get("distractors", []), 1):
+            if isinstance(d, dict):
+                rows.append((f"лишняя правая часть {i}", d["ru"], d["kz"]))
+            else:
+                rows.append((f"лишняя правая часть {i}", str(d), str(d)))
+    else:
+        for i, o in enumerate(q["options"]):
+            rows.append((f"вариант {'ABCDEF'[i]}", o["ru"], o["kz"]))
+    if q.get("steps"):
+        for i, s in enumerate(q["steps"], 1):
+            place = f"шаг {i}" + (" (типичная ошибка)" if s.get("mistake") else "")
+            rows.append((place, s["ru"], s["kz"]))
+    else:
+        rows.append(("решение", q["explanation"]["ru"], q["explanation"].get("kz", "")))
+    return rid, rows
+
+
+def card_translator(q, number, title):
+    """Карточка для переводчика: таблица id · место | русский | казахский | замечание."""
+    out = header(q, number, title)
+    rid, rows = rows_translator(q)
+    out.append("| id · место | Русский | Казахский | Замечание |")
+    out.append("|---|---|---|---|")
+    for place, ru, kz in rows:
+        out.append(f"| `{rid}` · {cell(place)} | {cell(ru)} | {cell(kz)} |  |")
+    out.append("")
+    return "\n".join(out)
+
+
+INSTRUCTION_TEACHER = """# Проверка банка задач: памятка учителя математики
 
 Документ для печати. Собран из `scripts/generators/teacher_doc.py` и файлов `content/questions/`. Не редактируйте его вручную: он перегенерируется.
 
@@ -101,8 +153,10 @@ INSTRUCTION = """# Проверка банка задач: памятка учи
 1. **Верность ответа.** Решите задачу сами и сравните с вариантом, отмеченным ✔. Если ответ не совпадает или верных вариантов несколько — замечание.
 2. **Формулировка.** Условие однозначно, данных достаточно и нет лишних, числа и единицы реалистичны. Если формулировку можно понять двояко — замечание.
 3. **Уровень A / B / C.** A — базовый, B — средний, C — высокий. Если уровень не соответствует сложности задачи, укажите правильный.
-4. **Казахский текст.** Смысл казахского условия совпадает с русским, все числа, единицы и варианты переданы верно.
-5. **Ловушки.** Тип неверного варианта (Знак, ОДЗ, Формула, Вычисление, Условие) соответствует ошибке, которую он моделирует. Ученик видит эти типы как «частые ошибки», поэтому неточный тип вводит его в заблуждение.
+4. **Ловушки.** Тип неверного варианта (Знак, ОДЗ, Формула, Вычисление, Условие) соответствует ошибке, которую он моделирует. Ученик видит эти типы как «частые ошибки», поэтому неточный тип вводит его в заблуждение.
+5. **Разбор.** Шаги ведут к ответу, шаг с пометкой «типичная ошибка» действительно такая.
+
+Казахский текст проверяет переводчик, отдельный документ: `docs/translator-review.pdf`.
 
 ## Куда писать замечания
 
@@ -121,7 +175,7 @@ INSTRUCTION = """# Проверка банка задач: памятка учи
 ```
 python3 scripts/generators/gen_bank.py
 python3 scripts/generators/teacher_doc.py
-npm run content:check && npm run verify:answers && npm run docs:review
+npm run content:check && npm run verify:answers && npm run docs:review && npm run docs:teacher
 ```
 
 Для запуска нужен Python 3.12+ и `sympy`. Если системный pip сломан: `python3 -m venv .venv-gen && .venv-gen/bin/pip install sympy && .venv-gen/bin/python scripts/generators/gen_bank.py`.
@@ -133,19 +187,44 @@ npm run content:check && npm run verify:answers && npm run docs:review
 ---
 """
 
+INSTRUCTION_TRANSLATOR = """# Проверка казахского текста: памятка переводчика
 
-def main():
-    global TOPIC_RU
+Документ для печати. Собран из `scripts/generators/teacher_doc.py` и файлов `content/questions/`. Не редактируйте его вручную: он перегенерируется.
+
+## Что проверить
+
+Каждая строка таблицы: русский текст слева, казахский справа.
+
+1. **Смысл.** Казахский текст передаёт тот же смысл, что русский. Ни одно условие, вариант или шаг не потеряны и не добавлены.
+2. **Числа и единицы.** Все числа, знаки, единицы (м, ₸, ГБ и т. д.) и формулы в казахском тексте совпадают с русским.
+3. **Варианты ответа.** Текстовые варианты переведены так же, как в условии: одно и то же понятие — одним словом.
+4. **Терминология.** Математические термины — как в школьном учебнике казахского языка.
+5. **Естественность.** Текст читается как написанный по-казахски, а не как дословный перевод.
+
+Математику (правильность ответа и разбора) переводчик не проверяет: это работа учителя математики, документ `docs/teacher-review.pdf`.
+
+## Куда писать замечания
+
+В колонку «Замечание» той строки, где найдена проблема. Указывайте **id** задачи (в первой колонке, например `g-rad-simplify-01`) и место (условие, вариант, шаг). Контакт для замечаний: **@redflagnumbertwo**.
+
+---
+"""
+
+NOTE_LITERACY = (
+    "В ручном наборе грамотности все задания с полем `verify`. "
+    "Задания генератора без `verify` (в `literacy-bank.json`) — в `docs/manual-review.md`, раздел 1."
+)
+
+
+def collect():
+    """Все карточки в одном порядке: (раздел, номер, заголовок, задание). Для обоих документов."""
     math_json = load_json("math.json")
     lit_json = load_json("literacy.json")
     for t in math_json["topics"] + lit_json["topics"]:
         TOPIC_RU[t["id"]] = t["nameRu"]
 
-    parts = [INSTRUCTION]
-
-    # 1. По одному примеру на каждый шаблон генератора
-    parts.append("## 1. Примеры по шаблонам генератора\n")
-    parts.append("Для каждого шаблона показано первое задание, которое он создаёт в банке. Номер шаблона — в скобках.\n")
+    sections = []
+    items = []
     n = 0
     for mod in (p_numbers, p_algebra, p_geometry, lit):
         for topic, tpls in mod.TEMPLATES.items():
@@ -153,12 +232,7 @@ def main():
                 n += 1
                 ex = run_template(fn, topic, fn.__name__.replace("_", "-"), 1, seed=sum(map(ord, fn.__name__)))
                 title = f"Шаблон `{fn.__name__}` ({TOPIC_RU.get(topic, topic)})"
-                if not ex:
-                    parts.append(f"### {n}. {title}\n\nШаблон не выдал ни одного задания (проверьте параметры).\n")
-                    continue
-                parts.append(card(ex[0], n, title))
-
-    # Контекстные группы: по одному заданию из первой группы каждого вида
+                items.append((n, title, ex[0] if ex else None))
     ctx, ctx_q = build_contexts()
     stim = {c["id"]: c for c in ctx}
     for _fn, name, _k in CTX:
@@ -169,23 +243,53 @@ def main():
         q = dict(first)
         q["stimulusRu"] = stim[first["contextId"]]["stimulusRu"]
         q["stimulusKz"] = stim[first["contextId"]]["stimulusKz"]
-        parts.append(card(q, n, f"Группа по контексту `{name}` (общее условие + 5 заданий, показано одно)"))
+        items.append((n, f"Группа по контексту `{name}` (общее условие + 5 заданий, показано одно)", q))
+    sections.append(("1. Примеры по шаблонам генератора", items))
 
-    # 2. Все задания math.json без verify
     no_verify = [q for q in math_json["questions"] if not q.get("verify")]
-    parts.append(f"## 2. Задания профиля из `math.json` без автоматической проверки ({len(no_verify)})\n")
-    parts.append("Ответ этих заданий пересчитывает учитель. Здесь собраны все задания ручного набора без поля `verify`.\n")
-    for i, q in enumerate(no_verify, 1):
-        parts.append(card(q, i, f"Задание {i}"))
-
-    # Грамотность: в literacy.json все задания с verify
+    sections.append((f"2. Задания профиля из `math.json` без автоматической проверки ({len(no_verify)})",
+                     [(i, f"Задание {i}", q) for i, q in enumerate(no_verify, 1)]))
     lit_no_verify = [q for q in lit_json["questions"] if not q.get("verify")]
-    parts.append("## 3. Грамотность из `literacy.json` без автоматической проверки")
-    parts.append(f"\nВ ручном наборе грамотности без `verify`: {len(lit_no_verify)}. Задания генератора без `verify` (в `literacy-bank.json`) — в `docs/manual-review.md`, раздел 1.\n")
+    return sections, n, len(no_verify), len(lit_no_verify)
 
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write("\n".join(parts))
-    print(f"docs/teacher-review.md: шаблонов {n}, без verify из math.json {len(no_verify)}, из literacy.json {len(lit_no_verify)}")
+
+def build_teacher(sections):
+    parts = [INSTRUCTION_TEACHER]
+    for si, (sec_title, items) in enumerate(sections):
+        parts.append(f"## {sec_title}\n")
+        if si == 0:
+            parts.append("Для каждого шаблона показано первое задание, которое он создаёт в банке. Номер шаблона — в заголовке.\n")
+        else:
+            parts.append("Ответ этих заданий пересчитывает учитель. Здесь собраны все задания ручного набора без поля `verify`.\n")
+        for n, title, q in items:
+            if q is None:
+                parts.append(f"### {n}. {title}\n\nШаблон не выдал ни одного задания (проверьте параметры).\n")
+            else:
+                parts.append(card_teacher(q, n, title))
+    parts.append("## 3. Грамотность из `literacy.json` без автоматической проверки\n")
+    parts.append("\n" + NOTE_LITERACY + "\n")
+    return "\n".join(parts)
+
+
+def build_translator(sections):
+    parts = [INSTRUCTION_TRANSLATOR]
+    for sec_title, items in sections:
+        parts.append(f"## {sec_title}\n")
+        for n, title, q in items:
+            if q is None:
+                parts.append(f"### {n}. {title}\n\nШаблон не выдал ни одного задания.\n")
+            else:
+                parts.append(card_translator(q, n, title))
+    return "\n".join(parts)
+
+
+def main():
+    sections, n, n_math, n_lit = collect()
+    with open(OUT_TEACHER, "w", encoding="utf-8") as f:
+        f.write(build_teacher(sections))
+    with open(OUT_TRANSLATOR, "w", encoding="utf-8") as f:
+        f.write(build_translator(sections))
+    print(f"docs/teacher-review.md и docs/translator-review.md: карточек {n}, без verify из math.json {n_math}, из literacy.json {n_lit}")
 
 
 if __name__ == "__main__":
