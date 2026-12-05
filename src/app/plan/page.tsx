@@ -5,7 +5,7 @@ import { beginDailyAction, beginDiagnosticAction, savePlanAction, skipDiagnostic
 import { Header } from "@/components/header";
 import { almatyDateKey, dayAdd, DAILY_SIZE } from "@/lib/plan-rules";
 import { getSubjects, PROFILE_SUBJECT } from "@/lib/practice";
-import { P_DAYS, P_DAYS_STREAK, P_POINTS, plural, t, type DictKey, type Lang } from "@/lib/i18n";
+import { formatDate, P_DAYS, P_DAYS_STREAK, P_POINTS, plural, t, type DictKey, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { isPlanSubject, planState } from "@/lib/study-plan";
 
@@ -85,8 +85,38 @@ export default async function PlanPage(props: PageProps<"/plan">) {
           </p>
         )}
 
+        {state.examDate !== null ? (
+          <>
+        {/* 3. Задание на сегодня и серия */}
+        <section className="card mt-6 p-5" aria-labelledby="day-title">
+          <h2 id="day-title" className="font-serif text-lg font-medium">{t(lang, "planDayTitle")}</h2>
+          <p className="mt-2 text-sm text-muted">{t(lang, "planDayText", { n: dayCount })}</p>
+          <p className="mt-1 text-xs text-muted">{t(lang, "planDayLimitHint")}</p>
+          <div className="mt-4">
+            {state.today?.completed ? (
+              <p className="font-semibold text-good">{t(lang, "planDayDone")}</p>
+            ) : state.examDate === null ? (
+              <p className="text-sm text-muted">{t(lang, "planDayNeedDate")}</p>
+            ) : (
+              <form action={beginDailyAction}>
+                <input type="hidden" name="subject" value={subject} />
+                <button className="btn btn-primary w-full">{t(lang, state.today ? "planDayResume" : "planDayStart")}</button>
+              </form>
+            )}
+          </div>
+          <p className="mt-4 text-sm">
+            {state.streak > 0 ? (
+              <span className="font-semibold">
+                {state.streak} {plural(lang, state.streak, P_DAYS_STREAK)}
+              </span>
+            ) : (
+              <span className="text-muted">{t(lang, "planStreakNone")}</span>
+            )}
+          </p>
+        </section>
+
         {/* 2. Дата ЕНТ и цель */}
-        <section className="card mt-6 p-5" aria-labelledby="dates-title">
+        <section id="dates" className="card mt-6 p-5" aria-labelledby="dates-title">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="dates-title" className="font-serif text-lg font-medium">{t(lang, "planEditDates")}</h2>
             {state.daysLeft !== null && (
@@ -98,6 +128,16 @@ export default async function PlanPage(props: PageProps<"/plan">) {
             )}
           </div>
           {state.examDate === null && <p className="mt-2 text-sm text-muted">{t(lang, "planNoDate")}</p>}
+          {state.examDate !== null && (
+            <p className="mt-1 text-sm text-ink-soft tabular-nums">
+              {formatDate(Date.parse(`${state.examDate}T12:00:00+05:00`), lang)}
+              {state.targetScore !== null && ` · ${t(lang, "statTarget").toLowerCase()} ${state.targetScore} / ${max}`}
+            </p>
+          )}
+          <details className="group mt-3" open={state.examDate === null}>
+            <summary className={`cursor-pointer text-sm font-semibold underline underline-offset-4 ${state.examDate === null ? "hidden" : ""}`}>
+              {t(lang, "planChange")}
+            </summary>
           <form action={savePlanAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <input type="hidden" name="subject" value={subject} />
             <label className="grid gap-1 text-sm">
@@ -119,6 +159,57 @@ export default async function PlanPage(props: PageProps<"/plan">) {
             </label>
             <button className="btn btn-primary">{t(lang, "planSave")}</button>
           </form>
+          </details>
+        </section>
+
+          </>
+        ) : (
+          <>
+        {/* 2. Дата ЕНТ и цель */}
+        <section id="dates" className="card mt-6 p-5" aria-labelledby="dates-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="dates-title" className="font-serif text-lg font-medium">{t(lang, "planEditDates")}</h2>
+            {state.daysLeft !== null && (
+              <span className="text-sm font-semibold">
+                {state.daysLeft === 0
+                  ? t(lang, "planDaysToday")
+                  : t(lang, "planDaysLeft", { n: state.daysLeft, days: plural(lang, state.daysLeft, P_DAYS) })}
+              </span>
+            )}
+          </div>
+          {state.examDate === null && <p className="mt-2 text-sm text-muted">{t(lang, "planNoDate")}</p>}
+          {state.examDate !== null && (
+            <p className="mt-1 text-sm text-ink-soft tabular-nums">
+              {formatDate(Date.parse(`${state.examDate}T12:00:00+05:00`), lang)}
+              {state.targetScore !== null && ` · ${t(lang, "statTarget").toLowerCase()} ${state.targetScore} / ${max}`}
+            </p>
+          )}
+          <details className="group mt-3" open={state.examDate === null}>
+            <summary className={`cursor-pointer text-sm font-semibold underline underline-offset-4 ${state.examDate === null ? "hidden" : ""}`}>
+              {t(lang, "planChange")}
+            </summary>
+          <form action={savePlanAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <input type="hidden" name="subject" value={subject} />
+            <label className="grid gap-1 text-sm">
+              {t(lang, "planExamDate")}
+              <input type="date" name="examDate" required min={minDate} defaultValue={state.examDate ?? ""} className="rounded-lg border border-rule bg-sheet px-3 py-2" />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {t(lang, "planTarget", { max })}
+              <input
+                type="number"
+                name="targetScore"
+                required
+                min={0}
+                max={max}
+                step={1}
+                defaultValue={state.targetScore ?? undefined}
+                className="rounded-lg border border-rule bg-sheet px-3 py-2"
+              />
+            </label>
+            <button className="btn btn-primary">{t(lang, "planSave")}</button>
+          </form>
+          </details>
         </section>
 
         {/* 3. Задание на сегодня и серия */}
@@ -148,6 +239,9 @@ export default async function PlanPage(props: PageProps<"/plan">) {
             )}
           </p>
         </section>
+
+          </>
+        )}
 
         {/* 4. Прогноз → цель */}
         <section className="card mt-6 p-5" aria-labelledby="forecast-title">
@@ -179,7 +273,7 @@ export default async function PlanPage(props: PageProps<"/plan">) {
           <ul className="mt-3 divide-y divide-rule">
             {state.sections.map((s) => (
               <li key={s.topicId} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="min-w-0 truncate">{lang === "kz" ? s.nameKz : s.nameRu}</span>
+                <span className="min-w-0 leading-snug">{lang === "kz" ? s.nameKz : s.nameRu}</span>
                 <span className="flex shrink-0 items-center gap-2 tabular-nums text-muted">
                   {s.accuracy !== null && <span>{Math.round(s.accuracy * 100)}%</span>}
                   <BandChip band={s.band} answered={s.answered} lang={lang} />
@@ -192,12 +286,12 @@ export default async function PlanPage(props: PageProps<"/plan">) {
             <ul className="mt-2 space-y-2">
               {state.weak.map((w) => (
                 <li key={w.topicId} className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate text-sm">{lang === "kz" ? w.nameKz : w.nameRu}</span>
+                  <span className="min-w-0 text-sm leading-snug">{lang === "kz" ? w.nameKz : w.nameRu}</span>
                   <form action={startAttempt}>
                     <input type="hidden" name="mode" value="topic" />
                     <input type="hidden" name="topicId" value={w.topicId} />
                     <input type="hidden" name="subjectId" value={subject} />
-                    <button className="btn px-3 py-1 text-sm">{t(lang, "practiceTopic")}</button>
+                    <button className="btn btn-quiet min-h-10 px-3 text-sm whitespace-nowrap">{t(lang, "practiceTopic")}</button>
                   </form>
                 </li>
               ))}
@@ -222,6 +316,8 @@ const BAND_STYLE = {
 /** Полоса освоения раздела. Тема с 1–2 ответами помечается «мало ответов», как в профиле. */
 function BandChip({ band, answered, lang }: { band: keyof typeof BAND_STYLE; answered: number; lang: Lang }) {
   const key: DictKey = band === "unknown" ? "levelNew" : band === "weak" ? "levelWeak" : band === "mid" ? "levelOk" : "levelStrong";
-  const label = answered > 0 && answered < 3 ? t(lang, "levelFew") : t(lang, key);
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${BAND_STYLE[band]}`}>{label}</span>;
+  // 1–2 ответа — ещё не вывод: нейтральный цвет, иначе «мало ответов» выглядит то успехом, то провалом
+  const few = answered > 0 && answered < 3;
+  const label = few ? t(lang, "levelFew") : t(lang, key);
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${few ? BAND_STYLE.unknown : BAND_STYLE[band]}`}>{label}</span>;
 }
