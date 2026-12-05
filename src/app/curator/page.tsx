@@ -2,12 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CuratorTabs } from "@/components/curator-tabs";
 import { Header } from "@/components/header";
-import { listStudents } from "@/lib/curator";
-import { unreadFromStudents } from "@/lib/school";
-import { formatDate, t, type Lang } from "@/lib/i18n";
+import { listStudents, type StudentRow } from "@/lib/curator";
+import { listHomeworkForStudent, unreadFromStudents } from "@/lib/school";
+import { attentionReasons, sortByAttention, type AttentionReason } from "@/lib/attention";
+import { t, type Lang } from "@/lib/i18n";
 import { getCurrentUser, getLang } from "@/lib/request-context";
-
-const DAY = 24 * 60 * 60 * 1000;
 
 function ago(ts: number | null, lang: Lang) {
   if (!ts) return t(lang, "never");
@@ -29,8 +28,27 @@ export default async function CuratorPage() {
     );
   }
 
-  const [students, unread] = await Promise.all([listStudents(me.id, lang), unreadFromStudents(me.id)]);
+  const [rows, unread] = await Promise.all([listStudents(me.id, lang), unreadFromStudents(me.id)]);
   const now = Date.now();
+  // Просроченные домашки: срок прошёл, а домашка не сдана
+  const overdue = await Promise.all(
+    rows.map(
+      async (s) =>
+        (await listHomeworkForStudent(s.id, me.id, lang, "curator")).filter((h) => h.dueAt < now && (h.status.state === "todo" || h.status.state === "started")).length,
+    ),
+  );
+  const students = sortByAttention(
+    rows.map((s, i) => ({
+      ...s,
+      reasons: attentionReasons(
+        { lastAt: s.lastAt, week: s.week, accuracy: s.accuracy, overdueHomework: overdue[i], unread: unread.get(s.id) ?? 0, planEndedAt: s.planEndedAt },
+        s.total,
+        now,
+      ),
+    })),
+  );
+  const needs = students.filter((s) => s.reasons.length > 0);
+  const others = students.filter((s) => s.reasons.length === 0);
 
   return (
     <>
@@ -51,49 +69,88 @@ export default async function CuratorPage() {
         {students.length === 0 ? (
           <p className="card mt-5 p-4 text-ink-soft">{t(lang, "curatorEmpty")}</p>
         ) : (
-          <ul className="mt-5 space-y-3">
-            {students.map((s) => {
-              const inactive = !s.lastAt || now - s.lastAt > 3 * DAY;
-              const acc = s.accuracy === null ? "—" : `${Math.round(s.accuracy * 100)}%`;
-              return (
-                <li key={s.id}>
-                  <Link href={`/curator/${s.id}`} className="card block p-4 hover:border-ink-soft">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="flex items-center gap-2 text-lg font-semibold">
-                        {s.name}
-                        {s.planEndedAt ? (
-                          <span className="text-sm font-normal text-bad">{t(lang, "planEndedMark", { date: formatDate(s.planEndedAt, lang) })}</span>
-                        ) : null}
-                        {unread.get(s.id) ? (
-                          <span className="rounded-full bg-pen px-2 py-0.5 text-xs font-bold text-on-ink" aria-label={t(lang, "chatMsgUnread")}>
-                            {unread.get(s.id)}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className={`text-sm ${inactive ? "font-semibold text-bad" : "text-muted"}`}>
-                        {inactive && s.lastAt ? t(lang, "inactiveWarn") : `${t(lang, "colLast")}: ${ago(s.lastAt, lang)}`}
-                      </span>
-                    </div>
-                    <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
-                      {[
-                        [String(s.week), t(lang, "colWeek")],
-                        [acc, t(lang, "colAccuracy")],
-                        [String(s.due), t(lang, "colDue")],
-                        [String(s.weakTopics), t(lang, "colWeak")],
-                      ].map(([v, l], i) => (
-                        <div key={l} className="rounded-lg bg-paper px-1 py-2">
-                          <dd className={`font-serif text-xl font-semibold tabular-nums ${i === 3 && s.weakTopics > 0 ? "text-bad" : ""}`}>{v}</dd>
-                          <dt className="text-[0.7rem] leading-tight text-muted">{l}</dt>
-                        </div>
-                      ))}
-                    </dl>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <section className="mt-5" aria-labelledby="attn-title">
+              <h2 id="attn-title" className="font-serif text-xl font-semibold">
+                {t(lang, "attnTitle")} {needs.length > 0 && <span className="text-pen tabular-nums">· {needs.length}</span>}
+              </h2>
+              {needs.length === 0 ? (
+                <p className="mt-2 text-ink-soft">{t(lang, "attnNone")}</p>
+              ) : (
+                <ul className="mt-3 space-y-3">
+                  {needs.map((s) => (
+                    <StudentCard key={s.id} s={s} lang={lang} />
+                  ))}
+                </ul>
+              )}
+            </section>
+            {others.length > 0 && (
+              <section className="mt-8" aria-labelledby="others-title">
+                <h2 id="others-title" className="font-serif text-xl font-semibold">{t(lang, needs.length ? "attnOthers" : "attnAll")}</h2>
+                <ul className="mt-3 space-y-3">
+                  {others.map((s) => (
+                    <StudentCard key={s.id} s={s} lang={lang} />
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
         )}
       </main>
     </>
+  );
+}
+
+function reasonText(r: AttentionReason, lang: Lang): string {
+  switch (r.kind) {
+    case "overdue":
+      return t(lang, "attnOverdue", { n: r.count });
+    case "inactive":
+      return r.days === null ? t(lang, "attnNever") : t(lang, "attnInactive", { n: r.days });
+    case "lowAccuracy":
+      return t(lang, "attnLowAcc", { n: Math.round(r.accuracy * 100) });
+    case "unread":
+      return t(lang, "attnUnread", { n: r.count });
+    case "planEnded":
+      return t(lang, "attnPlanEnded");
+  }
+}
+
+/** Карточка ученика: причины внимания — пометки красной ручкой куратора, ниже короткая сводка. */
+function StudentCard({ s, lang }: { s: StudentRow & { reasons: AttentionReason[] }; lang: Lang }) {
+  const acc = s.accuracy === null ? "—" : `${Math.round(s.accuracy * 100)}%`;
+  return (
+    <li>
+      <Link href={`/curator/${s.id}`} className={`card block p-4 hover:border-ink-soft ${s.reasons.length ? "border-l-4 border-l-pen" : ""}`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-lg font-semibold">{s.name}</span>
+          <span className="text-sm text-muted">
+            {t(lang, "colLast")}: {ago(s.lastAt, lang)}
+          </span>
+        </div>
+        {s.reasons.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {s.reasons.map((r) => (
+              <li key={r.kind} className="rounded-full bg-bad-tint px-2.5 py-0.5 text-sm font-medium text-bad">
+                {reasonText(r, lang)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
+          {[
+            [String(s.week), t(lang, "colWeek")],
+            [acc, t(lang, "colAccuracy")],
+            [String(s.due), t(lang, "colDue")],
+            [String(s.weakTopics), t(lang, "colWeak")],
+          ].map(([v, l]) => (
+            <div key={l} className="rounded-lg bg-paper px-1 py-2">
+              <dd className="font-serif text-xl font-semibold tabular-nums">{v}</dd>
+              <dt className="text-[0.7rem] leading-tight text-muted">{l}</dt>
+            </div>
+          ))}
+        </dl>
+      </Link>
+    </li>
   );
 }
