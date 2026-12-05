@@ -60,7 +60,7 @@ test.describe("тариф: пробная неделя → истечение �
 
     // Задачи: 10 в день бесплатно, 11-я — лимит
     await student.goto("/");
-    await student.getByRole("button", { name: /Начать: 10 вопросов|Быстрая тренировка/ }).click();
+    await student.getByRole("button", { name: /Начать: 10 вопросов|Быстрая тренировка|Сначала просто порешать/ }).click();
     await expect(student).toHaveURL(/\/practice\//);
     const attemptId = student.url().split("/practice/")[1].split(/[?#]/)[0];
     const statuses = await answerCorrect(student, attemptId, 10);
@@ -68,7 +68,7 @@ test.describe("тариф: пробная неделя → истечение �
 
     // Вторая попытка того же дня — лимит
     await student.goto("/");
-    await student.getByRole("button", { name: /Начать: 10 вопросов|Быстрая тренировка/ }).click();
+    await student.getByRole("button", { name: /Начать: 10 вопросов|Быстрая тренировка|Сначала просто порешать/ }).click();
     await expect(student).toHaveURL(/\/plans\?feature=limit/);
 
     // ИИ закрыт (402), чат закрыт; админ выдаёт тариф — всё открывается

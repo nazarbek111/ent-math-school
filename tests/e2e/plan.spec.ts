@@ -28,9 +28,9 @@ test.describe("план до ЕНТ: регистрация → диагност
     await setLang(context, "ru");
     await registerStudent(page, uniqEmail("plan"));
 
-    // Главная: карточка плана ведёт на страницу плана
+    // Главная: следующий шаг нового ученика — входной тест
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /План до ЕНТ/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Узнай свой балл", level: 1 })).toBeVisible();
 
     // Диагностика: 20 заданий, потом итог с картой разделов и 3 слабыми темами
     await page.goto("/plan");
