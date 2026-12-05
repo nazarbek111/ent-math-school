@@ -106,6 +106,16 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
     return () => clearInterval(id);
   }, [deadline, serverNow, submit]);
 
+  // Новый вопрос начинается сверху: на телефоне иначе остаёшься внизу длинного условия предыдущего
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+  }, [index]);
+
   const q = qs[index];
   const cur = answers[q.id];
   const sel = Array.isArray(cur) ? cur : [];
@@ -266,24 +276,29 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
       )}
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-paper/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
+        {/* Главное действие — перейти дальше. Сдать можно в любой момент, но это вторичная кнопка (с подтверждением),
+            и только на последнем вопросе она становится главной. */}
         <div className="mx-auto flex max-w-3xl gap-2">
-          <button className="btn btn-quiet px-4" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
+          <button
+            className="btn btn-quiet px-4"
+            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+            disabled={index === 0}
+            aria-label={t(lang, "prevQuestion")}
+          >
             ‹
           </button>
           <button
-            className="btn btn-quiet px-4"
-            onClick={() => setIndex((i) => Math.min(qs.length - 1, i + 1))}
-            disabled={index === qs.length - 1}
-          >
-            ›
-          </button>
-          <button
-            className="btn btn-primary flex-1"
+            className={`btn ${index === qs.length - 1 ? "btn-primary flex-1" : "btn-quiet px-3 sm:px-4"}`}
             disabled={sending}
             onClick={() => (answeredCount < qs.length ? setConfirming(true) : submit())}
           >
             {t(lang, view.mode === "diagnostic" ? "planDiagFinish" : "examFinish")}
           </button>
+          {index < qs.length - 1 && (
+            <button className="btn btn-primary flex-1" onClick={() => setIndex((i) => Math.min(qs.length - 1, i + 1))}>
+              {t(lang, "nextShort")} <span aria-hidden>›</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

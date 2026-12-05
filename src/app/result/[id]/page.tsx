@@ -92,21 +92,21 @@ export default async function ResultPage(props: PageProps<"/result/[id]">) {
               <ul className="mt-3 space-y-3">
                 {r.mistakes.map((q) => {
                   const fb = q.feedback!;
-                  const text = (ids: string[]) =>
+                  const html = (ids: string[]) =>
                     q.options
                       .filter((o) => ids.includes(o.id))
-                      .map((o) => o.text)
+                      .map((o) => o.textHtml)
                       .join("; ");
                   return (
                     <li key={q.id} className="card p-4">
                       <RichText as="div" html={q.promptHtml} className="font-serif font-medium" />
                       <div className="mt-2 text-sm">
                         <span className="text-muted">{t(lang, "yourAnswer")}: </span>
-                        <span className="text-bad">{fb.selectedIds.length ? text(fb.selectedIds) : t(lang, "noAnswer")}</span>
+                        {fb.selectedIds.length ? <RichText html={html(fb.selectedIds)} className="text-bad" /> : <span className="text-bad">{t(lang, "noAnswer")}</span>}
                       </div>
                       <div className="text-sm">
                         <span className="text-muted">{t(lang, "rightAnswer")}: </span>
-                        <span className="font-medium text-good">{text(fb.correctIds)}</span>
+                        <RichText html={html(fb.correctIds)} className="font-medium text-good" />
                       </div>
                       <RichText as="p" html={fb.explanationHtml} className="mt-2 block text-sm leading-relaxed text-ink-soft" />
                       {fb.source.legalRef && <p className="mt-2 text-sm font-medium text-law">{fb.source.legalRef}</p>}

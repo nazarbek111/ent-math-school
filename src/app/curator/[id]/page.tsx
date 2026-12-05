@@ -125,11 +125,11 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
                   <RichText as="p" html={mathToHtml(m.prompt)} className="mt-2 block font-medium" />
                   <p className="mt-2 text-sm">
                     <span className="text-muted">{t(lang, "yourAnswer")}: </span>
-                    <span className="font-semibold text-bad">{m.chosen.join(", ")}</span>
+                    <RichText html={m.chosen.map((c) => mathToHtml(c)).join("; ")} className="font-semibold text-bad" />
                   </p>
                   <p className="text-sm">
                     <span className="text-muted">{t(lang, "rightAnswer")}: </span>
-                    <span className="font-semibold text-good">{m.correct.join(", ")}</span>
+                    <RichText html={m.correct.map((c) => mathToHtml(c)).join("; ")} className="font-semibold text-good" />
                   </p>
                 </li>
               ))}

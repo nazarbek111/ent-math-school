@@ -9,7 +9,7 @@ function formatDate(iso: string, lang: Lang) {
   });
 }
 
-/** Блок «откуда это»: норма права как печать, источник, честный статус проверки. */
+/** Блок «откуда это»: ключевая формула как печать, источник и честный статус проверки одной строкой. */
 export function SourceNote({ source, lang }: { source: FeedbackView["source"]; lang: Lang }) {
   return (
     <div className="mt-4 space-y-3 border-t border-rule pt-4">
@@ -19,30 +19,26 @@ export function SourceNote({ source, lang }: { source: FeedbackView["source"]; l
           <div className="font-serif text-[0.95rem] font-semibold">{source.legalRef}</div>
         </div>
       )}
-      <div className="text-sm">
-        <span className="text-muted">{t(lang, "source")}: </span>
+      {/* Источник и статус проверки — одной тихой строкой: это справка, а не главное на экране.
+          Служебная заметка для проверяющего (reviewNote) ученику не показывается. */}
+      <p className="text-xs leading-relaxed text-muted">
+        {t(lang, "source")}:{" "}
         {source.url ? (
           <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
             {source.title}
           </a>
         ) : (
-          <span>{source.title}</span>
+          source.title
         )}
-      </div>
-      {source.verifiedAt ? (
-        <div className="text-sm text-good">
-          {t(lang, "verifiedOn")}: {formatDate(source.verifiedAt, lang)}
-        </div>
-      ) : (
-        <div className="rounded-lg bg-pending-tint px-3 py-2 text-sm text-pending">
-          <div className="font-semibold">{t(lang, "notVerified")}</div>
-          {source.reviewNote && (
-            <div className="mt-0.5">
-              {t(lang, "reviewNoteLabel")}: {source.reviewNote}
-            </div>
-          )}
-        </div>
-      )}
+        {" · "}
+        {source.verifiedAt ? (
+          <span className="text-good">
+            {t(lang, "verifiedOn")}: {formatDate(source.verifiedAt, lang)}
+          </span>
+        ) : (
+          <span>{t(lang, "notVerified")}</span>
+        )}
+      </p>
     </div>
   );
 }

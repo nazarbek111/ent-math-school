@@ -22,16 +22,17 @@ function bandLabel(band: keyof typeof BAND_STYLE, lang: Lang): string {
 }
 
 /** Ответ ученика и верный ответ текстом. Для соответствия — пары «левая → правая». */
+/** HTML ответа (формулы уже отрендерены); noAnswer — обычный текст, экранировать нечего. */
 function answerText(q: QuestionView, ids: string[], pairs: Record<string, string>, lang: Lang): string {
   const pairList = Object.entries(pairs);
   if (q.type === "matching") {
     if (!pairList.length) return t(lang, "noAnswer");
     return pairList
-      .map(([l, r]) => `${q.left.find((o) => o.id === l)?.text ?? ""} → ${q.right.find((o) => o.id === r)?.text ?? ""}`)
+      .map(([l, r]) => `${q.left.find((o) => o.id === l)?.textHtml ?? ""} → ${q.right.find((o) => o.id === r)?.textHtml ?? ""}`)
       .join("; ");
   }
   if (!ids.length) return t(lang, "noAnswer");
-  return q.options.filter((o) => ids.includes(o.id)).map((o) => o.text).join("; ");
+  return q.options.filter((o) => ids.includes(o.id)).map((o) => o.textHtml).join("; ");
 }
 
 export default async function DiagnosticPage(props: PageProps<"/plan/diagnostic/[id]">) {
@@ -116,12 +117,12 @@ export default async function DiagnosticPage(props: PageProps<"/plan/diagnostic/
                   </div>
                   <div className="mt-1 text-sm">
                     <span className="text-muted">{t(lang, "yourAnswer")}: </span>
-                    <span>{answerText(q, fb.selectedIds, fb.selectedPairs, lang)}</span>
+                    <RichText html={answerText(q, fb.selectedIds, fb.selectedPairs, lang)} />
                   </div>
                   {!fb.isCorrect && (
                     <div className="text-sm">
                       <span className="text-muted">{t(lang, "rightAnswer")}: </span>
-                      <span className="font-medium text-good">{answerText(q, fb.correctIds, fb.correctPairs, lang)}</span>
+                      <RichText html={answerText(q, fb.correctIds, fb.correctPairs, lang)} className="font-medium text-good" />
                     </div>
                   )}
                   <RichText as="p" html={fb.explanationHtml} className="mt-2 text-sm leading-relaxed text-ink-soft" />
