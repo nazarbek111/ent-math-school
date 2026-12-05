@@ -31,19 +31,19 @@ export default async function FormulasPage() {
     <>
       <Header lang={lang} path="/formulas" />
       <main className="mx-auto max-w-3xl px-4">
-        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight">{t(lang, "glossaryTitle")}</h1>
+        <h1 className="rise mt-3 font-serif text-3xl font-bold tracking-tight">{t(lang, "glossaryTitle")}</h1>
 
         <section className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="card flex flex-col gap-3 p-4">
+          <div className="rise card flex flex-col gap-3 p-4" style={{ animationDelay: "60ms" }}>
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-on-ink">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-law text-on-accent">
                 <IconRepeat className="h-6 w-6" />
               </span>
-              <span className="font-serif text-xl font-semibold">{t(lang, "formulaHubTrainTitle")}</span>
+              <span className="font-serif text-xl font-bold tracking-tight">{t(lang, "formulaHubTrainTitle")}</span>
             </div>
             <p className="text-sm leading-snug text-ink-soft">{t(lang, "formulaHubTrainDesc")}</p>
             {session && session.queueLength > 0 ? (
-              <Link href="/formulas/train" className="btn btn-primary w-full">
+              <Link href="/formulas/train" className="btn btn-primary press w-full">
                 {t(lang, "formulaTrainCta", { n: session.queueLength, w: plural(lang, session.queueLength, P_FORMULAS) })}
               </Link>
             ) : (
@@ -53,12 +53,12 @@ export default async function FormulasPage() {
             )}
           </div>
 
-          <div className="card flex flex-col gap-3 p-4">
+          <div className="rise card flex flex-col gap-3 p-4" style={{ animationDelay: "140ms" }}>
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-law-tint text-law">
                 <IconFormula className="h-6 w-6" />
               </span>
-              <span className="font-serif text-xl font-semibold">{t(lang, "formulaHubQuizTitle")}</span>
+              <span className="font-serif text-xl font-bold tracking-tight">{t(lang, "formulaHubQuizTitle")}</span>
             </div>
             <p className="text-sm leading-snug text-ink-soft">{t(lang, "formulaHubQuizDesc")}</p>
             <form action={startFormulaQuizAction}>
@@ -67,7 +67,7 @@ export default async function FormulasPage() {
           </div>
         </section>
 
-        <h2 className="mt-8 font-serif text-xl font-semibold">{t(lang, "glossaryLabel")}</h2>
+        <h2 className="rise mt-8 font-serif text-xl font-bold tracking-tight" style={{ animationDelay: "220ms" }}>{t(lang, "glossaryLabel")}</h2>
         <GlossaryView terms={terms} branches={branches} lang={lang} />
         <p className="mt-6 text-sm text-muted">{t(lang, "glossaryNote")}</p>
       </main>
