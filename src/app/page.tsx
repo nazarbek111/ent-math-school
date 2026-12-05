@@ -218,8 +218,9 @@ export default async function HomePage(props: PageProps<"/">) {
 
   return (
     <>
-      <Header lang={lang} path="/" />
-      <main className="mx-auto max-w-3xl px-4 pb-6">
+      <Header lang={lang} path="/" wide />
+      {/* Телефон — одна колонка; компьютер — две: слева «где я» (прогноз, цифры, неделя), справа «что делать» */}
+      <main className="mx-auto max-w-3xl px-4 pb-6 lg:max-w-5xl">
         {deleted && <p className="mt-3 rounded-xl bg-good-tint px-3 py-2 text-sm text-good">{t(lang, "deleted")}</p>}
 
         {me?.registered && me.role === "curator" && (
@@ -232,6 +233,8 @@ export default async function HomePage(props: PageProps<"/">) {
           </Link>
         )}
 
+        <div className="lg:mt-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-10">
+        <div className="lg:sticky lg:top-6 lg:rounded-[28px] lg:border lg:border-rule lg:bg-sheet/60 lg:p-6">
         {/* Привет и серия */}
         <div className="rise mt-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -300,13 +303,15 @@ export default async function HomePage(props: PageProps<"/">) {
           })}
         </ol>
 
+        </div>
+        <div className="lg:[&>*:first-child]:mt-0">
         <HeroCard hero={hero} lang={lang} solvedToday={stats.today} streak={stats.streak} />
 
         {/* Слабые темы бегущей строкой */}
         {weak.length > 0 && (
           <section className="rise mt-6" style={{ animationDelay: "300ms" }} aria-labelledby="weak-title">
             <h2 id="weak-title" className="font-serif text-lg font-bold">{t(lang, "needWorkTitle")}</h2>
-            <div className="-mx-4 mt-3 overflow-hidden">
+            <div className="-mx-4 mt-3 overflow-hidden lg:mx-0 lg:[mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
               <ul className="marquee flex w-max gap-2 px-4">
                 {[...weak, ...weak, ...weak].map((tp, i) => (
                   <li key={`${tp.id}-${i}`} aria-hidden={i >= weak.length ? true : undefined}>
@@ -431,6 +436,8 @@ export default async function HomePage(props: PageProps<"/">) {
         </section>
 
         <p className="mt-8 text-sm leading-relaxed text-muted">{t(lang, "demoBanner")}</p>
+        </div>
+        </div>
       </main>
     </>
   );
