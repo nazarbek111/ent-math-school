@@ -6,7 +6,7 @@ import { RichText } from "./rich-text";
 
 /**
  * Разбор по шагам: показываем по одному шагу («Следующий шаг»).
- * Шаг с типичной ошибкой помечен красной ручкой куратора (.pen-note).
+ * Шаг с типичной ошибкой помечен атрибутом data-mistake и цветом bad.
  */
 export function StepSolver({ steps, lang }: { steps: { html: string; mistake: boolean }[]; lang: Lang }) {
   const [shown, setShown] = useState(1);
@@ -19,7 +19,7 @@ export function StepSolver({ steps, lang }: { steps: { html: string; mistake: bo
             <span className="absolute top-0 left-0 w-6 text-right text-sm text-muted tabular-nums">{i + 1}</span>
             <RichText as="div" html={s.html} className="block leading-[1.65]" />
             {s.mistake && (
-              <p className="pen-note mt-1 flex items-start gap-1.5 text-[1.05rem]">
+              <p data-mistake="true" className="mt-1 flex items-start gap-1.5 text-[1.05rem] font-semibold text-bad">
                 <span aria-hidden>✗</span>
                 <span>{t(lang, "typicalMistake")}</span>
               </p>

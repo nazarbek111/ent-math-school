@@ -13,6 +13,7 @@ import { getAttemptView, getSelfCheckAttempt } from "@/lib/practice";
 import { formulas, getLesson } from "@/lib/reference-data";
 import { getCurrentUser, getLang } from "@/lib/request-context";
 import { getCourse, isLessonRead } from "@/lib/school";
+import { ProgressRing } from "@/components/progress-ring";
 
 export default async function LessonPage(props: PageProps<"/course/[topic]">) {
   const { topic } = await props.params;
@@ -39,13 +40,18 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
     <>
       <Header lang={lang} back="/course" path={`/course/${topic}`} title={t(lang, "navCourse")} />
       <main className="mx-auto max-w-3xl px-4">
-        <p className="mt-3 text-sm text-muted">{cur.section}</p>
-        <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">{cur.name}</h1>
+        <p className="rise mt-3 text-sm text-muted">{cur.section}</p>
+        <div className="rise mt-1 flex items-center gap-4" style={{ animationDelay: "60ms" }}>
+          <ProgressRing value={cur.mastery.total > 0 ? cur.mastery.answered / cur.mastery.total : 0} size={64}>
+            {cur.mastery.answered}/{cur.mastery.total}
+          </ProgressRing>
+          <h1 className="font-serif text-3xl font-bold tracking-tight sm:text-4xl">{cur.name}</h1>
+        </div>
         <p className="mt-2 text-ink-soft">{t(lang, "lessonMeta", { min: cur.minutes, n: cur.mastery.total })}</p>
 
         <article className="mt-6 space-y-8">
           <section>
-            <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonTheory")}</h2>
+            <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "lessonTheory")}</h2>
             <div className="mt-3 space-y-3 text-[1.05rem] leading-[1.75]">
               {lesson.theory.map((p, i) => (
                 <RichText key={i} as="p" html={html(p)} className="block max-w-[68ch]" />
@@ -55,7 +61,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
 
           {lessonFormulas.length > 0 && (
             <section>
-              <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonFormulas")}</h2>
+              <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "lessonFormulas")}</h2>
               <ul className="card mt-3 divide-y divide-rule">
                 {lessonFormulas.map((f) => (
                   <li key={f.id} className="px-4 py-3">
@@ -68,14 +74,14 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
           )}
 
           <section>
-            <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonExamples")}</h2>
+            <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "lessonExamples")}</h2>
             <div className="mt-3 space-y-6">
               {lesson.examples.map((ex, i) => {
                 const steps = ex.steps.map((s) => ({ html: mathToHtml(tx(s)), mistake: s.mistake === true }));
                 const figure = ex.figure ? (lang === "kz" ? ex.figure.kz : ex.figure.ru) : null;
                 return (
-                  <div key={i} className="graph-paper notebook-margin overflow-hidden rounded-2xl border border-rule">
-                    <div className="py-4 pr-4 pl-16">
+                  <div key={i} data-example="true" className="card overflow-hidden p-0">
+                    <div className="px-4 py-4">
                       <p className="text-sm text-muted">{t(lang, "lessonExampleN", { n: i + 1 })}</p>
                       <RichText as="p" html={html(ex.problem)} className="mt-1 block font-semibold leading-[1.6]" />
                       {figure && <RichText as="div" html={figure} className="fig mt-3 max-w-xs" />}
@@ -84,7 +90,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
                       </div>
                       <p className="mt-4 flex flex-wrap items-center gap-2 font-semibold">
                         {t(lang, "lessonAnswer")}: <RichText html={html(ex.answer)} className="font-serif" />
-                        <svg viewBox="0 0 40 28" className="h-6 w-9 text-pen" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <svg viewBox="0 0 40 28" className="h-6 w-9 text-good" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                           <path d="M3 15 L14 25 L37 3" />
                         </svg>
                       </p>
@@ -97,11 +103,11 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
 
           {lesson.mistakes.length > 0 && (
             <section>
-              <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonMistakes")}</h2>
+              <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "lessonMistakes")}</h2>
               <ul className="mt-3 space-y-2.5">
                 {lesson.mistakes.map((m, i) => (
                   <li key={i} className="flex gap-3 leading-relaxed">
-                    <span className="pen-note mt-[-2px] shrink-0 text-2xl leading-none" aria-hidden>
+                    <span className="mt-[-2px] shrink-0 text-2xl leading-none font-bold text-bad" aria-hidden>
                       ✗
                     </span>
                     <RichText html={html(m)} />
@@ -113,7 +119,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
         </article>
 
         <section id="selfcheck" className="card mt-8 scroll-mt-6 p-4 sm:p-5">
-          <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonSelfCheck")}</h2>
+          <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "lessonSelfCheck")}</h2>
           <p className="mt-1 text-sm text-ink-soft">{t(lang, "lessonSelfCheckHint")}</p>
           {selfCheckView ? (
             <Quiz view={selfCheckView} lang={lang} embedded />
@@ -128,7 +134,7 @@ export default async function LessonPage(props: PageProps<"/course/[topic]">) {
 
         <section id="practice" className="card mt-8 scroll-mt-6 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-xl font-semibold">{t(lang, "lessonPractice")}</h2>
+            <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "lessonPractice")}</h2>
             <MasteryChip mastery={cur.mastery} lang={lang} />
           </div>
           <p className="mt-1 text-sm text-ink-soft">{t(lang, "lessonPracticeHint")}</p>

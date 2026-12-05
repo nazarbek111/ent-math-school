@@ -17,16 +17,16 @@ test.describe("микроурок", () => {
     await expect(page.locator("main")).not.toContainText("$\\sqrt");
 
     // Разбор примера по шагам: «следующий шаг» открывает шаги по одному
-    const example = page.locator("main .graph-paper").first();
+    const example = page.locator("main [data-example]").first();
     await expect(example).toContainText("Пример 1");
     await expect(example).toContainText("Шаг 1 из");
     await example.getByRole("button", { name: "Следующий шаг" }).click();
     await expect(example).toContainText("Шаг 2 из");
 
-    // Шаг с типичной ошибкой помечен красной ручкой (.pen-note)
+    // Шаг с типичной ошибкой помечен атрибутом data-mistake
     await example.getByRole("button", { name: "Показать все шаги" }).click();
     await expect(example.getByRole("button", { name: "Следующий шаг" })).toHaveCount(0);
-    await expect(example.locator(".pen-note", { hasText: "Типичная ошибка" }).first()).toBeVisible();
+    await expect(example.locator("[data-mistake]", { hasText: "Типичная ошибка" }).first()).toBeVisible();
 
     // «Проверь себя»: три задачи темы из банка, ответ проверяет сервер и открывает разбор
     const selfCheck = page.locator("#selfcheck");
