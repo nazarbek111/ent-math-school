@@ -136,6 +136,12 @@ def card_translator(q, number, title):
     """Карточка для переводчика: таблица id · место | русский | казахский | замечание."""
     out = header(q, number, title)
     rid, rows = rows_translator(q)
+    # строки, где русский и казахский совпадают (числа, формулы без слов), переводить нечего — не выводим
+    rows = [r for r in rows if r[1].strip() != r[2].strip()]
+    if not rows:
+        out.append(f"`{rid}`: все строки совпадают (числа и формулы без слов), переводить нечего.")
+        out.append("")
+        return "\n".join(out)
     out.append("| id · место | Русский | Казахский | Замечание |")
     out.append("|---|---|---|---|")
     for place, ru, kz in rows:
