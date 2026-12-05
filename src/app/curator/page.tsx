@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CuratorTabs } from "@/components/curator-tabs";
+import { Mascot } from "@/components/mascot";
 import { Header } from "@/components/header";
 import { listStudents, type StudentRow } from "@/lib/curator";
 import { listHomeworkForStudent, unreadFromStudents } from "@/lib/school";
@@ -54,12 +55,12 @@ export default async function CuratorPage() {
     <>
       <Header lang={lang} path="/curator" />
       <main className="mx-auto max-w-3xl px-4">
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="rise mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight">{t(lang, "curatorTitle")}</h1>
+            <h1 className="font-serif text-3xl font-bold tracking-tight">{t(lang, "curatorTitle")}</h1>
             <p className="mt-1 text-ink-soft">{t(lang, "studentsCount", { n: students.length })}</p>
           </div>
-          <div className="rounded-xl border-2 border-law px-3 py-1.5 text-law">
+          <div className="rounded-[20px] border-2 border-law bg-law-tint px-3 py-1.5 text-law">
             <div className="text-xs font-medium">{t(lang, "curatorCodeTitle")}</div>
             <div className="font-serif text-xl font-bold tracking-[0.18em] tabular-nums">{me.curatorCode}</div>
           </div>
@@ -70,26 +71,29 @@ export default async function CuratorPage() {
           <p className="card mt-5 p-4 text-ink-soft">{t(lang, "curatorEmpty")}</p>
         ) : (
           <>
-            <section className="mt-5" aria-labelledby="attn-title">
-              <h2 id="attn-title" className="font-serif text-xl font-semibold">
-                {t(lang, "attnTitle")} {needs.length > 0 && <span className="text-pen tabular-nums">· {needs.length}</span>}
-              </h2>
+            <section className="rise mt-5" style={{ animationDelay: "60ms" }} aria-labelledby="attn-title">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="attn-title" className="font-serif text-2xl font-bold tracking-tight">
+                  {t(lang, "attnTitle")} {needs.length > 0 && <span className="text-pen tabular-nums">· {needs.length}</span>}
+                </h2>
+                <Mascot mood={needs.length > 0 ? "think" : "happy"} size={56} />
+              </div>
               {needs.length === 0 ? (
                 <p className="mt-2 text-ink-soft">{t(lang, "attnNone")}</p>
               ) : (
                 <ul className="mt-3 space-y-3">
-                  {needs.map((s) => (
-                    <StudentCard key={s.id} s={s} lang={lang} />
+                  {needs.map((s, i) => (
+                    <StudentCard key={s.id} s={s} lang={lang} delay={120 + i * 90} />
                   ))}
                 </ul>
               )}
             </section>
             {others.length > 0 && (
-              <section className="mt-8" aria-labelledby="others-title">
-                <h2 id="others-title" className="font-serif text-xl font-semibold">{t(lang, needs.length ? "attnOthers" : "attnAll")}</h2>
+              <section className="rise mt-8" style={{ animationDelay: "180ms" }} aria-labelledby="others-title">
+                <h2 id="others-title" className="font-serif text-xl font-bold tracking-tight">{t(lang, needs.length ? "attnOthers" : "attnAll")}</h2>
                 <ul className="mt-3 space-y-3">
-                  {others.map((s) => (
-                    <StudentCard key={s.id} s={s} lang={lang} />
+                  {others.map((s, i) => (
+                    <StudentCard key={s.id} s={s} lang={lang} delay={240 + i * 90} />
                   ))}
                 </ul>
               </section>
@@ -117,11 +121,11 @@ function reasonText(r: AttentionReason, lang: Lang): string {
 }
 
 /** Карточка ученика: причины внимания — пометки красной ручкой куратора, ниже короткая сводка. */
-function StudentCard({ s, lang }: { s: StudentRow & { reasons: AttentionReason[] }; lang: Lang }) {
+function StudentCard({ s, lang, delay }: { s: StudentRow & { reasons: AttentionReason[] }; lang: Lang; delay: number }) {
   const acc = s.accuracy === null ? "—" : `${Math.round(s.accuracy * 100)}%`;
   return (
-    <li>
-      <Link href={`/curator/${s.id}`} className={`card block p-4 hover:border-ink-soft ${s.reasons.length ? "border-l-4 border-l-pen" : ""}`}>
+    <li className="rise" style={{ animationDelay: `${delay}ms` }}>
+      <Link href={`/curator/${s.id}`} className={`card press block p-4 hover:border-ink-soft ${s.reasons.length ? "border-l-4 border-l-pen" : ""}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-lg font-semibold">{s.name}</span>
           <span className="text-sm text-muted">
