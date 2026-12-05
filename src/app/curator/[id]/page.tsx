@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { ChatThread } from "@/components/chat-thread";
 import { Header } from "@/components/header";
 import { HomeworkBadge } from "@/components/homework-badge";
+import { ScoreRing } from "@/components/score-ring";
 import { MasteryChip } from "@/components/mastery-chip";
 import { getStudentDetail } from "@/lib/curator";
 import { formatDate, formatDateTime, t } from "@/lib/i18n";
@@ -12,8 +13,8 @@ import { mathToHtml } from "@/lib/math";
 
 /** Прогноз по предметам для куратора: тот же набор, что у ученика на странице прогресса */
 const CURATOR_FORECASTS = [
-  { id: "math", of: "forecastOf" },
-  { id: "literacy", of: "forecastOfLiteracy" },
+  { id: "math", of: "forecastOf", max: 50 },
+  { id: "literacy", of: "forecastOfLiteracy", max: 10 },
 ] as const;
 
 export default async function StudentPage(props: PageProps<"/curator/[id]">) {
@@ -47,33 +48,32 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
     <>
       <Header lang={lang} back="/curator" path={`/curator/${id}`} title={t(lang, "curatorTitle")} />
       <main className="mx-auto max-w-3xl px-4">
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-          <h1 className="font-serif text-3xl font-semibold tracking-tight">{s.name}</h1>
-          {CURATOR_FORECASTS.map((fc, i) => {
-            const f = forecasts[i];
-            if (!f.ready) return null;
-            return (
-              <p key={fc.id} className="text-right">
-                <span className="font-serif text-3xl font-semibold tabular-nums">{f.score}</span>
-                <span className="ml-1 text-sm text-muted">{t(lang, fc.of)}</span>
-              </p>
-            );
-          })}
-        </div>
+        <h1 className="rise mt-3 font-serif text-3xl font-bold tracking-tight">{s.name}</h1>
+        {forecasts.some((f) => f.ready) && (
+          <section className="rise mt-4 grid gap-4 sm:grid-cols-2" style={{ animationDelay: "60ms" }} aria-label={t(lang, "statForecast")}>
+            {CURATOR_FORECASTS.map((fc, i) => {
+              const f = forecasts[i];
+              if (!f.ready) return null;
+              return (
+                <ScoreRing key={fc.id} value={f.score} max={fc.max} target={null} label={t(lang, fc.of)} sub={t(lang, "ringSub", { max: fc.max })} />
+              );
+            })}
+          </section>
+        )}
 
         {s.planEndedAt && (
-          <p className="card mt-4 p-4 text-sm leading-snug">
+          <p className="rise card mt-4 p-4 text-sm leading-snug" style={{ animationDelay: "120ms" }}>
             <span className="font-semibold text-bad">{t(lang, "planEndedMark", { date: formatDate(s.planEndedAt, lang) })}.</span> {t(lang, "curatorReadonlyNote")}
           </p>
         )}
 
-        <div className="mt-5">
+        <div className="rise mt-5" style={{ animationDelay: "180ms" }}>
           <ChatThread lang={lang} viewer="curator" messages={messages} studentId={s.id} sent={chat === "sent"} error={chat_error} />
         </div>
 
         {hw.length > 0 && (
-          <section className="mt-5">
-            <h2 className="font-serif text-xl font-semibold">{t(lang, "tabHomework")}</h2>
+          <section className="rise mt-5" style={{ animationDelay: "240ms" }}>
+            <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "tabHomework")}</h2>
             <ul className="card mt-3 divide-y divide-rule">
               {hw.map((h) => (
                 <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -89,8 +89,8 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
         )}
 
         {s.subjects.map((sub) => (
-          <section key={sub.id} className="mt-5">
-            <h2 className="font-serif text-xl font-semibold">
+          <section key={sub.id} className="rise mt-5" style={{ animationDelay: "300ms" }}>
+            <h2 className="font-serif text-xl font-bold tracking-tight">
               {t(lang, "topicMap")} · {sub.name}
             </h2>
             <ul className="card mt-3 divide-y divide-rule">
@@ -110,8 +110,8 @@ export default async function StudentPage(props: PageProps<"/curator/[id]">) {
           </section>
         ))}
 
-        <section className="mt-6">
-          <h2 className="font-serif text-xl font-semibold">{t(lang, "recentMistakes")}</h2>
+        <section className="rise mt-6" style={{ animationDelay: "360ms" }}>
+          <h2 className="font-serif text-xl font-bold tracking-tight">{t(lang, "recentMistakes")}</h2>
           {s.mistakes.length === 0 ? (
             <p className="mt-2 text-ink-soft">{t(lang, "noMistakes")}</p>
           ) : (
