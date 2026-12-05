@@ -42,7 +42,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   if (!(await isAdmin())) {
     return (
       <main className="mx-auto max-w-sm px-4 pt-16">
-        <h1 className="font-serif text-2xl font-semibold">Вход в админку</h1>
+        <h1 className="font-serif text-2xl font-bold tracking-tight">Вход в админку</h1>
         <form action={adminLogin} className="mt-4 space-y-3">
           <input
             name="token"
@@ -75,7 +75,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 pt-6">
-      <h1 className="font-serif text-3xl font-semibold">Состояние контента</h1>
+      <h1 className="font-serif text-3xl font-bold tracking-tight">Состояние контента</h1>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {subjects.map((s) => {
@@ -107,7 +107,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
 
       {health.hot.length > 0 && (
         <section className="mt-6">
-          <h2 className="font-serif text-xl font-semibold">Чаще всего жалуются</h2>
+          <h2 className="font-serif text-xl font-bold tracking-tight">Чаще всего жалуются</h2>
           <ul className="card mt-2 divide-y divide-rule text-sm">
             {health.hot.map((h) => (
               <li key={h.questionId} className="flex justify-between gap-3 px-4 py-2">
@@ -122,7 +122,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       )}
 
       <section className="mt-6">
-        <h2 className="font-serif text-xl font-semibold">{t("ru", "adminExamTitle")}</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">{t("ru", "adminExamTitle")}</h2>
         {exam.ok ? (
           <p className="mt-2 text-sm">{t("ru", "adminExamOk")}</p>
         ) : (
@@ -138,13 +138,13 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       </section>
 
       <section id="leads" className="mt-6">
-        <h2 className="font-serif text-xl font-semibold">Заявки, новых: {leads.filter((l) => !l.handledAt).length}</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">Заявки, новых: {leads.filter((l) => !l.handledAt).length}</h2>
         {leads.length === 0 ? (
           <p className="mt-2 text-ink-soft">Заявок пока нет.</p>
         ) : (
           <ul className="card mt-2 divide-y divide-rule text-sm">
             {leads.map((l) => (
-              <li key={l.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${l.handledAt ? "opacity-55" : ""}`}>
+              <li key={l.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${l.handledAt ? "text-ink-soft" : ""}`}>
                 <span className="min-w-0 flex-1 basis-56">
                   <span className="block font-semibold">
                     {l.name}{" "}
@@ -172,7 +172,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       </section>
 
       <section id="plans" className="mt-6">
-        <h2 className="font-serif text-xl font-semibold">Тарифы</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">Тарифы</h2>
         <p className="mt-1 text-sm text-muted">Выдача вручную: оплата пока вне сайта. Дата — последний день действия по Алматы.</p>
         {planMsg === "ok" && <p className="mt-2 text-sm text-good">Тариф выдан.</p>}
         {planMsg === "nouser" && <p className="mt-2 text-sm text-bad">Ученик с таким email или id не найден. Тариф выдают только ученикам.</p>}
@@ -204,7 +204,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       <AdminPayments payMsg={typeof payMsg === "string" ? payMsg : undefined} />
 
       <section id="accounts" className="mt-6">
-        <h2 className="font-serif text-xl font-semibold">Инвайты кураторов</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">Инвайты кураторов</h2>
         <p className="mt-1 text-sm text-ink-soft">Регистрация куратора возможна только по инвайту. Код одноразовый, действует 7 дней.</p>
         <div className="card mt-2 p-4">
           <InviteForm />
@@ -222,7 +222,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       </section>
 
       <section className="mt-6">
-        <h2 className="font-serif text-xl font-semibold">Сброс пароля</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">Сброс пароля</h2>
         <p className="mt-1 text-sm text-ink-soft">Одноразовая ссылка для тех, кто забыл пароль. Передай её человеку лично.</p>
         <div className="card mt-2 p-4">
           <ResetForm />
@@ -230,7 +230,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       </section>
 
       <section id="curators" className="mt-6">
-        <h2 className="font-serif text-xl font-semibold">Кураторы ({curators.length})</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">Кураторы ({curators.length})</h2>
         {curators.length === 0 ? (
           <p className="mt-2 text-ink-soft">Кураторов пока нет.</p>
         ) : (
@@ -259,7 +259,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
       </section>
 
       <section className="mt-6 pb-10">
-        <h2 className="font-serif text-xl font-semibold">Открытые жалобы ({open.length})</h2>
+        <h2 className="font-serif text-xl font-bold tracking-tight">Открытые жалобы ({open.length})</h2>
         {open.length === 0 ? (
           <p className="mt-2 text-ink-soft">Жалоб нет.</p>
         ) : (
@@ -337,7 +337,7 @@ async function AdminPayments({ payMsg }: { payMsg?: string }) {
   const [queue, done] = await Promise.all([listPaymentsForAdmin(["on_review"], 200), listPaymentsForAdmin(["paid", "rejected", "refunded"], 30)]);
   return (
     <section id="payments" className="mt-6">
-      <h2 className="font-serif text-xl font-semibold">Оплаты, на проверке: {queue.length}</h2>
+      <h2 className="font-serif text-xl font-bold tracking-tight">Оплаты, на проверке: {queue.length}</h2>
       <p className="mt-1 text-sm text-muted">
         Подтверждение включает тариф на месяц: с сегодня или с окончания действующего тарифа (продление). Возврат закрывает тариф этой оплаты.
       </p>
