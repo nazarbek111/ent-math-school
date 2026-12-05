@@ -44,13 +44,13 @@ describe("пробник грамотности: состав по специф�
 });
 
 describe("банк грамотности", () => {
-  // Ручной набор (60) и генератор (317) — один предмет
+  // Ручной набор (60) и генератор (320) — один предмет
   const literacy = subjectContent(loadContent(), "literacy");
 
-  it("377 заданий: уровни 184 / 133 / 60", () => {
-    expect(literacy.questions).toHaveLength(377);
+  it("380 заданий: уровни 184 / 136 / 60", () => {
+    expect(literacy.questions).toHaveLength(380);
     const byLevel = [1, 2, 3].map((d) => literacy.questions.filter((q) => q.difficulty === d).length);
-    expect(byLevel).toEqual([184, 133, 60]);
+    expect(byLevel).toEqual([184, 136, 60]);
   });
 
   it("полные пробники без повторов: по 10 заданий, уровни 5 / 3 / 2; уровня 3 хватает на 30", () => {

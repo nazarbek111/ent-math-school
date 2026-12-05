@@ -1188,14 +1188,62 @@ def ineq_multi(r):
         difficulty=2,
     )
 
+
+def quad_multi(r):
+    r1, r2 = r.sample([v for v in range(-9, 10) if v != 0], 2)
+    p, q = -(r1 + r2), r1 * r2
+    k = r.randint(1, 2)
+    shown = r.sample([r1, r2], k)
+    cands = [-r1, -r2, p, q, r1 + r2]
+    others = []
+    for v in cands + r.sample(range(-12, 13), 25):
+        if v not in (r1, r2) and v not in others:
+            others.append(v)
+    others = others[: 6 - k]
+    traps = ["sign" if v in (-r1, -r2) else "formula" if v in (p, q, r1 + r2) else "calc" for v in others]
+    options = [(plain(v), True, None) for v in shown] + [(plain(v), False, t) for v, t in zip(others, traps)]
+    r.shuffle(options)
+    return multiple(
+        prompt=T(f"Какие из чисел являются корнями уравнения ${poly([1, p, q])} = 0$? Выберите все верные ответы.", f"Қай сандар ${poly([1, p, q])} = 0$ теңдеуінің түбірі болады? Барлық дұрыс жауапты таңдаңыз."),
+        options=options,
+        steps=[step(f"По Виету: $x_1 + x_2 = {-p}$, $x_1x_2 = {q}$, корни ${r1}$ и ${r2}$.", f"Виет бойынша: $x_1 + x_2 = {-p}$, $x_1x_2 = {q}$, түбірлері ${r1}$ және ${r2}$."),
+               step(f"В списке корни: {', '.join(plain(v) for v in sorted(shown))}.", f"Тізімдегі түбірлер: {', '.join(plain(v) for v in sorted(shown))}."),
+               step("Ошибка: взять корни с противоположным знаком (сумма корней равна $-p$, а не $p$).", "Қате: түбірлерді қарама-қарсы таңбамен алу (түбірлер қосындысы $p$ емес, $-p$).", True)],
+        difficulty=1,
+        zero=f"x^2+({p})*x+({q})",
+    )
+
+
+def ap_member_multi(r):
+    a1, d = r.randint(-5, 10), r.randint(2, 7)
+    members = [a1 + d * k for k in range(1, 30)]
+    k = r.randint(1, 3)
+    shown = r.sample(members[3:20], k)
+    others = []
+    for v in [m + 1 for m in members[3:20]] + [m - 1 for m in members[3:20]]:
+        if v not in members and v not in others and v > a1:
+            others.append(v)
+    others = r.sample(others, 6 - k)
+    options = [(plain(v), True, None) for v in shown] + [(plain(v), False, "calc") for v in others]
+    r.shuffle(options)
+    return multiple(
+        prompt=T(f"Арифметическая прогрессия: $a_1 = {a1}$, $d = {d}$. Какие из чисел являются её членами? Выберите все верные ответы.", f"Арифметикалық прогрессия: $a_1 = {a1}$, $d = {d}$. Қай сандар оның мүшесі болады? Барлық дұрыс жауапты таңдаңыз."),
+        options=options,
+        steps=[step(f"$a_n = {a1} + {d}(n - 1)$; число $x$ — член прогрессии, если $\\frac{{x - ({a1})}}{{{d}}}$ — целое неотрицательное.", f"$a_n = {a1} + {d}(n - 1)$; $\\frac{{x - ({a1})}}{{{d}}}$ бүтін теріс емес сан болса, $x$ — прогрессия мүшесі."),
+               step("Проверяем: " + ", ".join(f"{v}: ({v} − {a1}) : {d} = {plain(Fr(v - a1, d))}" for v in sorted(shown)) + ".", "Тексереміз: " + ", ".join(f"{v}: ({v} − {a1}) : {d} = {plain(Fr(v - a1, d))}" for v in sorted(shown)) + "."),
+               step("Ошибка: проверять делимость самого числа на $d$, забыв вычесть $a_1$.", "Қате: $a_1$-ді азайтуды ұмытып, санның өзін $d$-ға бөлінуін тексеру.", True)],
+        difficulty=2,
+        zero=f"sin(pi*(x-({a1}))/{d})",
+    )
+
 TEMPLATES = {
-    "eq-basic": [(abs_multi, 4), (eq_linear, 5), (eq_quadratic_big, 4), (eq_vieta_squares, 4), (eq_rational_odz, 4), (eq_fraction, 3), (eq_cubic_multi, 3), (eq_match, 3)],
+    "eq-basic": [(abs_multi, 4), (quad_multi, 5), (eq_linear, 5), (eq_quadratic_big, 4), (eq_vieta_squares, 4), (eq_rational_odz, 4), (eq_fraction, 3), (eq_cubic_multi, 3), (eq_match, 3)],
     "eq-trig-irr": [(trig_eq_basic, 12), (trig_count_roots, 8), (irr_simple, 9), (irr_extraneous, 8)],
     "eq-exp-log": [(exp_simple, 6), (exp_diff_base, 6), (log_simple, 6), (log_sum_odz, 6), (exp_quadratic, 6), (log_value, 5)],
     "sys-linear": [(sys_lin, 8), (sys_nonlin, 6), (sys_word, 6), (sys_match, 4)],
     "sys-other": [(sys_exp, 9), (sys_log, 10), (sys_root, 9), (sys_exp_lin, 9)],
     "ineq-basic": [(ineq_multi, 5), (ineq_linear, 6), (ineq_quad, 6), (ineq_quad_count, 6), (ineq_exp, 6), (ineq_log, 6)],
     "sys-ineq": [(sysineq_linear, 8), (sysineq_int_sum, 8), (sysineq_quad, 8), (sysineq_exp_log, 8)],
-    "progressions": [(ap_term, 5), (ap_sum, 5), (gp_term, 5), (ap_find, 5), (gp_sum, 4), (gp_infinite, 4), (prog_match, 4), (ap_n_from_sum, 4)],
+    "progressions": [(ap_member_multi, 5), (ap_term, 5), (ap_sum, 5), (gp_term, 5), (ap_find, 5), (gp_sum, 4), (gp_infinite, 4), (prog_match, 4), (ap_n_from_sum, 4)],
     "analysis-modeling": [(der_value, 5), (tangent, 5), (extremum, 5), (integral_def, 5), (area_parabola, 4), (motion, 5)],
 }

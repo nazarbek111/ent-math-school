@@ -76,7 +76,7 @@ describe("профиль по спецификации НЦТ", () => {
     expect(groups.size).toBeGreaterThanOrEqual(3);
   });
 
-  it("полные пробники без повторов: 5; ограничивает множественный выбор (27 задач, по 5 на пробник)", () => {
+  it("полные пробники без повторов: 7; ограничивают множественный выбор (37 задач) и соответствия (38), по 5 на пробник", () => {
     let pool = math.questions.map((q) => ({ id: q.id, type: q.type, difficulty: q.difficulty as 1 | 2 | 3, contextId: q.contextId ?? null }));
     const used = new Set<string>();
     let n = 0;
@@ -94,7 +94,7 @@ describe("профиль по спецификации НЦТ", () => {
       pool = pool.filter((x) => !used.has(x.id));
       n++;
     }
-    expect(n).toBe(5);
+    expect(n).toBe(7);
   });
 
   it("все задания профиля ссылаются на темы своего предмета", () => {
@@ -112,8 +112,8 @@ describe("математическая грамотность", () => {
     expect(literacy.subject.id).toBe("literacy");
     expect(literacy.topics).toHaveLength(10);
     expect(literacy.topics.find((t) => t.id === "lit-tables-probability")?.nameRu).toMatch(/вероятност/);
-    // Банк: ручной набор 60 + генератор 317; все темы спецификации покрыты
-    expect(literacy.questions).toHaveLength(377);
+    // Банк: ручной набор 60 + генератор 320; все темы спецификации покрыты
+    expect(literacy.questions).toHaveLength(380);
     const used = new Set(literacy.questions.map((q) => q.topic));
     expect([...used].sort()).toEqual(literacy.topics.map((t) => t.id).sort());
   });

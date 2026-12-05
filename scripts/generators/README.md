@@ -1,6 +1,6 @@
 # Генератор банка задач
 
-`python3 scripts/generators/gen_bank.py` пересоздаёт `content/questions/math-bank.json` (профиль) и `content/questions/literacy-bank.json` (грамотность). Нужен `sympy` (`python3 -m pip install sympy`).
+`python3 scripts/generators/gen_bank.py` пересоздаёт `content/questions/math-bank.json` (профиль) и `content/questions/literacy-bank.json` (грамотность). Нужен Python 3.12+ и `sympy` (`python3 -m pip install sympy`). Если системный pip сломан: `python3 -m venv .venv-gen && .venv-gen/bin/pip install sympy && .venv-gen/bin/python scripts/generators/gen_bank.py`.
 
 - `core.py` — сборка задачи (4 варианта / 6 для multiple / matching), числа и форматирование, проверка различимости вариантов.
 - `p_numbers.py`, `p_algebra.py`, `p_geometry.py` — шаблоны по 18 темам спецификации профиля (`TEMPLATES` внизу файла: шаблон и сколько задач сделать).
