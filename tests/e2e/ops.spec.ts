@@ -20,6 +20,8 @@ test.describe("эксплуатация", () => {
     await setLang(context, "ru");
     await registerStudent(page, uniqEmail("boom"));
     await page.goto("/me");
+    // Обработчик ошибок вешается при гидратации: ждём, пока клиентский код загрузится
+    await page.waitForLoadState("networkidle");
     const marker = `e2e-boom-${Date.now()}`;
     await page.evaluate((m) => setTimeout(() => { throw new Error(m); }, 0), marker);
     await expect.poll(async () => (await clientErrorsContaining(marker)).length, { timeout: 10_000 }).toBeGreaterThan(0);
