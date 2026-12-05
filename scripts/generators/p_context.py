@@ -124,6 +124,19 @@ def ctx_trip(r):
     return stim_ru, stim_kz, qs
 
 
+def pick_distinct(correct, cands):
+    """Неверные варианты для шаблона: первые три кандидата, не равные верному и не равные друг другу."""
+    out, seen = [], {correct}
+    for v, trap in cands:
+        if v in seen:
+            continue
+        seen.add(v)
+        out.append((plain(v), trap))
+        if len(out) == 3:
+            return out
+    raise Skip("мало различимых вариантов")
+
+
 def ctx_ball(r):
     v = r.choice([10, 20, 30, 40])
     h0 = r.choice([0, 0, 5, 10])
@@ -138,18 +151,18 @@ def ctx_ball(r):
         raise Skip()
     qs = [
         q("analysis-modeling", 1, f"На какой высоте (м) будет мяч через {plain(t1)} с?", f"{plain(t1)} с-тан кейін доп қандай биіктікте (м) болады?", plain(h1),
-          [(plain(h0 + v * F(t1) + 5 * F(t1) ** 2), "sign"), (plain(v * F(t1)), "condition"), (plain(h1 + 5), "calc")],
+          pick_distinct(h1, [(h0 + v * F(t1) + 5 * F(t1) ** 2, "sign"), (v * F(t1), "condition"), (h1 + 5, "calc"), (h1 - 5, "calc"), (h1 + 10, "calc")]),
           [S(f"$h({plain(t1)}) = {h0} + {v} \\cdot {plain(t1)} - 5 \\cdot {plain(F(t1)**2)} = {plain(h1)}$.", f"$h({plain(t1)}) = {h0} + {v} \\cdot {plain(t1)} - 5 \\cdot {plain(F(t1)**2)} = {plain(h1)}$."),
            S("Ошибка: потерять знак у $-5t^{2}$.", "Қате: $-5t^{2}$ таңбасын жоғалту.", True)], f"{h0}+{v}*{ex(t1)}-5*{ex(t1)}^2"),
         q("analysis-modeling", 2, "Через сколько секунд мяч достигнет наибольшей высоты?", "Доп неше секундтан кейін ең үлкен биіктікке жетеді?", plain(tmax),
           [(plain(2 * tmax), "condition"), (plain(Fr(v, 5) * 2), "formula"), (plain(hmax), "condition")],
           [S(f"$h'(t) = {v} - 10t = 0$, $t = {plain(tmax)}$ с.", f"$h'(t) = {v} - 10t = 0$, $t = {plain(tmax)}$ с."), S("Ошибка: дать время падения на землю (оно больше) или саму высоту.", "Қате: жерге құлау уақытын (ол көп) немесе биіктіктің өзін беру.", True)], f"{v}/10"),
         q("analysis-modeling", 2, "Какова наибольшая высота мяча (м)?", "Доптың ең үлкен биіктігі қандай (м)?", plain(hmax),
-          [(plain(h0 + v * tmax), "formula"), (plain(tmax), "condition"), (plain(hmax * 2), "calc")],
+          [(plain(h0 + v * tmax), "formula"), (plain(tmax), "condition"), (plain(hmax * 2 if hmax * 2 != h0 + v * tmax else hmax * 3), "calc")],
           [S(f"$h({plain(tmax)}) = {h0} + {v} \\cdot {plain(tmax)} - 5 \\cdot {plain(tmax**2)} = {plain(hmax)}$ м.", f"$h({plain(tmax)}) = {h0} + {v} \\cdot {plain(tmax)} - 5 \\cdot {plain(tmax**2)} = {plain(hmax)}$ м."),
            S("Ошибка: забыть вычесть $5t^{2}$.", "Қате: $5t^{2}$-ты азайтуды ұмыту.", True)], f"{h0}+{v}*({v}/10)-5*({v}/10)^2"),
         q("analysis-modeling", 3, "Через сколько секунд мяч упадёт на землю?", "Доп неше секундтан кейін жерге түседі?", plain(land),
-          [(plain(tmax), "condition"), (plain(Fr(v, 5)) if Fr(v, 5) != land else plain(land + 1), "condition"), (plain(land + 1), "calc")],
+          pick_distinct(land, [(tmax, "condition"), (Fr(v, 5), "condition"), (land + 1, "calc"), (land + 2, "calc")]),
           [S(f"$h(t) = 0$: $5t^{{2}} - {v}t - {h0} = 0$.", f"$h(t) = 0$: $5t^{{2}} - {v}t - {h0} = 0$."), S(f"Положительный корень: $t = {plain(land)}$ с.", f"Оң түбірі: $t = {plain(land)}$ с."),
            S("Ошибка: взять время подъёма, а не полного полёта.", "Қате: толық ұшудың емес, көтерілу уақытын алу.", True)], f"({v}+sqrt({v}^2+20*{h0}))/10"),
         q("analysis-modeling", 2, "Какова скорость мяча (м/с) в момент броска?", "Лақтырған сәттегі доптың жылдамдығы қандай (м/с)?", str(v),
