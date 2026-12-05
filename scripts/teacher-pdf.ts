@@ -22,19 +22,19 @@ const KATEX_CSS = path.join(ROOT, "node_modules", "katex", "dist", "katex.min.cs
 const CSS = `
 @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
 * { box-sizing: border-box; }
-body { font-family: Arial, "Helvetica Neue", sans-serif; font-size: 13pt; line-height: 1.45; color: #000; margin: 0; }
+body { font-family: Arial, "Helvetica Neue", sans-serif; font-size: 11.5pt; line-height: 1.45; color: #000; margin: 0; }
 h1 { font-size: 22pt; margin: 0 0 10pt; }
 h2 { font-size: 17pt; margin: 18pt 0 8pt; break-after: avoid; }
 h2.part { break-before: page; }
 h3 { font-size: 14pt; margin: 0 0 6pt; break-after: avoid; }
 p, li { margin: 4pt 0; }
 ul, ol { padding-left: 22pt; margin: 4pt 0; }
-code { font-family: "Menlo", "Courier New", monospace; font-size: 11.5pt; }
-table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 12pt; }
+code { font-family: "Menlo", "Courier New", monospace; font-size: 10.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 11.5pt; }
 th, td { border: 1px solid #555; padding: 3pt 6pt; text-align: left; vertical-align: top; }
 hr { border: 0; border-top: 1px solid #999; margin: 10pt 0; }
 .card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #888; border-radius: 4pt; padding: 8pt 10pt; margin: 0 0 12pt; }
-.card p, .card li { font-size: 13pt; }
+.card p, .card li { font-size: 11.5pt; }
 .katex { font-size: 1.05em; }
 .katex-display { margin: 0.3em 0; }
 `;

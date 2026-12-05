@@ -37,8 +37,9 @@ def plain(v):
         dd //= 5
     if dd == 1:
         d = float(a)
-        t = f"{d:.6f}".rstrip("0").rstrip(".").replace(".", ",")
-        return s + t
+        t = f"{d:.6f}".rstrip("0").rstrip(".")
+        if "." not in t or len(t.split(".")[1]) <= 3:
+            return s + t.replace(".", ",")
     return f"{s}{a.numerator}/{a.denominator}"
 
 
@@ -60,7 +61,7 @@ def opt(v):
         dd //= 2
     while dd % 5 == 0:
         dd //= 5
-    if dd == 1:
+    if dd == 1 and "/" not in plain(v):
         return plain(v)
     return f"${tex(v)}$"
 

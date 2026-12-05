@@ -76,10 +76,12 @@ def card(q, number, title):
             out.append(f"{i}. {s['ru']}{warn}")
             out.append(f"   *kz:* {s['kz']}")
         out.append("")
-    out.append(f"**Итог (ru):** {q['explanation']['ru']}")
-    out.append("")
-    out.append(f"**Итог (kz):** {q['explanation'].get('kz', '—')}")
-    out.append("")
+    else:
+        # задания ручного набора без пошагового разбора: объяснение — единственное решение
+        out.append(f"Решение (ru): {q['explanation']['ru']}")
+        out.append("")
+        out.append(f"Решение (kz): {q['explanation'].get('kz', '—')}")
+        out.append("")
     if q.get("verify"):
         out.append("*Ответ пересчитан кодом (verify).*")
     else:
