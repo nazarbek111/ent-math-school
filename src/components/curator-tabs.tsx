@@ -20,7 +20,7 @@ export function CuratorTabs({ lang, active }: { lang: Lang; active: (typeof TABS
               href={tab.href}
               aria-current={tab.href === active ? "page" : undefined}
               className={`flex min-h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap ${
-                tab.href === active ? "bg-ink text-on-ink" : "border border-rule bg-sheet text-ink-soft hover:text-ink"
+                tab.href === active ? "bg-law text-on-accent" : "press border border-rule bg-sheet text-muted hover:text-ink"
               }`}
             >
               {t(lang, tab.key)}
