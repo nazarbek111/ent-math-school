@@ -8,10 +8,11 @@ import { activeSprintForStudent } from "@/lib/sprint";
 import { getTier } from "@/lib/subscriptions";
 import { TopNav } from "./bottom-nav";
 import { SprintBanner } from "./sprint-banner";
-import { IconAuto, IconMoon, IconSun } from "./icons";
+import { IconMoon, IconSun } from "./icons";
 
-const NEXT_THEME: Record<Theme, Theme> = { system: "dark", dark: "light", light: "system" };
-const THEME_LABEL = { system: "themeSystem", dark: "themeDark", light: "themeLight" } as const;
+// Тёмная тема — по умолчанию («system» = тёмная); переключатель: тёмная ⇄ светлая
+const NEXT_THEME: Record<Theme, Theme> = { system: "light", dark: "light", light: "dark" };
+const THEME_LABEL = { system: "themeDark", dark: "themeDark", light: "themeLight" } as const;
 
 export async function Header({ lang, back, path, title, wide }: { lang: Lang; back?: string; path: string; title?: string; wide?: boolean }) {
   const [theme, me] = await Promise.all([getTheme(), getCurrentUser()]);
@@ -24,18 +25,18 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
       ? await activeSprintForStudent({ id: me.id, role: me.role, curatorId: me.curatorId })
       : null;
   const sprintPro = sprint ? can(await getTier(me!.id), "pro") : false;
-  const ThemeIcon = theme === "dark" ? IconMoon : theme === "light" ? IconSun : IconAuto;
+  const ThemeIcon = theme === "light" ? IconSun : IconMoon;
   return (
     <>
       <header className={`mx-auto flex ${wide ? "max-w-5xl" : "max-w-3xl"} items-center justify-between gap-2 px-4 pt-4 pb-2`}>
         {back ? (
-          <Link href={back} className="-ml-2 flex min-h-11 items-center rounded-lg px-2 text-ink-soft hover:text-ink">
-            ‹ {title ?? t(lang, "back")}
+          <Link href={back} className="press flex min-h-11 items-center gap-1.5 rounded-2xl border border-rule bg-sheet px-3.5 text-sm font-medium text-ink-soft hover:text-ink">
+            <span aria-hidden>←</span> {title ?? t(lang, "back")}
           </Link>
         ) : (
           <Link href="/" className="flex items-center gap-2 font-serif text-lg font-semibold tracking-tight">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink font-sans text-sm font-bold text-on-ink" aria-hidden>
-              ∑
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-law font-serif text-base font-bold text-on-accent" aria-hidden>
+              Σ
             </span>
             <span className="sr-only sm:not-sr-only">{t(lang, "appName")}</span>
           </Link>
@@ -45,7 +46,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
             <input type="hidden" name="theme" value={NEXT_THEME[theme]} />
             <input type="hidden" name="back" value={path} />
             <button
-              className="grid h-11 w-11 place-items-center rounded-lg border border-rule bg-sheet text-ink-soft hover:text-ink"
+              className="press grid h-11 w-11 place-items-center rounded-2xl border border-rule bg-sheet text-ink-soft hover:text-ink"
               aria-label={t(lang, THEME_LABEL[theme])}
               title={t(lang, THEME_LABEL[theme])}
             >
@@ -55,7 +56,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
           <form action={setLang}>
             <input type="hidden" name="lang" value={lang === "kz" ? "ru" : "kz"} />
             <input type="hidden" name="back" value={path} />
-            <button className="h-11 rounded-lg border border-rule bg-sheet px-3 text-sm font-medium hover:border-ink-soft">
+            <button className="press h-11 rounded-2xl border border-rule bg-sheet px-3.5 text-sm font-medium hover:border-ink-soft">
               {t(lang, "langSwitch")}
             </button>
           </form>

@@ -682,6 +682,13 @@ const dict = {
   homePlanLine: { ru: "Прогноз {score} → цель {target} · до ЕНТ {days}", kz: "Болжам {score} → мақсат {target} · ҰБТ-ға {days}" },
   homePlanNoForecast: { ru: "Прогноз появится после 20 ответов", kz: "Болжам 20 жауаптан кейін пайда болады" },
   planChange: { ru: "Изменить дату и цель", kz: "Күн мен мақсатты өзгерту" },
+  homeHi: { ru: "Привет, {name}", kz: "Сәлем, {name}" },
+  homeHiGuest: { ru: "Привет!", kz: "Сәлем!" },
+  homeToday: { ru: "Твоя подготовка", kz: "Сенің дайындығың" },
+  ringSub: { ru: "из {max}", kz: "{max} ұпайдан" },
+  ringSubTarget: { ru: "из {max} · цель {target}", kz: "{max} ұпайдан · мақсат {target}" },
+  statToday: { ru: "Сегодня", kz: "Бүгін" },
+  homeWeek: { ru: "Эта неделя", kz: "Осы апта" },
   homeNext: { ru: "Следующий шаг", kz: "Келесі қадам" },
   heroDiagTitle: { ru: "Узнай свой балл", kz: "Өз балыңды біл" },
   heroDiagText: {

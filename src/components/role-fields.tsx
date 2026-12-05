@@ -22,7 +22,7 @@ export function RoleFields({ labels }: { labels: Labels }) {
 
   const pill = (active: boolean) =>
     `flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border-[1.5px] px-3 text-sm font-semibold ${
-      active ? "border-ink bg-sheet ring-1 ring-ink" : "border-rule bg-sheet text-ink-soft"
+      active ? "border-law bg-law-tint text-law" : "border-rule bg-sheet text-ink-soft"
     }`;
 
   return (

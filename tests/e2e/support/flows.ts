@@ -89,6 +89,8 @@ export async function expectNoSeriousA11y(page: Page) {
   // toHaveTitle повторяет проверку, пока заголовок не появится, — не падаем на промежуточном состоянии.
   await page.waitForLoadState("load");
   await expect(page).toHaveTitle(/\S/);
+  // Конечное состояние: анимации появления (прозрачность в процессе) не должны давать ложный низкий контраст
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const r = await new AxeBuilder({ page }).analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   const details = bad.flatMap((v) =>

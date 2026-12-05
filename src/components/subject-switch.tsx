@@ -24,7 +24,7 @@ export function SubjectSwitch({ lang, active, basePath }: { lang: Lang; active: 
             key={tab.id}
             href={`${basePath}?subject=${tab.id}`}
             aria-current={on ? "page" : undefined}
-            className={`min-h-10 rounded-lg px-4 py-1.5 text-sm font-semibold ${on ? "bg-law text-on-ink" : "text-ink-soft hover:bg-paper"}`}
+            className={`min-h-10 rounded-xl px-4 py-1.5 text-sm font-semibold transition-colors ${on ? "bg-law text-on-accent" : "text-ink-soft hover:text-ink"}`}
           >
             {t(lang, tab.label)}
           </Link>

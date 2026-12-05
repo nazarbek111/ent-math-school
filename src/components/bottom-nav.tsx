@@ -28,28 +28,37 @@ function items(account: Account): Item[] {
   ];
 }
 
-/** Нижнее меню на телефоне. Во время теста скрыто — там своя панель с кнопкой. */
+/** Нижнее меню на телефоне: плавающая панель, активная вкладка — плашка, которая перескакивает с пружиной. Во время теста скрыто. */
 export function BottomNav({ lang, account, attention }: { lang: Lang; account: Account; attention?: boolean }) {
   const path = usePathname();
-  if (path.startsWith("/practice") || path.startsWith("/exam/") || path.startsWith("/admin")) return null;
+  if (path.startsWith("/practice") || path.startsWith("/exam/") || path.startsWith("/admin") || path.startsWith("/plan/diagnostic")) return null;
+  const list = items(account);
+  const activeIdx = list.findIndex((it) => it.match(path));
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-sheet/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {items(account).map(({ href, key, Icon, match }) => {
+    <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 sm:hidden">
+      <ul className="relative mx-auto grid max-w-md grid-cols-5 rounded-[24px] border border-rule bg-sheet/85 p-1.5 backdrop-blur-xl">
+        {activeIdx >= 0 && (
+          <span
+            aria-hidden
+            className="absolute top-1.5 bottom-1.5 rounded-[18px] bg-law transition-[left] duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
+            style={{ width: "calc((100% - 12px) / 5)", left: `calc(6px + ${activeIdx} * (100% - 12px) / 5)` }}
+          />
+        )}
+        {list.map(({ href, key, Icon, match }) => {
           const active = match(path);
           // Точка: у ученика — на «Главной» (там уведомления), у куратора — на «Учениках» (там сообщения)
           const dot = attention && (account === "student" ? key === "navHome" : account === "curator" ? key === "navCurator" : false);
           return (
-            <li key={key}>
+            <li key={key} className="relative">
               <Link
                 href={href}
-                className={`relative flex flex-col items-center gap-0.5 py-2 text-[0.7rem] font-medium ${active ? "text-ink" : "text-muted"}`}
+                className={`relative flex flex-col items-center gap-0.5 rounded-[18px] py-1.5 text-[0.68rem] font-semibold transition-colors ${active ? "text-on-accent" : "text-muted"}`}
                 aria-current={active ? "page" : undefined}
               >
-                <Icon className="h-6 w-6" />
+                <Icon className="h-[22px] w-[22px]" />
                 {t(lang, key)}
                 {dot && (
-                  <span className="absolute top-1.5 left-1/2 ml-2.5 h-2 w-2 rounded-full bg-pen">
+                  <span className="absolute top-1 left-1/2 ml-2.5 h-2 w-2 rounded-full bg-pen">
                     <span className="sr-only">{t(lang, "notifTitle")}</span>
                   </span>
                 )}
@@ -68,15 +77,15 @@ export function TopNav({ lang, account, wide }: { lang: Lang; account: Account; 
   if (path.startsWith("/practice") || path.startsWith("/exam/")) return null;
   return (
     <nav className={`mx-auto hidden ${wide ? "max-w-5xl" : "max-w-3xl"} px-4 sm:block`}>
-      <ul className="flex gap-1 border-b border-rule">
+      <ul className="flex gap-1 rounded-2xl border border-rule bg-sheet p-1">
         {items(account).map(({ href, key, Icon, match }) => {
           const active = match(path);
           return (
             <li key={key}>
               <Link
                 href={href}
-                className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium ${
-                  active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  active ? "bg-law text-on-accent" : "text-muted hover:text-ink"
                 }`}
               >
                 <Icon className="h-[18px] w-[18px]" />

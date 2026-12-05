@@ -30,7 +30,7 @@ test.describe("план до ЕНТ: регистрация → диагност
 
     // Главная: следующий шаг нового ученика — входной тест
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Узнай свой балл", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Узнай свой балл", level: 2 })).toBeVisible();
 
     // Диагностика: 20 заданий, потом итог с картой разделов и 3 слабыми темами
     await page.goto("/plan");

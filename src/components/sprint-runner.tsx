@@ -140,7 +140,7 @@ export function SprintRunner({ view, lang }: { view: SprintStudentView; lang: La
                           aria-pressed={isSel}
                           onClick={() => toggle(o.id)}
                           className={`flex min-h-14 w-full items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left leading-snug ${
-                            isSel ? "border-ink bg-sheet ring-1 ring-ink" : "border-rule bg-sheet hover:border-ink-soft"
+                            isSel ? "border-law bg-law-tint text-law" : "border-rule bg-sheet hover:border-ink-soft"
                           }`}
                         >
                           <RichText html={o.textHtml} />

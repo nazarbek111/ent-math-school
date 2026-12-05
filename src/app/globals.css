@@ -1,93 +1,74 @@
 @import "tailwindcss";
-@import "@fontsource-variable/golos-text/wght.css";
-@import "@fontsource-variable/literata/wght.css";
-@import "@fontsource-variable/caveat/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
 @import "katex/dist/katex.min.css";
 
 /*
-  Школьная тетрадь в клетку: синяя шариковая ручка ученика (--law) и красная ручка куратора (--pen).
-  Клетка 5 мм ≈ 20px, поля тетради — красная вертикальная линия.
-  Тёмная тема — «ночная подготовка»: синие чернила становятся светлыми, бумага — тёмно-синей.
+  ENT Math — «Pulse»: тёмная тема по умолчанию, мягкий мятный акцент (не кислотный — глаза не устают),
+  персиковый для ошибок, янтарь для предупреждений, фиолет — второй акцент. Светлая тема — опция.
+  Имена токенов прежние (law = акцент, pen = пометки куратора), поэтому все страницы перекрашиваются сами.
 */
 
 :root {
-  --paper: #f2f4f7;
-  --sheet: #ffffff;
-  --ink: #1a2233;
-  --ink-soft: #4a5468;
-  --muted: #596276;
-  --rule: #d6dbe4;
-  --law: #2f4fa0;
-  --law-tint: #e6ebf7;
-  --history: #7a520c;
-  --history-tint: #f6eedd;
-  --good: #1b6b43;
-  --good-tint: #e3f2ea;
-  --bad: #b4362f;
-  --bad-tint: #f8e5e3;
-  --pending: #8a5a00;
-  --pending-tint: #fbf1dc;
-  --on-ink: #ffffff;
-  --ink-hover: #2b3650;
-  --ruled-line: rgba(47, 79, 160, 0.07);
-  --grid-line: rgba(47, 79, 160, 0.13);
-  --pen: #c2342a;
-  --margin-line: rgba(194, 52, 42, 0.45);
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --paper: #0e1320;
-  --sheet: #161d2e;
-  --ink: #e6eaf2;
-  --ink-soft: #b3bbcc;
-  --muted: #9aa3b8;
-  --rule: #2a3349;
-  --law: #93a9ff;
-  --law-tint: #1d2747;
-  --history: #e3b45c;
-  --history-tint: #33290f;
-  --good: #5fd39a;
-  --good-tint: #133325;
-  --bad: #ff8f86;
-  --bad-tint: #3d1c1a;
-  --pending: #f0c463;
-  --pending-tint: #352a10;
-  --on-ink: #0e1320;
+  --paper: #0b0c10;
+  --sheet: #15171d;
+  --sheet-2: #1c1f27;
+  --ink: #f5f6f8;
+  --ink-soft: #c5c8d1;
+  --muted: #9a9eaa;
+  --rule: #262a33;
+  --law: #8ee3c8;
+  --law-tint: #16302a;
+  --history: #b8acff;
+  --history-tint: #24213a;
+  --good: #8ee3c8;
+  --good-tint: #16302a;
+  --bad: #ff9f7a;
+  --bad-tint: #3a231c;
+  --pending: #f2c97d;
+  --pending-tint: #33291a;
+  --on-ink: #0b0c10;
+  --on-accent: #08130f;
   --ink-hover: #ffffff;
-  --ruled-line: rgba(147, 169, 255, 0.06);
-  --grid-line: rgba(147, 169, 255, 0.1);
-  --pen: #ff8a7f;
-  --margin-line: rgba(255, 138, 127, 0.4);
+  --accent-hover: #a9ecd7;
+  --ruled-line: transparent;
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --pen: #ff9f7a;
+  --margin-line: transparent;
+  --glow-1: rgba(142, 227, 200, 0.12);
+  --glow-2: rgba(155, 140, 255, 0.14);
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0e1320;
-    --sheet: #161d2e;
-    --ink: #e6eaf2;
-    --ink-soft: #b3bbcc;
-    --muted: #9aa3b8;
-    --rule: #2a3349;
-    --law: #93a9ff;
-    --law-tint: #1d2747;
-    --history: #e3b45c;
-    --history-tint: #33290f;
-    --good: #5fd39a;
-    --good-tint: #133325;
-    --bad: #ff8f86;
-    --bad-tint: #3d1c1a;
-    --pending: #f0c463;
-    --pending-tint: #352a10;
-    --on-ink: #0e1320;
-    --ink-hover: #ffffff;
-    --ruled-line: rgba(147, 169, 255, 0.06);
-    --grid-line: rgba(147, 169, 255, 0.1);
-    --pen: #ff8a7f;
-    --margin-line: rgba(255, 138, 127, 0.4);
-    color-scheme: dark;
-  }
+:root[data-theme="light"] {
+  --paper: #f4f5f7;
+  --sheet: #ffffff;
+  --sheet-2: #f0f2f5;
+  --ink: #0b0d12;
+  --ink-soft: #3d4250;
+  --muted: #5c6170;
+  --rule: #e2e5ea;
+  --law: #08775c;
+  --law-tint: #e1f4ee;
+  --history: #6250c9;
+  --history-tint: #eeebfb;
+  --good: #08775c;
+  --good-tint: #e1f4ee;
+  --bad: #c2492a;
+  --bad-tint: #fcebe5;
+  --pending: #8f5b06;
+  --pending-tint: #fbf0dc;
+  --on-ink: #ffffff;
+  --on-accent: #ffffff;
+  --ink-hover: #262b36;
+  --accent-hover: #066650;
+  --ruled-line: transparent;
+  --grid-line: rgba(11, 13, 18, 0.05);
+  --pen: #c2492a;
+  --margin-line: transparent;
+  --glow-1: rgba(11, 132, 103, 0.08);
+  --glow-2: rgba(98, 80, 201, 0.08);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -109,10 +90,13 @@
   --color-pending-tint: var(--pending-tint);
   --color-on-ink: var(--on-ink);
   --color-pen: var(--pen);
+  --color-sheet-2: var(--sheet-2);
+  --color-on-accent: var(--on-accent);
 
-  --font-sans: "Golos Text Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Literata Variable", Georgia, "Times New Roman", serif;
-  --font-hand: "Caveat Variable", "Segoe Print", "Bradley Hand", cursive;
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Заголовки и крупные числа. Имя font-serif оставлено, чтобы не трогать 150 мест разметки */
+  --font-serif: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --font-hand: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -121,12 +105,21 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    background: var(--paper);
+    background:
+      radial-gradient(40rem 30rem at 100% -10%, var(--glow-1), transparent 60%),
+      radial-gradient(36rem 30rem at -10% 70%, var(--glow-2), transparent 60%),
+      var(--paper);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 3px solid var(--law);
@@ -148,38 +141,40 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 48px;
-    padding: 0 1.25rem;
-    border-radius: 12px;
+    min-height: 52px;
+    padding: 0 1.4rem;
+    border-radius: 18px;
     font-weight: 600;
     font-size: 1rem;
     transition:
-      background-color 120ms,
-      border-color 120ms,
-      transform 80ms;
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms,
+      transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
     cursor: pointer;
   }
   .btn:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.95);
   }
   .btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
+  /* Главное действие — мятная кнопка; одна на экран */
   .btn-primary {
-    background: var(--ink);
-    color: var(--on-ink);
+    background: var(--law);
+    color: var(--on-accent);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--ink-hover);
+    background: var(--accent-hover);
   }
   .btn-quiet {
-    background: var(--sheet);
+    background: var(--sheet-2);
     color: var(--ink);
-    border: 1.5px solid var(--rule);
+    border: 1px solid var(--rule);
   }
   .btn-quiet:hover:not(:disabled) {
-    border-color: var(--ink-soft);
+    border-color: var(--muted);
   }
 
   /* Лист бланка: тонкие линейки, как на листе ответов ЕНТ */
@@ -193,9 +188,9 @@
     width: 100%;
     height: 48px;
     padding: 0 1rem;
-    border-radius: 12px;
-    border: 1.5px solid var(--rule);
-    background: var(--sheet);
+    border-radius: 16px;
+    border: 1px solid var(--rule);
+    background: var(--sheet-2);
     color: var(--ink);
     font-size: 1rem;
   }
@@ -213,6 +208,9 @@
   .card {
     background: var(--sheet);
     border: 1px solid var(--rule);
+    border-radius: 22px;
+  }
+  .field {
     border-radius: 16px;
   }
 }
@@ -257,12 +255,13 @@
 
 @layer components {
   /* Тетрадь в клетку: клетка 20px, как 5 мм в школьной тетради */
+  /* Бывшая тетрадь в клетку: теперь просто приподнятая поверхность */
   .graph-paper {
-    background-color: var(--sheet);
+    background-color: var(--sheet-2);
     background-image:
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-size: 24px 24px;
     background-position: -1px -1px;
   }
   /* Поля тетради — красная линия слева */
@@ -283,7 +282,8 @@
     font-family: var(--font-hand);
     color: var(--pen);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.25;
+    font-size: 1.05rem;
   }
   /* Зачёркнуто красной ручкой — неверный шаг */
   .pen-strike {
@@ -357,4 +357,195 @@ body:has(main[data-wide]) .site-footer {
   fill: var(--ink);
   font-family: var(--font-sans);
   font-size: 13px;
+}
+
+/* ---------- Движение: появление по очереди, пружина, тряска, лист снизу, конфетти ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shake-x {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(300deg);
+  }
+}
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-len);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.14) rotate(4deg);
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-14px) scale(1.05, 0.95);
+  }
+  55% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+}
+@keyframes droop {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-8deg) translateY(3px);
+  }
+  60% {
+    transform: rotate(6deg) translateY(3px);
+  }
+}
+@keyframes unlock {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 1, 0.3, 1.1) both;
+  }
+  .shake {
+    animation: shake-x 0.4s;
+  }
+  .sheet-up {
+    animation: sheet-up 0.5s cubic-bezier(0.2, 1, 0.25, 1) both;
+  }
+  .float-up {
+    animation: float-up 1.3s ease-out both;
+  }
+  .ring-draw {
+    animation: ring-draw 1.5s cubic-bezier(0.3, 0.9, 0.2, 1) both;
+  }
+  .marquee {
+    animation: marquee 22s linear infinite;
+  }
+  .flame {
+    animation: flame 1.2s ease-in-out infinite;
+  }
+  .mascot-idle {
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  .mascot-happy {
+    animation: jump 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 2;
+  }
+  .mascot-sad {
+    animation: droop 0.8s ease-in-out;
+  }
+  .unlock {
+    animation: unlock 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .confetti-bit {
+    animation: confetti 1.1s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  }
+  .press {
+    transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .press:active {
+    transform: scale(0.94);
+  }
+}
+.confetti-bit {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Кнопки внутри мятной карточки «Следующий шаг»: тёмные на мятном (в светлой теме — белые) */
+.hero-action .btn-primary,
+.hero-action .btn-quiet {
+  background: #0b0c10;
+  color: #8ee3c8;
+  border: 0;
+}
+:root[data-theme="light"] .hero-action .btn-primary,
+:root[data-theme="light"] .hero-action .btn-quiet {
+  background: #ffffff;
+  color: var(--law);
 }

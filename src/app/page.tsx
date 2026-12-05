@@ -7,6 +7,8 @@ import { parseTabSubject, SubjectSwitch } from "@/components/subject-switch";
 import { HomeworkBadge } from "@/components/homework-badge";
 import { IconBook, IconChart, IconFlame, IconFormula, IconRepeat, IconUsers } from "@/components/icons";
 import { SchoolLanding } from "@/components/school-landing";
+import { Mascot } from "@/components/mascot";
+import { ScoreRing } from "@/components/score-ring";
 import { formatDate, formatDateTime, P_DAYS, P_DAYS_STREAK, P_FORMULAS, P_QUESTIONS, P_TASKS, plural, t, type Lang } from "@/lib/i18n";
 import { trainerSession } from "@/lib/formula-trainer";
 import { getDueReviewCount, getSubjects, getTopicsOverview } from "@/lib/practice";
@@ -89,27 +91,17 @@ function HeroCard({ hero, lang, solvedToday, streak }: { hero: Hero; lang: Lang;
       break;
   }
   return (
-    <section className="ruled card mt-3 p-5" aria-labelledby="hero-title">
-      <div className="flex items-center justify-between gap-3 text-sm text-muted">
-        <span>{t(lang, "homeNext")}</span>
-        <span className="flex items-center gap-1.5">
-          <IconFlame className={`h-[18px] w-[18px] ${streak ? "text-pen" : "text-muted"}`} />
-          {streak ? (
-            <span>
-              <b className="font-semibold text-ink">{streak}</b> {plural(lang, streak, P_DAYS_STREAK)}
-            </span>
-          ) : (
-            <span>{t(lang, "todaySolved", { n: solvedToday })}</span>
-          )}
-        </span>
+    <section className="rise mt-5" style={{ animationDelay: "240ms" }} aria-labelledby="hero-title">
+      <div className="relative overflow-hidden rounded-[26px] bg-law p-5 text-on-accent">
+        <div className="text-sm font-semibold">{t(lang, "homeNext")}</div>
+        <h2 id="hero-title" className="mt-1 font-serif text-[1.65rem] leading-tight font-bold tracking-tight">
+          {hero.kind === "done" && <span className="mr-2">✓</span>}
+          {title}
+        </h2>
+        {text && <p className="mt-1.5 text-[0.95rem] leading-snug">{text}</p>}
+        <div className="hero-action mt-4">{action}</div>
       </div>
-      <h1 id="hero-title" className="mt-2 font-serif text-2xl leading-tight font-semibold">
-        {hero.kind === "done" && <span className="mr-2 text-good">✓</span>}
-        {title}
-      </h1>
-      {text && <p className="mt-1.5 leading-snug text-ink-soft">{text}</p>}
-      <div className="mt-4">{action}</div>
-      {secondary && <div className="mt-1 text-center">{secondary}</div>}
+      {secondary && <div className="mt-2 text-center">{secondary}</div>}
     </section>
   );
 }
@@ -218,6 +210,12 @@ export default async function HomePage(props: PageProps<"/">) {
   const forecastNeed = fc.ready ? null : "need" in fc ? fc.need : null;
   const forecastMax = plan ? plan.max : subj === "literacy" ? 10 : 50;
 
+  const firstName = me?.name?.split(" ")[0] ?? null;
+  const thisWeek = stats.heat[stats.heat.length - 1] ?? [];
+  const todayKey = thisWeek.find((d) => !d.isFuture && thisWeek.indexOf(d) === thisWeek.filter((x) => !x.isFuture).length - 1)?.day;
+  const WEEKDAYS = lang === "kz" ? ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"] : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  const mascotMood = hero.kind === "done" ? "happy" : weak.length ? "think" : "idle";
+
   return (
     <>
       <Header lang={lang} path="/" />
@@ -234,7 +232,99 @@ export default async function HomePage(props: PageProps<"/">) {
           </Link>
         )}
 
+        {/* Привет и серия */}
+        <div className="rise mt-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-muted">{firstName ? t(lang, "homeHi", { name: firstName }) : t(lang, "homeHiGuest")}</p>
+            <h1 className="truncate font-serif text-2xl font-bold">{t(lang, "homeToday")}</h1>
+          </div>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-rule bg-sheet px-3 py-1.5 font-semibold">
+            <svg viewBox="0 0 16 18" className={`h-[18px] w-4 ${stats.streak ? "flame" : ""}`} aria-hidden>
+              <path d="M8 1c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z" fill={stats.streak ? "var(--bad)" : "var(--muted)"} />
+            </svg>
+            {stats.streak}
+            <span className="sr-only">{plural(lang, stats.streak, P_DAYS_STREAK)}</span>
+          </span>
+        </div>
+
+        <SubjectSwitch lang={lang} active={subj} basePath="/" />
+
+        {/* Прогноз: кольцо, цифра считается, маскот рядом */}
+        <section className="rise relative mt-2" style={{ animationDelay: "60ms" }} aria-label={t(lang, "statForecast")}>
+          <ScoreRing
+            value={forecastScore}
+            max={forecastMax}
+            target={plan?.targetScore ?? null}
+            label={t(lang, "statForecast")}
+            sub={plan?.targetScore != null ? t(lang, "ringSubTarget", { max: forecastMax, target: plan.targetScore }) : t(lang, "ringSub", { max: forecastMax })}
+          />
+          <span className="absolute right-0 bottom-2 sm:right-10">
+            <Mascot mood={mascotMood} size={64} />
+          </span>
+        </section>
+        {forecastNeed !== null && <p className="mt-1 text-center text-sm text-muted">{t(lang, "forecastNeed", { n: forecastNeed })}</p>}
+
+        {/* Три цифры */}
+        <Link href={plan ? `/plan?subject=${plan.subjectId}` : "/progress"} className="rise mt-4 grid grid-cols-3 gap-2" style={{ animationDelay: "120ms" }}>
+          <span className="card p-3">
+            <span className="block text-xs text-muted">{t(lang, "statDaysLeft")}</span>
+            <span className="font-serif text-2xl font-bold tabular-nums">{plan?.daysLeft ?? "—"}</span>
+          </span>
+          <span className="card p-3">
+            <span className="block text-xs text-muted">{t(lang, "statTarget")}</span>
+            <span className="font-serif text-2xl font-bold tabular-nums">{plan?.targetScore ?? "—"}</span>
+          </span>
+          <span className="card p-3">
+            <span className="block text-xs text-muted">{t(lang, "statToday")}</span>
+            <span className="font-serif text-2xl font-bold text-law tabular-nums">{stats.today}</span>
+          </span>
+        </Link>
+
+        {/* Неделя: дни с занятиями */}
+        <ol className="rise mt-4 flex justify-between" style={{ animationDelay: "180ms" }} aria-label={t(lang, "homeWeek")}>
+          {thisWeek.map((d, i) => {
+            const isToday = d.day === todayKey;
+            const done = d.count > 0;
+            return (
+              <li key={d.day} className="flex flex-col items-center gap-1.5">
+                <span
+                  className={`grid h-10 w-10 place-items-center rounded-[14px] text-sm font-bold ${
+                    done ? "bg-law-tint text-law" : "bg-sheet text-muted"
+                  } ${isToday ? "ring-2 ring-law" : "border border-rule"}`}
+                >
+                  {done ? "✓" : d.isFuture ? "" : "·"}
+                </span>
+                <span className={`text-[0.7rem] ${isToday ? "font-semibold text-ink" : "text-muted"}`}>{WEEKDAYS[i]}</span>
+              </li>
+            );
+          })}
+        </ol>
+
         <HeroCard hero={hero} lang={lang} solvedToday={stats.today} streak={stats.streak} />
+
+        {/* Слабые темы бегущей строкой */}
+        {weak.length > 0 && (
+          <section className="rise mt-6" style={{ animationDelay: "300ms" }} aria-labelledby="weak-title">
+            <h2 id="weak-title" className="font-serif text-lg font-bold">{t(lang, "needWorkTitle")}</h2>
+            <div className="-mx-4 mt-3 overflow-hidden">
+              <ul className="marquee flex w-max gap-2 px-4">
+                {[...weak, ...weak, ...weak].map((tp, i) => (
+                  <li key={`${tp.id}-${i}`} aria-hidden={i >= weak.length ? true : undefined}>
+                    <form action={startAttempt}>
+                      <input type="hidden" name="mode" value="topic" />
+                      <input type="hidden" name="topicId" value={tp.id} />
+                      <button tabIndex={i >= weak.length ? -1 : undefined} className="press flex items-center gap-2 rounded-full border border-rule bg-sheet px-4 py-2.5 text-sm whitespace-nowrap hover:border-muted">
+                        <span className={`h-2 w-2 rounded-full ${tp.accuracy !== null && tp.accuracy >= 0.6 ? "bg-pending" : "bg-bad"}`} aria-hidden />
+                        <span className="max-w-[14rem] truncate">{tp.name}</span>
+                        {tp.accuracy !== null && <b className={tp.accuracy >= 0.6 ? "text-pending" : "text-bad"}>{Math.round(tp.accuracy * 100)}%</b>}
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {attention > 0 && (
           <Link href="/notifications" className="card mt-3 flex items-center justify-between gap-3 p-4 hover:border-ink-soft">
@@ -272,55 +362,6 @@ export default async function HomePage(props: PageProps<"/">) {
             </Link>
           </section>
         )}
-
-        <SubjectSwitch lang={lang} active={subj} basePath="/" />
-
-        {/* Где я сейчас: прогноз, цель, сколько осталось */}
-        <Link href={plan ? `/plan?subject=${plan.subjectId}` : "/progress"} className="card mt-3 grid grid-cols-3 divide-x divide-rule hover:border-ink-soft">
-          <div className="p-4">
-            <div className="text-sm text-muted">{t(lang, "statForecast")}</div>
-            <div className="mt-1 font-serif text-3xl font-semibold tabular-nums">
-              {forecastScore ?? "—"}
-              <span className="ml-1 font-sans text-sm font-normal text-muted">/ {forecastMax}</span>
-            </div>
-          </div>
-          <div className="p-4">
-            <div className="text-sm text-muted">{t(lang, "statTarget")}</div>
-            <div className="mt-1 font-serif text-3xl font-semibold tabular-nums">{plan?.targetScore ?? "—"}</div>
-          </div>
-          <div className="p-4">
-            <div className="text-sm text-muted">{t(lang, "statDaysLeft")}</div>
-            <div className="mt-1 font-serif text-3xl font-semibold tabular-nums">
-              {plan?.daysLeft ?? "—"}
-              {plan?.daysLeft != null && <span className="ml-1 font-sans text-sm font-normal text-muted">{plural(lang, plan.daysLeft, P_DAYS)}</span>}
-            </div>
-          </div>
-        </Link>
-        {forecastNeed !== null && <p className="mt-2 text-sm text-muted">{t(lang, "forecastNeed", { n: forecastNeed })}</p>}
-
-        {/* Что подтянуть */}
-        <section className="mt-6" aria-labelledby="weak-title">
-          <h2 id="weak-title" className="font-serif text-xl font-semibold">{t(lang, "needWorkTitle")}</h2>
-          {weak.length ? (
-            <ul className="card mt-3 divide-y divide-rule">
-              {weak.map((tp) => (
-                <li key={tp.id} className="flex items-center gap-3 px-4 py-3">
-                  <Link href={`/course/${tp.id}`} className="min-w-0 flex-1 leading-snug underline-offset-4 hover:underline">
-                    {tp.name}
-                  </Link>
-                  {tp.accuracy !== null && <span className="shrink-0 text-sm text-bad tabular-nums">{Math.round(tp.accuracy * 100)}%</span>}
-                  <form action={startAttempt} className="shrink-0">
-                    <input type="hidden" name="mode" value="topic" />
-                    <input type="hidden" name="topicId" value={tp.id} />
-                    <button className="btn btn-quiet min-h-10 px-3 text-sm whitespace-nowrap">{t(lang, "practiceTopic")}</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-ink-soft">{t(lang, "needWorkEmpty")}</p>
-          )}
-        </section>
 
         {restHomework.length > 0 && (
           <section className="mt-6">

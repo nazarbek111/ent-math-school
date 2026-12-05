@@ -43,6 +43,8 @@ test.describe("скриншоты, тема, язык, доступность", 
   test("все комбинации: переполнения нет, axe без серьёзных нарушений", async () => {
     test.setTimeout(15 * 60_000);
     const page: Page = await context.newPage();
+    // Проверяем конечное состояние экрана: анимации появления (прозрачность в процессе) не должны путать axe
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const problems: string[] = [];
 
     for (const vp of VIEWPORTS) {

@@ -179,7 +179,7 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
         </button>
       </div>
 
-      <RichText as="h1" html={q.promptHtml} className="mt-2 block font-serif text-[1.3rem] leading-snug font-medium sm:text-2xl" />
+      <RichText as="h1" html={q.promptHtml} className="mt-2 block font-serif text-[1.5rem] leading-tight font-bold tracking-tight sm:text-[1.85rem]" />
       {q.figureSvg && <RichText as="div" html={q.figureSvg} className="fig mt-3 max-w-xs" />}
       {q.stimulusHtml && (
         <div className="card mt-3 p-4">
@@ -210,13 +210,13 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
                 role={q.type === "single" ? "radio" : "checkbox"}
                 aria-checked={on}
                 onClick={() => toggle(o.id)}
-                className={`flex min-h-14 w-full items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left transition-colors ${
-                  on ? "border-ink bg-sheet ring-1 ring-ink" : "border-rule bg-sheet hover:border-ink-soft"
+                className={`press flex min-h-14 w-full items-center gap-3 rounded-[20px] border-2 px-4 py-3 text-left transition-colors ${
+                  on ? "border-law bg-law-tint text-law" : "border-rule bg-sheet hover:border-muted"
                 }`}
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center border-[1.5px] ${q.type === "single" ? "rounded-full" : "rounded-[5px]"} ${
-                    on ? "border-ink bg-ink" : "border-ink-soft"
+                    on ? "border-current bg-current" : "border-muted"
                   }`}
                   aria-hidden
                 >
@@ -243,7 +243,7 @@ export function ExamRunner({ view, lang, serverNow, doneHref }: { view: AttemptV
                 aria-current={i === index}
                 className={`relative h-10 rounded-lg text-sm font-semibold tabular-nums ${
                   i === index ? "ring-2 ring-ink" : ""
-                } ${done ? "bg-ink text-on-ink" : "border border-rule bg-sheet text-ink-soft"}`}
+                } ${done ? "bg-law text-on-accent" : "border border-rule bg-sheet text-ink-soft"}`}
               >
                 {i + 1}
                 {flags.has(x.id) && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-pending" aria-hidden />}
