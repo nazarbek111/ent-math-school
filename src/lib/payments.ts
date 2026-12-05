@@ -9,7 +9,7 @@ import { t, formatDate, type DictKey, type Lang } from "@/lib/i18n";
 import { mailEnabled, sendMail, publicUrl } from "@/lib/mail";
 import { sendToChat, telegramEnabled } from "@/lib/telegram";
 import { alertAdmin } from "@/lib/alerts";
-import { PLAN_PRICES_KZT, type PlanId } from "@/lib/plans";
+import { isOnlinePayable, PLAN_PRICES_KZT, type PlanId } from "@/lib/plans";
 import { activeSubscriptionOf } from "@/lib/subscriptions";
 import {
   addMonthAlmaty,
@@ -54,8 +54,9 @@ export async function createPayment(
   plan: PlanId,
   consent: boolean,
   now = Date.now(),
-): Promise<{ ok: true; payment: PaymentRow } | { ok: false; error: "disabled" | "consent" }> {
+): Promise<{ ok: true; payment: PaymentRow } | { ok: false; error: "disabled" | "consent" | "lead_only" }> {
   if (!paymentsEnabled()) return { ok: false, error: "disabled" };
+  if (!isOnlinePayable(plan)) return { ok: false, error: "lead_only" };
   if (!consent) return { ok: false, error: "consent" };
 
   const [open] = await db

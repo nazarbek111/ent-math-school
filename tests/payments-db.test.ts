@@ -96,6 +96,10 @@ describe("оплата переводом на Kaspi: от номера до п�
     firstPaymentId = r.payment.id;
   });
 
+  it("VIP (мини-группа с учителем) онлайн не продаётся — только по заявке", async () => {
+    expect(await m.pay.createPayment(STU, "vip", true, NOW)).toEqual({ ok: false, error: "lead_only" });
+  });
+
   it("повторное нажатие «Оплатить» на тот же тариф возвращает тот же заказ", async () => {
     const again = await m.pay.createPayment(STU, "pro", true, NOW + 1000);
     expect(again.ok && again.payment.id).toBe(firstPaymentId);
@@ -221,7 +225,7 @@ describe("оплата переводом на Kaspi: от номера до п�
   });
 
   it("удаление аккаунта стирает чеки с диска и заказы", async () => {
-    const r = await m.pay.createPayment(OTHER, "vip", true, NOW);
+    const r = await m.pay.createPayment(OTHER, "starter", true, NOW);
     if (!r.ok) throw new Error("заказ не создан");
     await m.pay.uploadReceipt(OTHER, r.payment.id, JPG, NOW);
     const file = (await m.pay.paymentFor(OTHER, r.payment.id))!.receiptPath!;
@@ -234,7 +238,7 @@ describe("оплата переводом на Kaspi: от номера до п�
 
 describe("почта: письмо о подтверждении уходит только при настроенном Resend", () => {
   it("без адреса email письма нет, решение всё равно сохраняется", async () => {
-    const r = await m.pay.createPayment(STU2, "vip", true, NOW);
+    const r = await m.pay.createPayment(STU2, "starter", true, NOW);
     if (!r.ok) throw new Error("заказ не создан");
     await m.db.update(m.schema.users).set({ email: null }).where(eq(m.schema.users.id, STU2));
     await m.pay.uploadReceipt(STU2, r.payment.id, PNG, NOW);

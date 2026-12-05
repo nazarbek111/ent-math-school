@@ -571,7 +571,10 @@ const dict = {
   formulaDoneKnown: { ru: "Знаешь: {n}", kz: "Білесің: {n}" },
   formulaDoneUnknown: { ru: "Не знаешь: {n}", kz: "Білмейсің: {n}" },
   formulaQuizFinish: { ru: "Итог", kz: "Қорытынды" },
-  planPay: { ru: "Оплатить", kz: "Төлеу" },
+  planPay: { ru: "Оплатить через Kaspi", kz: "Kaspi арқылы төлеу" },
+  perMonth: { ru: "в месяц", kz: "айына" },
+  payLeadOnly: { ru: "Этот тариф — только по заявке.", kz: "Бұл тариф — тек өтінім бойынша." },
+  plansQuestions: { ru: "Есть вопросы или удобнее с менеджером?", kz: "Сұрақтарың бар ма немесе менеджермен ыңғайлырақ па?" },
   payTitle: { ru: "Оплата тарифа", kz: "Тарифті төлеу" },
   payConsent: { ru: "Я согласен(на) с офертой и обработкой персональных данных", kz: "Мен офертамен және дербес деректерді өңдеумен келісемін" },
   payOffer: { ru: "Публичная оферта", kz: "Жария оферта" },
@@ -758,6 +761,7 @@ export function plural(lang: Lang, n: number, forms: { ru: [string, string, stri
 }
 
 export const P_DAYS_STREAK = { ru: ["день подряд", "дня подряд", "дней подряд"] as [string, string, string], kz: "күн қатарынан" };
+export const P_LESSONS = { ru: ["урок", "урока", "уроков"] as [string, string, string], kz: "сабақ" };
 export const P_DAYS = { ru: ["день", "дня", "дней"] as [string, string, string], kz: "күн" };
 export const P_POINTS = { ru: ["балл", "балла", "баллов"] as [string, string, string], kz: "балл" };
 export const P_TASKS = { ru: ["задача", "задачи", "задач"] as [string, string, string], kz: "есеп" };

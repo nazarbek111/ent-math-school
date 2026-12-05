@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { startAttempt } from "@/app/actions";
 import { submitLead } from "@/app/school-actions";
-import { P_TASKS, plural, type Lang } from "@/lib/i18n";
+import { P_LESSONS, P_TASKS, plural, type Lang } from "@/lib/i18n";
 import { getCourse } from "@/lib/school";
-import { formatPriceKzt, PLAN_PRICES_KZT } from "@/lib/plans";
+import { planCopy } from "@/lib/plan-copy";
 
 /**
  * Витрина онлайн-школы для новых посетителей и родителей.
@@ -13,7 +13,7 @@ import { formatPriceKzt, PLAN_PRICES_KZT } from "@/lib/plans";
 const C = {
   ru: {
     h1: "Математика ЕНТ с куратором, который разбирает каждую ошибку",
-    lead: "Онлайн-школа ENT Math AI: уроки по 10 темам профильной математики, задачи в формате ЕНТ, разбор ошибок сразу после ответа и куратор, который видит твой прогресс и ведёт до экзамена.",
+    lead: "Онлайн-школа ENT Math AI: {n} по всем разделам профильной математики, задачи в формате ЕНТ, разбор ошибок сразу после ответа и куратор, который видит твой прогресс и ведёт до экзамена.",
     tryFree: "Решить 10 задач бесплатно",
     apply: "Оставить заявку",
     noReg: "Без регистрации. Прогресс можно сохранить потом.",
@@ -35,29 +35,6 @@ const C = {
     plansTitle: "Тарифы",
     plansNote: "Цены пилотного набора, в месяц. Первая неделя с куратором — бесплатно, потом выбираешь тариф.",
     month: "в месяц",
-    plans: [
-      {
-        id: "starter",
-        name: "Самостоятельно",
-        price: formatPriceKzt(PLAN_PRICES_KZT.starter),
-        who: "Для тех, кто умеет заниматься сам",
-        items: ["Все уроки и задачи курса", "Разбор ошибок с ИИ", "Справочник формул", "Пробники с прогнозом балла"],
-      },
-      {
-        id: "pro",
-        name: "С куратором",
-        price: formatPriceKzt(PLAN_PRICES_KZT.pro),
-        who: "Основной формат школы",
-        items: ["Всё из «Самостоятельно»", "Личный куратор и план на неделю", "Домашки с проверкой", "Еженедельные эфиры с разбором", "Рейтинг группы"],
-      },
-      {
-        id: "vip",
-        name: "Мини-группа",
-        price: formatPriceKzt(PLAN_PRICES_KZT.vip),
-        who: "Если нужен максимум внимания",
-        items: ["Всё из «С куратором»", "Занятия с учителем в группе до 8 человек", "Индивидуальный план", "Звонок родителям раз в месяц"],
-      },
-    ],
     choose: "Выбрать",
     parentsTitle: "Родителям",
     parents: [
@@ -89,7 +66,7 @@ const C = {
   },
   kz: {
     h1: "Әр қатеңді талдайтын кураторымен ҰБТ математикасы",
-    lead: "ENT Math AI онлайн-мектебі: бейіндік математиканың 10 тақырыбы бойынша сабақтар, ҰБТ форматындағы есептер, жауаптан кейін бірден қатені талдау және прогресіңді көріп, емтиханға дейін жетелейтін куратор.",
+    lead: "ENT Math AI онлайн-мектебі: бейіндік математиканың барлық бөлімдері бойынша {n}, ҰБТ форматындағы есептер, жауаптан кейін бірден қатені талдау және прогресіңді көріп, емтиханға дейін жетелейтін куратор.",
     tryFree: "10 есепті тегін шешу",
     apply: "Өтінім қалдыру",
     noReg: "Тіркелусіз. Прогресті кейін сақтауға болады.",
@@ -111,29 +88,6 @@ const C = {
     plansTitle: "Тарифтер",
     plansNote: "Пилоттық топтың бағалары, айына. Куратормен бірінші апта — тегін, кейін тариф таңдайсың.",
     month: "айына",
-    plans: [
-      {
-        id: "starter",
-        name: "Өз бетімен",
-        price: formatPriceKzt(PLAN_PRICES_KZT.starter),
-        who: "Өз бетімен оқи алатындарға",
-        items: ["Курстың барлық сабақтары мен есептері", "Қателерді ЖИ-мен талдау", "Формулалар анықтамалығы", "Балл болжамы бар сынақтар"],
-      },
-      {
-        id: "pro",
-        name: "Кураторымен",
-        price: formatPriceKzt(PLAN_PRICES_KZT.pro),
-        who: "Мектептің негізгі форматы",
-        items: ["«Өз бетімен» тарифіндегінің бәрі", "Жеке куратор және апталық жоспар", "Тексерілетін үй тапсырмалары", "Апта сайынғы талдау эфирлері", "Топ рейтингі"],
-      },
-      {
-        id: "vip",
-        name: "Шағын топ",
-        price: formatPriceKzt(PLAN_PRICES_KZT.vip),
-        who: "Барынша көп назар керек болса",
-        items: ["«Кураторымен» тарифіндегінің бәрі", "8 адамға дейінгі топта мұғаліммен сабақ", "Жеке жоспар", "Айына бір рет ата-анаға қоңырау"],
-      },
-    ],
     choose: "Таңдау",
     parentsTitle: "Ата-аналарға",
     parents: [
@@ -200,6 +154,8 @@ function NotebookSheet({ lang }: { lang: Lang }) {
 export async function SchoolLanding({ lang, leadState, plan }: { lang: Lang; leadState?: "sent" | "error"; plan?: string }) {
   const c = C[lang];
   const [course] = await getCourse(null, lang);
+  const plans = planCopy(lang);
+  const lessonCount = course.sections.reduce((n, sec) => n + sec.lessons.length, 0);
 
   return (
     <main data-wide className="mx-auto max-w-5xl px-4">
@@ -207,7 +163,7 @@ export async function SchoolLanding({ lang, leadState, plan }: { lang: Lang; lea
       <section className="mt-4 grid items-center gap-8 md:grid-cols-[1.05fr_1fr] md:gap-10">
         <div>
           <h1 className="font-serif text-[2.15rem] leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">{c.h1}</h1>
-          <p className="mt-5 max-w-[56ch] text-lg leading-8 text-ink-soft">{c.lead}</p>
+          <p className="mt-5 max-w-[56ch] text-lg leading-8 text-ink-soft">{c.lead.replace("{n}", `${lessonCount} ${plural(lang, lessonCount, P_LESSONS)}`)}</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <form action={startAttempt}>
               <input type="hidden" name="mode" value="mixed" />
@@ -267,7 +223,7 @@ export async function SchoolLanding({ lang, leadState, plan }: { lang: Lang; lea
         <h2 className="font-serif text-3xl font-semibold tracking-tight">{c.plansTitle}</h2>
         <p className="mt-2 max-w-[60ch] text-ink-soft">{c.plansNote}</p>
         <div className="mt-6 grid gap-4 md:grid-cols-3 md:items-stretch">
-          {c.plans.map((p) => {
+          {plans.map((p) => {
             const main = p.id === "pro";
             return (
               <div key={p.id} className={`flex flex-col rounded-2xl p-5 ${main ? "bg-ink text-on-ink" : "border border-rule bg-sheet"}`}>
@@ -287,6 +243,7 @@ export async function SchoolLanding({ lang, leadState, plan }: { lang: Lang; lea
                     </li>
                   ))}
                 </ul>
+                {p.leadOnly && <p className={`mt-4 text-sm leading-snug ${main ? "opacity-75" : "text-muted"}`}>{p.leadOnly}</p>}
                 <a
                   href={`/school?plan=${p.id}#lead`}
                   className={`btn mt-5 w-full ${main ? "bg-sheet text-ink hover:opacity-90" : "btn-quiet"}`}
@@ -390,11 +347,12 @@ export async function SchoolLanding({ lang, leadState, plan }: { lang: Lang; lea
 
 function PlanSelect({ lang, selected }: { lang: Lang; selected?: string }) {
   const c = C[lang];
-  const value = c.plans.some((p) => p.id === selected) ? selected : "unsure";
+  const plans = planCopy(lang);
+  const value = plans.some((p) => p.id === selected) ? selected : "unsure";
   return (
     <select name="plan" defaultValue={value} className="field">
       <option value="unsure">{c.unsure}</option>
-      {c.plans.map((p) => (
+      {plans.map((p) => (
         <option key={p.id} value={p.id}>
           {p.name}, {p.price}
         </option>

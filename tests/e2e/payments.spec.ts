@@ -13,9 +13,12 @@ function proCard(page: Page) {
   return page.locator("li").filter({ hasText: "12 990" }).filter({ has: page.getByRole("button", { name: "Оплатить" }) });
 }
 
-/** Карточка «Самостоятельно» (2 990 ₸). Цену не используем: «2 990» входит в «12 990». */
+/** Карточка «Самостоятельно» (2 990 ₸). Цену не используем: «2 990» входит в «12 990»; «Самостоятельно» есть и в составе Pro. */
 function starterCard(page: Page) {
-  return page.locator("li").filter({ hasText: "Самостоятельно" }).filter({ has: page.getByRole("button", { name: "Оплатить" }) });
+  return page
+    .locator("li")
+    .filter({ hasText: "Для тех, кто умеет заниматься сам" })
+    .filter({ has: page.getByRole("button", { name: "Оплатить" }) });
 }
 
 /** Оплата с кодом: на странице заказа показываем код и номер Kaspi, возвращаем id заказа из адреса. */

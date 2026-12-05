@@ -45,6 +45,15 @@ export const PLAN_PRICES_KZT: Record<PlanId, number> = {
   vip: 29990,
 };
 
+/**
+ * Какие тарифы можно оплатить на сайте. VIP («Мини-группа») — услуга людей (занятия с учителем в группе),
+ * её продаём только по заявке, когда есть группа и учитель. Права VIP в продукте те же, что у Pro.
+ */
+export const ONLINE_PAY_PLANS: readonly PlanId[] = ["starter", "pro"];
+export function isOnlinePayable(plan: PlanId): boolean {
+  return ONLINE_PAY_PLANS.includes(plan);
+}
+
 const FEATURES_BY_PLAN: Record<PlanId, readonly Feature[]> = {
   starter: ["ai", "exam"],
   pro: ["ai", "exam", "pro"],
