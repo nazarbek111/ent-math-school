@@ -39,6 +39,15 @@ export interface StudyPlanRow {
   diagnosticSkippedAt: Date | null;
 }
 
+/** Обратный отсчёт до ЕНТ и цель для шапки и сайдбара: одна строка плана, без прогноза (дешёвый запрос). */
+export async function examCountdown(userId: string, now = Date.now()): Promise<{ daysLeft: number | null; targetScore: number | null }> {
+  const plan = await readPlan(userId, PROFILE_SUBJECT);
+  return {
+    daysLeft: plan?.examDate ? Math.max(0, dayDiff(almatyDateKey(now), plan.examDate)) : null,
+    targetScore: plan?.targetScore ?? null,
+  };
+}
+
 export async function readPlan(userId: string, subjectId: string): Promise<StudyPlanRow | null> {
   const [row] = await db
     .select()

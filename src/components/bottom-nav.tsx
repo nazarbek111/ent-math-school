@@ -7,10 +7,11 @@ import { IconBook, IconChart, IconFormula, IconHome, IconInfo, IconUser, IconUse
 
 export type Account = "guest" | "student" | "curator";
 
-type Item = { href: string; key: DictKey; Icon: (p: { className?: string }) => React.ReactNode; match: (p: string) => boolean };
+export type NavItem = { href: string; key: DictKey; Icon: (p: { className?: string }) => React.ReactNode; match: (p: string) => boolean };
 
-function items(account: Account): Item[] {
-  const list: (Item | null)[] = [
+/** Пункты меню по роли: общие для нижней панели, строки под шапкой и боковой колонки */
+export function navItems(account: Account): NavItem[] {
+  const list: (NavItem | null)[] = [
     // У гостя «Главная» — это витрина (/), поэтому /school тоже подсвечивает её, а отдельного пункта «О школе» нет
     { href: "/", key: "navHome", Icon: IconHome, match: (p: string) => p === "/" || p.startsWith("/school") || p.startsWith("/s/") || p.startsWith("/review") },
     { href: "/course", key: "navCourse", Icon: IconBook, match: (p: string) => p.startsWith("/course") },
@@ -27,14 +28,14 @@ function items(account: Account): Item[] {
       match: (p: string) => p.startsWith("/me") || p.startsWith("/login") || p.startsWith("/register"),
     },
   ];
-  return list.filter((it): it is Item => it !== null);
+  return list.filter((it): it is NavItem => it !== null);
 }
 
 /** Нижнее меню на телефоне: плавающая панель, активная вкладка — плашка, которая перескакивает с пружиной. Во время теста скрыто. */
 export function BottomNav({ lang, account, attention }: { lang: Lang; account: Account; attention?: boolean }) {
   const path = usePathname();
   if (path.startsWith("/practice") || path.startsWith("/exam/") || path.startsWith("/admin") || path.startsWith("/plan/diagnostic")) return null;
-  const list = items(account);
+  const list = navItems(account);
   const activeIdx = list.findIndex((it) => it.match(path));
   return (
     <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 sm:hidden">
@@ -81,9 +82,9 @@ export function TopNav({ lang, account, wide }: { lang: Lang; account: Account; 
   const path = usePathname();
   if (path.startsWith("/practice") || path.startsWith("/exam/")) return null;
   return (
-    <nav className={`mx-auto hidden ${wide ? "max-w-5xl" : "max-w-3xl"} px-4 sm:block`}>
+    <nav className={`mx-auto hidden ${wide ? "max-w-5xl" : "max-w-3xl"} px-4 sm:block lg:hidden`}>
       <ul className="flex gap-1 rounded-2xl border border-rule bg-sheet p-1">
-        {items(account).map(({ href, key, Icon, match }) => {
+        {navItems(account).map(({ href, key, Icon, match }) => {
           const active = match(path);
           return (
             <li key={key}>
