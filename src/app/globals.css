@@ -47,6 +47,8 @@
   --side-muted: #9a98a8;
   --side-active: #6c4ce2;
   --side-focus: #a391ff;
+  --hero-1: #efebfd;
+  --hero-2: #dcd3fb;
   --glow-1: rgba(108, 76, 226, 0.07);
   --glow-2: rgba(130, 87, 245, 0.06);
   /* Мягкая тень карточки: 0 2px 12px rgba(28,26,46,.06) */
@@ -86,6 +88,8 @@
   --side-muted: #9a9eaa;
   --side-active: #6c4ce2;
   --side-focus: #a391ff;
+  --hero-1: #24213a;
+  --hero-2: #2e2850;
   --glow-1: rgba(163, 145, 255, 0.12);
   --glow-2: rgba(130, 87, 245, 0.14);
   --card-shadow: none;
@@ -231,6 +235,11 @@
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--ink-soft);
+  }
+
+  /* Баннер-герой главной: лавандовый градиент, текст — основной цвет */
+  .hero-band {
+    background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);
   }
 
   .card {
@@ -513,15 +522,3 @@ body:has(main[data-wide]) .site-footer {
   pointer-events: none;
 }
 
-/* Кнопки внутри мятной карточки «Следующий шаг»: тёмные на мятном (в светлой теме — белые) */
-.hero-action .btn-primary,
-.hero-action .btn-quiet {
-  background: #0b0c10;
-  color: #8ee3c8;
-  border: 0;
-}
-:root[data-theme="light"] .hero-action .btn-primary,
-:root[data-theme="light"] .hero-action .btn-quiet {
-  background: #ffffff;
-  color: var(--law);
-}

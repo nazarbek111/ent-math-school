@@ -47,11 +47,11 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
             <span className="sr-only sm:not-sr-only">{t(lang, "appName")}</span>
           </Link>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           {countdown && (
             <Link
               href={countdown.daysLeft === null ? "/plan#dates-title" : "/plan"}
-              className="press flex min-h-11 items-center gap-2 rounded-2xl border border-rule bg-sheet px-3.5 text-sm font-semibold whitespace-nowrap text-ink hover:border-ink-soft"
+              className={`press ${back ? "hidden sm:flex" : "flex"} min-h-11 items-center gap-2 rounded-2xl border border-rule bg-sheet px-3.5 text-sm font-semibold whitespace-nowrap text-ink hover:border-ink-soft`}
             >
               <span className="h-2 w-2 shrink-0 rounded-full bg-progress" aria-hidden />
               {countdown.daysLeft === null ? (
@@ -61,7 +61,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
                 </>
               ) : (
                 <>
-                  <span className="sm:hidden">{t(lang, "chipDaysShort", { n: countdown.daysLeft, w: plural(lang, countdown.daysLeft, P_DAYS) })}</span>
+                  <span className="sm:hidden">{t(lang, "chipDaysShort", { n: countdown.daysLeft })}</span>
                   <span className="hidden sm:inline">{t(lang, "chipDaysLeft", { n: countdown.daysLeft, w: plural(lang, countdown.daysLeft, P_DAYS) })}</span>
                 </>
               )}
@@ -91,7 +91,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
           <form action={setLang}>
             <input type="hidden" name="lang" value={lang === "kz" ? "ru" : "kz"} />
             <input type="hidden" name="back" value={path} />
-            <button className="press h-11 rounded-2xl border border-rule bg-sheet px-3.5 text-sm font-medium hover:border-ink-soft">
+            <button className="press h-11 rounded-2xl border border-rule bg-sheet px-3 text-sm font-medium hover:border-ink-soft sm:px-3.5">
               {t(lang, "langSwitch")}
             </button>
           </form>
