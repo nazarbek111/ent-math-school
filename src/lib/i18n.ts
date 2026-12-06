@@ -292,7 +292,6 @@ const dict = {
 
   // онлайн-школа
   navCourse: { ru: "Курс", kz: "Курс" },
-  navSchool: { ru: "О школе", kz: "Мектеп туралы" },
   courseProgress: { ru: "Пройдено уроков: {done} из {total}", kz: "Өтілген сабақтар: {total}-ден {done}" },
   statusNew: { ru: "не начат", kz: "басталмаған" },
   statusRead: { ru: "конспект прочитан", kz: "конспект оқылды" },
