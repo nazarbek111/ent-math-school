@@ -22,7 +22,7 @@ export type PhoneCopy = {
 type Phase = "q" | "trap" | "win";
 
 const NEXT: Record<Phase, Phase> = { q: "trap", trap: "win", win: "q" };
-const HOLD_MS: Record<Phase, number> = { q: 1400, trap: 2800, win: 3000 };
+const HOLD_MS: Record<Phase, number> = { q: 1600, trap: 3200, win: 3400 };
 const MOOD: Record<Phase, MascotMood> = { q: "idle", trap: "sad", win: "happy" };
 const COLORS = ["var(--law)", "var(--pending)", "var(--pen)", "var(--good)"];
 // Разлёт конфетти: фиксированные направления, чтобы серверный и клиентский рендер совпадали
@@ -86,6 +86,7 @@ export function PhoneDemo({ copy }: { copy: PhoneCopy }) {
               shownTrap ? "border border-bad bg-bad-tint text-ink" : shownWin ? "border border-law bg-law-tint font-semibold text-ink" : "bg-paper text-ink"
             }`}
           >
+            {phase === "q" && <p className="text-muted">{copy.trap}</p>}
             {shownTrap && <p>{copy.trap}</p>}
             {shownWin && <p>{copy.win}</p>}
           </div>
