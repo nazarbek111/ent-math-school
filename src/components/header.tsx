@@ -10,9 +10,9 @@ import { TopNav } from "./bottom-nav";
 import { SprintBanner } from "./sprint-banner";
 import { IconMoon, IconSun } from "./icons";
 
-// Тёмная тема — по умолчанию («system» = тёмная); переключатель: тёмная ⇄ светлая
-const NEXT_THEME: Record<Theme, Theme> = { system: "light", dark: "light", light: "dark" };
-const THEME_LABEL = { system: "themeDark", dark: "themeDark", light: "themeLight" } as const;
+// Светлая тема — по умолчанию («system» = светлая); переключатель: светлая ⇄ тёмная
+const NEXT_THEME: Record<Theme, Theme> = { system: "dark", dark: "light", light: "dark" };
+const THEME_LABEL = { system: "themeLight", dark: "themeDark", light: "themeLight" } as const;
 
 export async function Header({ lang, back, path, title, wide }: { lang: Lang; back?: string; path: string; title?: string; wide?: boolean }) {
   const [theme, me] = await Promise.all([getTheme(), getCurrentUser()]);
@@ -25,7 +25,7 @@ export async function Header({ lang, back, path, title, wide }: { lang: Lang; ba
       ? await activeSprintForStudent({ id: me.id, role: me.role, curatorId: me.curatorId })
       : null;
   const sprintPro = sprint ? can(await getTier(me!.id), "pro") : false;
-  const ThemeIcon = theme === "light" ? IconSun : IconMoon;
+  const ThemeIcon = theme === "dark" ? IconMoon : IconSun;
   return (
     <>
       <header className={`mx-auto flex ${wide ? "max-w-5xl" : "max-w-3xl"} items-center justify-between gap-2 px-4 pt-4 pb-2`}>

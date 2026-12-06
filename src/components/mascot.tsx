@@ -1,5 +1,5 @@
 /**
- * Маскот «Сигма» — мятный кругляш с антенной-сигмой. Свой персонаж школы (не чужой).
+ * Маскот «Сигма» — фиолетовый кругляш с антенной-сигмой. Свой персонаж школы (не чужой).
  * Настроение меняет рот, глаза и анимацию: idle — покачивается, happy — прыгает, sad — поникает, think — смотрит вверх.
  * Только SVG и CSS-классы из globals.css: без JS, работает и в серверных, и в клиентских компонентах.
  */
@@ -29,11 +29,11 @@ export function Mascot({ mood = "idle", size = 72, className = "", label }: { mo
     >
       <svg viewBox="0 0 100 100" width={size} height={size}>
         {/* антенна-сигма */}
-        <path d="M44 10 H58 M45 10 L52 17 L45 24 H58" fill="none" stroke="#8ee3c8" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M51 24 V30" stroke="#8ee3c8" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M44 10 H58 M45 10 L52 17 L45 24 H58" fill="none" style={{ stroke: "var(--law)" }} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M51 24 V30" style={{ stroke: "var(--law)" }} strokeWidth="3.5" strokeLinecap="round" />
         {/* тело */}
-        <path d="M50 30 C78 30 88 48 88 64 C88 82 72 92 50 92 C28 92 12 82 12 64 C12 48 22 30 50 30 Z" fill="#8ee3c8" />
-        <path d="M24 74 C30 84 40 88 50 88" fill="none" stroke="#6fcfb0" strokeWidth="3" strokeLinecap="round" opacity=".6" />
+        <path d="M50 30 C78 30 88 48 88 64 C88 82 72 92 50 92 C28 92 12 82 12 64 C12 48 22 30 50 30 Z" style={{ fill: "var(--law-2)" }} />
+        <path d="M24 74 C30 84 40 88 50 88" fill="none" style={{ stroke: "var(--law)" }} strokeWidth="3" strokeLinecap="round" opacity=".6" />
         {/* щёки */}
         <ellipse cx="30" cy="62" rx="6" ry="3.5" fill="#ff9f7a" opacity={mood === "sad" ? 0.25 : 0.55} />
         <ellipse cx="70" cy="62" rx="6" ry="3.5" fill="#ff9f7a" opacity={mood === "sad" ? 0.25 : 0.55} />

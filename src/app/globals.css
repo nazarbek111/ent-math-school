@@ -1,6 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "@fontsource-variable/inter/wght.css";
-@import "@fontsource-variable/space-grotesk/wght.css";
 @import "katex/dist/katex.min.css";
 
 /*
@@ -9,7 +9,50 @@
   Имена токенов прежние (law = акцент, pen = пометки куратора), поэтому все страницы перекрашиваются сами.
 */
 
-:root {
+/* Светлая тема — по умолчанию; тёмная — опция переключателя в шапке ([data-theme="dark"]). */
+:root,
+:root[data-theme="light"] {
+  --paper: #f4f3f9;
+  --sheet: #ffffff;
+  --sheet-2: #f4f3f9;
+  --ink: #1c1a2e;
+  --ink-soft: #6b6980;
+  --muted: #6b6980;
+  /* Линии карточек и разделители */
+  --rule: #eceaf4;
+  /* Граница полей ввода и переключателей: не ниже 3:1 к фону (WCAG 1.4.11) */
+  --field-line: #8a87a0;
+  --law: #6c4ce2;
+  --law-2: #8257f5;
+  --law-tint: #efebfd;
+  --history: #5a3fd0;
+  --history-tint: #efebfd;
+  /* Текст успеха темнее полоски прогресса: #2DB87D на белом даёт 2.5:1 — для текста не проходит AA */
+  --good: #16754f;
+  --good-tint: #e3f6ee;
+  --progress: #2db87d;
+  --bad: #c2492a;
+  --bad-tint: #fcebe5;
+  --pending: #8f5b06;
+  --pending-tint: #fbf0dc;
+  --on-ink: #ffffff;
+  --on-accent: #ffffff;
+  --ink-hover: #2b2842;
+  --accent-hover: #5a3fd0;
+  --ruled-line: transparent;
+  --pen: #c2492a;
+  /* Тёмный сайдбар и его пункты (светлая тема) */
+  --side: #1c1a2e;
+  --side-ink: #ffffff;
+  --side-muted: #9a98a8;
+  --glow-1: rgba(108, 76, 226, 0.07);
+  --glow-2: rgba(130, 87, 245, 0.06);
+  /* Мягкая тень карточки: 0 2px 12px rgba(28,26,46,.06) */
+  --card-shadow: 0 2px 12px rgba(28, 26, 46, 0.06);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   --paper: #0b0c10;
   --sheet: #15171d;
   --sheet-2: #1c1f27;
@@ -17,54 +60,32 @@
   --ink-soft: #c5c8d1;
   --muted: #9a9eaa;
   --rule: #262a33;
-  --law: #8ee3c8;
-  --law-tint: #16302a;
+  --field-line: #6b7282;
+  --law: #a391ff;
+  --law-2: #bfb2ff;
+  --law-tint: #24213a;
   --history: #b8acff;
   --history-tint: #24213a;
   --good: #8ee3c8;
   --good-tint: #16302a;
+  --progress: #3fd08f;
   --bad: #ff9f7a;
   --bad-tint: #3a231c;
   --pending: #f2c97d;
   --pending-tint: #33291a;
   --on-ink: #0b0c10;
-  --on-accent: #08130f;
+  --on-accent: #0d0a1f;
   --ink-hover: #ffffff;
-  --accent-hover: #a9ecd7;
+  --accent-hover: #c4b8ff;
   --ruled-line: transparent;
   --pen: #ff9f7a;
-  --glow-1: rgba(142, 227, 200, 0.12);
-  --glow-2: rgba(155, 140, 255, 0.14);
+  --side: #0f0e18;
+  --side-ink: #f5f6f8;
+  --side-muted: #9a9eaa;
+  --glow-1: rgba(163, 145, 255, 0.12);
+  --glow-2: rgba(130, 87, 245, 0.14);
+  --card-shadow: none;
   color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --paper: #f4f5f7;
-  --sheet: #ffffff;
-  --sheet-2: #f0f2f5;
-  --ink: #0b0d12;
-  --ink-soft: #3d4250;
-  --muted: #5c6170;
-  --rule: #e2e5ea;
-  --law: #08775c;
-  --law-tint: #e1f4ee;
-  --history: #6250c9;
-  --history-tint: #eeebfb;
-  --good: #08775c;
-  --good-tint: #e1f4ee;
-  --bad: #c2492a;
-  --bad-tint: #fcebe5;
-  --pending: #8f5b06;
-  --pending-tint: #fbf0dc;
-  --on-ink: #ffffff;
-  --on-accent: #ffffff;
-  --ink-hover: #262b36;
-  --accent-hover: #066650;
-  --ruled-line: transparent;
-  --pen: #c2492a;
-  --glow-1: rgba(11, 132, 103, 0.08);
-  --glow-2: rgba(98, 80, 201, 0.08);
-  color-scheme: light;
 }
 
 @theme inline {
@@ -75,7 +96,12 @@
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-law: var(--law);
+  --color-law-2: var(--law-2);
   --color-law-tint: var(--law-tint);
+  --color-progress: var(--progress);
+  --color-side: var(--side);
+  --color-side-ink: var(--side-ink);
+  --color-side-muted: var(--side-muted);
   --color-history: var(--history);
   --color-history-tint: var(--history-tint);
   --color-good: var(--good);
@@ -90,8 +116,8 @@
   --color-on-accent: var(--on-accent);
 
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Заголовки и крупные числа. Имя font-serif оставлено, чтобы не трогать 150 мест разметки */
-  --font-serif: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  /* Заголовки и крупные числа — Plus Jakarta Sans. Имя font-serif оставлено, чтобы не трогать сотни мест разметки */
+  --font-serif: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -155,13 +181,14 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
-  /* Главное действие — мятная кнопка; одна на экран */
+  /* Главное действие — фиолетовый градиент-CTA; одна на экран */
   .btn-primary {
-    background: var(--law);
+    background: linear-gradient(135deg, var(--law) 0%, var(--law-2) 100%);
     color: var(--on-accent);
+    box-shadow: 0 8px 20px -10px rgba(108, 76, 226, 0.55);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--accent-hover);
+    filter: brightness(1.06);
   }
   .btn-quiet {
     background: var(--sheet-2);
@@ -203,7 +230,8 @@
   .card {
     background: var(--sheet);
     border: 1px solid var(--rule);
-    border-radius: 22px;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
   }
   .field {
     border-radius: 16px;
