@@ -3,8 +3,8 @@ import { t, type DictKey, type Lang } from "@/lib/i18n";
 
 /** Предметы для переключателя «Профиль / Грамотность» на главной и в курсе */
 export const SUBJECT_TABS = [
-  { id: "math", label: "subjectProfile" as DictKey },
-  { id: "literacy", label: "subjectLiteracy" as DictKey },
+  { id: "math", label: "subjectProfile" as DictKey, short: "subjectProfileShort" as DictKey },
+  { id: "literacy", label: "subjectLiteracy" as DictKey, short: "subjectLiteracy" as DictKey },
 ] as const;
 
 export type TabSubject = (typeof SUBJECT_TABS)[number]["id"];
@@ -26,7 +26,9 @@ export function SubjectSwitch({ lang, active, basePath }: { lang: Lang; active: 
             aria-current={on ? "page" : undefined}
             className={`min-h-10 rounded-xl px-4 py-1.5 text-sm font-semibold transition-colors ${on ? "bg-law text-on-accent" : "text-ink-soft hover:text-ink"}`}
           >
-            {t(lang, tab.label)}
+            {/* На телефоне — короткое название, чтобы переключатель влез в ширину */}
+            <span className="sm:hidden">{t(lang, tab.short)}</span>
+            <span className="hidden sm:inline">{t(lang, tab.label)}</span>
           </Link>
         );
       })}

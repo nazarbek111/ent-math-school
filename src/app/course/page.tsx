@@ -65,15 +65,26 @@ export default async function CoursePage(props: PageProps<"/course">) {
                             </svg>
                           )}
                         </span>
-                        <Link href={`/course/${l.topicId}`} className="-mx-2 block rounded-xl px-2 py-3 hover:bg-sheet">
-                          <span className="block font-semibold">{l.name}</span>
-                          <span className="mt-0.5 block text-sm text-muted">
-                            <span className={st.text}>{t(lang, st.key)}</span>
-                            {", "}
-                            {t(lang, "lessonMeta", { min: l.minutes, n: l.mastery.total })}
-                            {l.mastery.accuracy !== null && `, ${t(lang, "accuracy")} ${Math.round(l.mastery.accuracy * 100)}%`}
-                          </span>
-                        </Link>
+                        <div className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-sheet">
+                          <Link href={`/course/${l.topicId}`} className="block min-w-0 flex-1 rounded-lg py-1">
+                            <span className="block font-semibold">{l.name}</span>
+                            <span className="mt-0.5 block text-sm text-muted">
+                              <span className={st.text}>{t(lang, st.key)}</span>
+                              {", "}
+                              {t(lang, "lessonMeta", { min: l.minutes, n: l.mastery.total })}
+                              {l.mastery.accuracy !== null && `, ${t(lang, "accuracy")} ${Math.round(l.mastery.accuracy * 100)}%`}
+                            </span>
+                          </Link>
+                          {/* CTA справа: по статусу — начать, продолжить или повторить */}
+                          <Link
+                            href={`/course/${l.topicId}`}
+                            className={`inline-flex min-h-10 shrink-0 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+                              l.status === "done" ? "border border-law text-law hover:bg-law-tint" : "bg-law text-on-accent hover:brightness-110"
+                            }`}
+                          >
+                            {t(lang, l.status === "new" ? "lessonCtaStart" : l.status === "done" ? "lessonCtaRepeat" : "lessonCtaContinue")}
+                          </Link>
+                        </div>
                       </li>
                     );
                   })}

@@ -80,7 +80,8 @@ export function GlossaryView({ terms, branches, lang }: { terms: GTerm[]; branch
             >
               <dt className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-serif text-lg font-semibold">{x.term}</span>
-                {x.alt !== x.term && <span className="text-sm text-muted">{x.alt}</span>}
+                {/* Второй язык — мельче и тусклее основного; цвет --muted держит контраст AA */}
+                {x.alt !== x.term && <span className="text-xs font-normal text-muted">{x.alt}</span>}
               </dt>
               <dd>
                 <RichText as="div" html={x.defHtml} className="mt-1.5 block leading-relaxed text-ink-soft" />

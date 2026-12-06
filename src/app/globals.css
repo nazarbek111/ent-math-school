@@ -221,13 +221,16 @@
     height: 48px;
     padding: 0 1rem;
     border-radius: 16px;
-    border: 1px solid var(--rule);
-    background: var(--sheet-2);
+    /* Обводка видна на белом (граница полей не ниже 3:1), фокус — фиолетовая обводка с кольцом */
+    border: 1.5px solid var(--field-line);
+    background: var(--sheet);
     color: var(--ink);
     font-size: 1rem;
   }
   .field:focus {
-    border-color: var(--ink-soft);
+    outline: none;
+    border-color: var(--law);
+    box-shadow: 0 0 0 3px var(--law-tint);
   }
   .label {
     display: block;

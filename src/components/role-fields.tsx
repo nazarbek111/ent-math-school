@@ -54,12 +54,18 @@ export function RoleFields({ labels }: { labels: Labels }) {
         </label>
       )}
 
+      {/* Вопрос про возраст — компактный сегмент-контрол: одна дорожка, активный сегмент залит фиолетовым. Не похож на карточки роли. */}
       <fieldset>
         <legend className="label">{labels.adult}</legend>
-        <div className="flex gap-2">
+        <div className="inline-flex rounded-xl bg-sheet-2 p-1">
           {(["yes", "no"] as const).map((a) => (
-            <label key={a} className={pill(adult === a)}>
-              <input type="radio" name="adult" value={a} checked={adult === a} onChange={() => setAdult(a)} className="sr-only" />
+            <label
+              key={a}
+              className={`relative grid min-h-10 min-w-20 cursor-pointer place-items-center rounded-lg px-4 text-sm font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-law ${
+                adult === a ? "bg-law text-on-accent" : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              <input name="adult" type="radio" value={a} checked={adult === a} onChange={() => setAdult(a)} className="sr-only" />
               {labels[a]}
             </label>
           ))}
